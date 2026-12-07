@@ -1,0 +1,351 @@
+#!/usr/bin/env python3
+"""Pull live numbers from the SOC Wall and rewrite the STATS block of README.md.
+
+Stdlib only. Runs from a GitHub Action once a day. It only reads public aggregate
+totals and never writes node names, IPs or sentinel data into the README.
+"""
+import json
+import math
+import re
+import sys
+import urllib.request
+
+URL = "https://grid.edgedev-biz.net/api/stats"
+README = "README.md"
+FLAGS = {"US": "🇺🇸", "DE": "🇩🇪", "VN": "🇻🇳", "SE": "🇸🇪", "RU": "🇷🇺", "NL": "🇳🇱", "CN": "🇨🇳",
+         "SG": "🇸🇬", "IN": "🇮🇳", "KR": "🇰🇷", "BG": "🇧🇬", "CA": "🇨🇦", "GB": "🇬🇧", "FR": "🇫🇷",
+         "BR": "🇧🇷", "HK": "🇭🇰", "JP": "🇯🇵", "IR": "🇮🇷", "UA": "🇺🇦", "HN": "🇭🇳"}
+PORTS = {5900: "VNC", 3389: "RDP", 23: "Telnet", 445: "SMB", 22: "SSH", 80: "HTTP", 443: "HTTPS"}
+
+
+def n(x):
+    return f"{int(x):,}"
+
+
+def clean(s):
+    # Attacker-influenced strings: keep only safe characters so nothing can inject markdown/HTML.
+    return re.sub(r"[^A-Za-z0-9 ._:+-]", "", str(s))[:40]
+
+
+def render(d):
+    t, i = d["totals"], d["iocs"]
+    ports = " · ".join(f"{PORTS.get(p, '')} :{p}".strip() for p, _ in d["ports"][:5])
+    expl = " · ".join(clean(e.split(":", 1)[-1]) for e, _ in d["exploits"][:5])
+    ctry = " · ".join(f"{FLAGS.get(c, '🏳️')} {clean(c)}" for c, _ in d["countries"][:5])
+    return f"""<!--STATS:START-->
+> Updated automatically from the live SOC Wall · last 7 days unless noted · {clean(d.get('generated', ''))[:16]} UTC
+
+| | |
+|---|---|
+| 🎯 **Sessions captured (7d)** | **{n(t['sessions'])}** |
+| 🌍 **Unique attacker IPs (7d)** | **{n(t['ips'])}** from **{len(d['countries'])}** countries |
+| 🔥 **High-threat sessions (7d)** | **{n(t['high'])}** from **{n(t['high_ips'])}** IPs |
+| 🗄️ **All-time sessions** | **{n(t['all_time_sessions'])}** from **{n(t['all_time_ips'])}** IPs |
+| 🧬 **Malware samples / URLs** | **{n(i['samples'])}** samples · **{n(i['urls'])}** URLs · **{n(i['hosts'])}** hosts |
+| 🔑 **Credentials attempted** | **{n(i['creds'])}** |
+
+**Most targeted services:** {ports}
+**Top exploit attempts:** {expl}
+**Top source countries:** {ctry}
+<!--STATS:END-->"""
+
+
+MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
+
+
+def esc(s):
+    return clean(s).replace("&", "&amp;").replace("<", "").replace(">", "")
+
+
+def live_svg(d):
+    """Animated 'LIVE' card: stat rows fade in, top-port bars grow. Pure SVG/SMIL, no JS."""
+    t, i = d["totals"], d["iocs"]
+    rows = [("SESSIONS 7D", n(t["sessions"]), "#e8fdff"),
+            ("ATTACKER IPS 7D", n(t["ips"]), "#e8fdff"),
+            ("HIGH THREAT", n(t["high"]), "#ff8fa3"),
+            ("ALL-TIME SESSIONS", n(t["all_time_sessions"]), "#9beeff"),
+            ("MALWARE SAMPLES", n(i["samples"]), "#ffcd64"),
+            ("CREDS ATTEMPTED", n(i["creds"]), "#e8fdff")]
+    out = []
+    for k, (label, val, col) in enumerate(rows):
+        x, y = 30 + (k % 2) * 210, 78 + (k // 2) * 52
+        b = f"{0.15 * k:.2f}s"
+        out.append(f'<g opacity="0"><animate attributeName="opacity" from="0" to="1" dur="0.6s" begin="{b}" fill="freeze"/>'
+                   f'<text x="{x}" y="{y}" font-size="11" letter-spacing="2" fill="#4dd8ff" fill-opacity="0.7">{label}</text>'
+                   f'<text x="{x}" y="{y + 24}" font-size="22" font-weight="700" fill="{col}">{val}</text></g>')
+    ports = d["ports"][:5]
+    top = max((c for _, c in ports), default=1) or 1
+    for k, (p, c) in enumerate(ports):
+        y = 70 + k * 30
+        w = max(4, int(260 * c / top))
+        name = esc(f"{PORTS.get(p, '')} :{p}".strip())
+        out.append(f'<text x="470" y="{y + 13}" font-size="12" fill="#9beeff">{name}</text>'
+                   f'<rect x="580" y="{y}" height="16" rx="3" width="0" fill="#4dd8ff" fill-opacity="0.75">'
+                   f'<animate attributeName="width" from="0" to="{w}" dur="1.2s" begin="{0.3 + 0.15 * k:.2f}s" fill="freeze"/></rect>'
+                   f'<text x="{586 + w}" y="{y + 13}" font-size="11" fill="#e8fdff" fill-opacity="0.8">{n(c)}</text>')
+    gen = esc(d.get("generated", ""))[:16]
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="900" height="240" viewBox="0 0 900 240" font-family="{MONO}" role="img" aria-label="Teohumble honeypot live stats">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#030812"/><stop offset="1" stop-color="#06182c"/></linearGradient></defs>
+<rect width="900" height="240" rx="14" fill="url(#bg)"/>
+<rect x="1" y="1" width="898" height="238" rx="13" fill="none" stroke="#4dd8ff" stroke-opacity="0.35"/>
+<circle cx="38" cy="34" r="5" fill="#5ee7a0"><animate attributeName="opacity" values="1;0.2;1" dur="1.4s" repeatCount="indefinite"/></circle>
+<text x="52" y="39" font-size="14" letter-spacing="3" fill="#5ee7a0">LIVE · HONEYPOT TELEMETRY</text>
+<text x="870" y="39" font-size="11" text-anchor="end" fill="#4dd8ff" fill-opacity="0.6">{gen} UTC</text>
+<text x="470" y="55" font-size="11" letter-spacing="2" fill="#4dd8ff" fill-opacity="0.7">MOST TARGETED PORTS</text>
+<line x1="450" y1="60" x2="450" y2="215" stroke="#4dd8ff" stroke-opacity="0.2"/>
+{"".join(out)}
+</svg>
+'''
+
+
+# exploit label -> (tên dễ đọc, CVE). Chỉ ghi CVE khi chắc chắn; còn lại để trống.
+EXPLOITS = {
+    "webshell-drop": ("Webshell drop", ""), "cmd-injection": ("Command injection", ""),
+    "path-traversal": ("Path traversal", ""), "pipe-to-shell": ("curl-pipe-sh dropper", ""),
+    "citrixbleed2": ("CitrixBleed 2", "CVE-2025-5777"), "citrixbleed": ("CitrixBleed", "CVE-2023-4966"),
+    "react2shell": ("React2Shell", "CVE-2025-55182"), "php-rce": ("PHP RCE", ""),
+    "open-proxy-abuse": ("Open-proxy abuse", ""), "nextjs-middleware-bypass": ("Next.js middleware bypass", "CVE-2025-29927"),
+    "realtek-sdk-miniigd-rce": ("Realtek SDK miniigd RCE", "CVE-2014-8361"), "shellshock": ("Shellshock", "CVE-2014-6271"),
+    "docker-api-abuse": ("Exposed Docker API abuse", ""), "panos-globalprotect": ("PAN-OS GlobalProtect RCE", "CVE-2024-3400"),
+    "confluence-velocity-rce": ("Confluence template RCE", "CVE-2023-22527"), "tbk-dvr-cmd-injection": ("TBK DVR cmd injection", "CVE-2024-3721"),
+    "struts-ognl": ("Apache Struts OGNL", ""), "jenkins-cli-file-read": ("Jenkins CLI file read", "CVE-2024-23897"),
+    "ivanti-cs-authbypass": ("Ivanti Connect Secure auth bypass", "CVE-2023-46805"), "fortios-path-traversal": ("FortiOS path traversal", "CVE-2018-13379"),
+    "log4shell": ("Log4Shell", "CVE-2021-44228"), "container-escape": ("Container escape", ""),
+    "tr064-ntp-injection": ("TR-064 NTP injection (Mirai)", ""), "citrix-adc-traversal": ("Citrix ADC traversal", "CVE-2019-19781"),
+    "confluence-setup-bypass": ("Confluence setup bypass", "CVE-2023-22515"), "ivanti-cs-saml-ssrf": ("Ivanti SAML SSRF", "CVE-2024-21893"),
+    "jaws-dvr-shell": ("JAWS DVR shell", ""), "gpon-rce": ("GPON router RCE", "CVE-2018-10561"),
+    "hikvision-cmd-injection": ("Hikvision cmd injection", "CVE-2021-36260"), "exchange-proxyshell": ("Exchange ProxyShell", "CVE-2021-34473"),
+    "huawei-hg532-rce": ("Huawei HG532 RCE", "CVE-2017-17215"), "dahua-auth-bypass": ("Dahua auth bypass", "CVE-2021-33044"),
+    "fortios-authbypass": ("FortiOS auth bypass", "CVE-2022-40684"), "apache-cve-2021-41773": ("Apache path traversal", "CVE-2021-41773"),
+    "sqli": ("SQL injection", ""), "spring4shell": ("Spring4Shell", "CVE-2022-22965"),
+}
+PERSONAS = {"persona:fortigate": "FortiGate VPN", "persona:globalprotect": "GlobalProtect VPN", "proto-vnc": "VNC",
+            "proto-rdp": "RDP", "proto-smb": "SMB", "proto-redis": "Redis", "telnet-bruteforce": "Telnet", "tls": "TLS/HTTPS"}
+
+
+def exploit_name(label):
+    key = label.split(":", 1)[-1]
+    return EXPLOITS.get(key, (clean(key), ""))
+
+
+def render_catches(d):
+    ex = d["exploits"]
+    total_ex = sum(c for _, c in ex)
+    rows = []
+    for label, c in ex[:15]:
+        name, cve = exploit_name(label)
+        rows.append(f"| {esc(name)} | {f'`{cve}`' if cve else '—'} | {n(c)} |")
+    labels = {l for l, _ in d["labels"]} | {l for r in d["recent"] for l in r["labels"]}
+    persona = " · ".join(v for k, v in PERSONAS.items() if k in labels)
+    families = sorted({clean(a["label"]) for a in d["attackers"] if a.get("label") and not a["label"].startswith("cve-exploit")}
+                      | {clean(l) for l in labels if l in ("mirai-loader", "telnet-bruteforce")})
+    users = []
+    for c, _ in d["creds"][:12]:
+        u = clean(c.split(":", 1)[0].split("\\")[-1])
+        if u and u not in users:
+            users.append(u)
+    hosts = sorted({clean(c.split("\\")[0]) for c, _ in d["creds"] if "\\" in c and c.upper().startswith("WIN-")})
+    i = d["iocs"]
+    out = [
+        "<!--CATCH:START-->",
+        f"**{len(ex)} distinct exploit families** caught in the wild · **{n(total_ex)}** exploit attempts (7d)",
+        "",
+        "| Exploit | CVE | Hits (7d) |", "|---|---|---:|", *rows,
+        "",
+        f"- 🦠 **Malware collected:** {n(i['samples'])} samples · {n(i['urls'])} download URLs · {n(i['hosts'])} C2/loader hosts",
+    ]
+    if families:
+        out.append(f"- 🤖 **Botnet / tooling seen:** {', '.join(f'`{f}`' for f in families)} · webshell droppers")
+    if persona:
+        out.append(f"- 🎭 **Decoys attackers fell for:** {persona}")
+    out.append(f"- 🔑 **{n(i['creds'])} login attempts.** Favourite usernames: {', '.join(f'`{u}`' for u in users[:6])}")
+    if hosts:
+        out.append(f"- 🕵️ **Attacker OPSEC fails:** brute-force tools leaked their own Windows hostnames ({', '.join(f'`{h}`' for h in hosts[:3])})")
+    out.append("<!--CATCH:END-->")
+    return "\n".join(out)
+
+
+def catches_svg(d):
+    """Grid of exploit 'chips' that light up one after another, with a scrolling CVE ticker."""
+    chips = []
+    for k, (label, c) in enumerate(d["exploits"][:12]):
+        name, cve = exploit_name(label)
+        x, y = 24 + (k % 3) * 288, 66 + (k // 3) * 46
+        hot = "#ff5f7a" if k < 3 else ("#ffcd64" if k < 6 else "#4dd8ff")
+        b = f"{0.35 * k:.2f}s"
+        chips.append(
+            f'<g><rect x="{x}" y="{y}" width="272" height="36" rx="5" fill="{hot}" fill-opacity="0.07" stroke="{hot}" stroke-opacity="0.45">'
+            f'<animate attributeName="fill-opacity" values="0.07;0.32;0.07" dur="4.2s" begin="{b}" repeatCount="indefinite"/></rect>'
+            f'<text x="{x + 12}" y="{y + 15}" font-size="12" font-weight="700" fill="#e8fdff">{esc(name)[:30]}</text>'
+            f'<text x="{x + 12}" y="{y + 29}" font-size="10" fill="{hot}">{esc(cve) or "in-the-wild"}</text>'
+            f'<text x="{x + 262}" y="{y + 23}" font-size="12" text-anchor="end" fill="#9beeff">{n(c)}</text></g>')
+    cves = [exploit_name(l)[1] for l, _ in d["exploits"] if exploit_name(l)[1]]
+    ticker = "   ◆   ".join(esc(c) for c in cves) or "monitoring"
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" font-family="{MONO}" role="img" aria-label="Exploits caught by the Teohumble honeypot">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#030812"/><stop offset="1" stop-color="#06182c"/></linearGradient>
+<clipPath id="tk"><rect x="20" y="262" width="860" height="28"/></clipPath></defs>
+<rect width="900" height="300" rx="14" fill="url(#bg)"/>
+<rect x="1" y="1" width="898" height="298" rx="13" fill="none" stroke="#4dd8ff" stroke-opacity="0.35"/>
+<circle cx="38" cy="34" r="5" fill="#ff5f7a"><animate attributeName="opacity" values="1;0.2;1" dur="1s" repeatCount="indefinite"/></circle>
+<text x="52" y="39" font-size="14" letter-spacing="3" fill="#ff8fa3">CAUGHT IN THE WILD · {len(d["exploits"])} EXPLOIT FAMILIES</text>
+{"".join(chips)}
+<g clip-path="url(#tk)"><text y="281" font-size="12" letter-spacing="1" fill="#4dd8ff" fill-opacity="0.8">{ticker}   ◆   {ticker}
+<animate attributeName="x" from="880" to="-2400" dur="40s" repeatCount="indefinite"/></text></g>
+</svg>
+'''
+
+
+# ── Rotating Earth ────────────────────────────────────────────────────────────
+# Coarse land mask: 5° latitude bands (key = northern edge) → longitude ranges.
+LAND = {
+    85: [(-90, -20)],
+    80: [(-120, -80), (-70, -18), (10, 30), (45, 65), (95, 105)],
+    75: [(-165, -140), (-125, -75), (-58, -20), (52, 60), (70, 145)],
+    70: [(-165, -60), (-55, -25), (15, 30), (30, 180)],
+    65: [(-165, -95), (-78, -62), (-50, -40), (-24, -14), (5, 180)],
+    60: [(-160, -150), (-135, -95), (-80, -60), (-7, -1), (5, 25), (20, 165)],
+    55: [(-130, -57), (-10, 2), (0, 140), (142, 144), (155, 160)],
+    50: [(-125, -55), (-5, 142), (140, 146)],
+    45: [(-125, -70), (-9, 3), (3, 18), (13, 47), (54, 132), (139, 142)],
+    40: [(-123, -75), (-9, 0), (12, 17), (20, 47), (54, 122), (126, 129), (130, 141)],
+    35: [(-120, -77), (-10, 32), (34, 122), (130, 135)],
+    30: [(-115, -97), (-82, -80), (-15, 35), (35, 57), (62, 122)],
+    25: [(-106, -97), (-85, -75), (-17, 38), (39, 59), (68, 110), (120, 122)],
+    20: [(-105, -88), (-17, 40), (42, 52), (73, 85), (95, 110), (120, 124)],
+    15: [(-92, -83), (-17, 51), (75, 80), (98, 109), (120, 126)],
+    10: [(-83, -60), (-13, 48), (80, 82), (98, 104), (122, 126)],
+    5: [(-80, -50), (-8, 42), (95, 119), (120, 125)],
+    0: [(-81, -35), (9, 41), (100, 117), (120, 123), (131, 151)],
+    -5: [(-80, -35), (12, 40), (105, 115), (138, 150)],
+    -10: [(-77, -37), (13, 41), (48, 50), (130, 143)],
+    -15: [(-75, -39), (12, 38), (44, 50), (122, 146)],
+    -20: [(-70, -40), (14, 35), (43, 48), (114, 152)],
+    -25: [(-71, -48), (15, 32), (113, 153)],
+    -30: [(-72, -52), (18, 30), (115, 124), (135, 152)],
+    -35: [(-73, -57), (140, 150), (173, 178)],
+    -40: [(-74, -63), (145, 148), (168, 176)],
+    -45: [(-75, -66), (166, 170)],
+    -50: [(-75, -67)],
+}
+CENTROID = {  # country → (lat, lon); unknown codes are simply not drawn
+    "US": (39, -98), "CA": (56, -106), "MX": (23, -102), "BR": (-10, -52), "AR": (-34, -64), "CL": (-30, -71),
+    "CO": (4, -73), "PE": (-9, -75), "VE": (7, -66), "EC": (-2, -78), "HN": (15, -86), "GT": (15, -90),
+    "CR": (10, -84), "PA": (9, -80), "DO": (19, -70), "PR": (18, -66), "UY": (-33, -56),
+    "GB": (54, -2), "IE": (53, -8), "FR": (46, 2), "DE": (51, 10), "NL": (52, 5), "BE": (50, 4), "LU": (50, 6),
+    "ES": (40, -4), "PT": (40, -8), "IT": (43, 12), "CH": (47, 8), "AT": (47, 14), "CZ": (50, 15), "SK": (49, 20),
+    "PL": (52, 19), "HU": (47, 19), "RO": (46, 25), "BG": (43, 25), "GR": (39, 22), "RS": (44, 21), "HR": (45, 16),
+    "SE": (62, 15), "NO": (61, 8), "FI": (64, 26), "DK": (56, 10), "EE": (59, 26), "LV": (57, 25), "LT": (55, 24),
+    "UA": (49, 32), "BY": (53, 28), "MD": (47, 28), "RU": (60, 90), "TR": (39, 35), "GE": (42, 43), "AM": (40, 45),
+    "AZ": (40, 47), "KZ": (48, 68), "UZ": (41, 64), "KG": (41, 75), "IR": (32, 53), "IQ": (33, 44), "SY": (35, 38),
+    "IL": (31, 35), "JO": (31, 36), "SA": (24, 45), "AE": (24, 54), "CY": (35, 33), "AF": (34, 67), "PK": (30, 70),
+    "IN": (22, 79), "BD": (24, 90), "NP": (28, 84), "LK": (8, 81), "CN": (35, 104), "HK": (22, 114), "TW": (24, 121),
+    "MN": (47, 103), "KR": (36, 128), "JP": (36, 138), "VN": (16, 107), "TH": (15, 101), "KH": (12, 105),
+    "LA": (18, 103), "MM": (21, 96), "MY": (4, 102), "SG": (1, 104), "ID": (-2, 118), "PH": (13, 122),
+    "AU": (-25, 134), "NZ": (-41, 174), "EG": (26, 30), "MA": (32, -6), "DZ": (28, 2), "TN": (34, 9),
+    "NG": (9, 8), "KE": (0, 38), "ET": (9, 40), "ZA": (-29, 24), "SC": (-5, 56),
+}
+
+
+def _land(lat, lon):
+    band = 5 * math.ceil(lat / 5)
+    return any(a <= lon <= b for a, b in LAND.get(band, []))
+
+
+def globe_svg(d, frames=36, dur=36):
+    """Orthographic Earth spinning west→east. Each meridian column is one group scaled by
+    sin(lon+θ) (= exact orthographic x for a non-tilted globe), fading out on the far side."""
+    CX, CY, R = 210, 190, 150
+
+    def spin(lon):
+        sc, op = [], []
+        for k in range(frames + 1):
+            a = math.radians(lon + 360 * k / frames)
+            sc.append(f"{math.sin(a):.3f} 1")
+            z = math.cos(a)
+            op.append(f"{0.25 + 0.75 * z:.2f}" if z > 0 else "0")
+        return (f'<animateTransform attributeName="transform" type="scale" values="{";".join(sc)}" dur="{dur}s" repeatCount="indefinite"/>'
+                f'<animate attributeName="opacity" values="{";".join(op)}" dur="{dur}s" repeatCount="indefinite"/>')
+
+    cols = []
+    for lon in range(-178, 180, 4):
+        dots = [f'<circle cx="{R * math.cos(math.radians(lat)):.1f}" cy="{-R * math.sin(math.radians(lat)):.1f}" r="2.1"/>'
+                for lat in range(78, -60, -4) if _land(lat, lon)]
+        if dots:
+            cols.append(f'<g>{spin(lon)}{"".join(dots)}</g>')
+
+    countries = [(clean(c)[:2], v) for c, v in d["countries"] if clean(c)[:2] in CENTROID]
+    top = max((v for _, v in countries), default=1) or 1
+    hits = []
+    for k, (c, v) in enumerate(countries[:12]):
+        lat, lon = CENTROID[c]
+        x, y = R * math.cos(math.radians(lat)), -R * math.sin(math.radians(lat))
+        s = 3 + 7 * math.sqrt(v / top)
+        b = f"{(k * 0.37) % 2:.2f}s"
+        hits.append(
+            f'<g>{spin(lon)}'
+            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{s:.1f}" fill="#ff5f7a" fill-opacity="0.9" filter="url(#gl)"/>'
+            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{s:.1f}" fill="none" stroke="#ff5f7a" stroke-width="2">'
+            f'<animate attributeName="r" values="{s:.1f};{s * 3.2:.1f}" dur="2s" begin="{b}" repeatCount="indefinite"/>'
+            f'<animate attributeName="stroke-opacity" values="1;0" dur="2s" begin="{b}" repeatCount="indefinite"/></circle></g>')
+
+    legend = []
+    for k, (c, v) in enumerate(countries[:6]):
+        y = 112 + k * 36
+        w = max(6, int(300 * v / top))
+        legend.append(
+            f'<text x="440" y="{y + 12}" font-size="14" font-weight="700" fill="#e8fdff">{esc(c)}</text>'
+            f'<rect x="480" y="{y}" height="16" rx="3" width="0" fill="#ff5f7a" fill-opacity="{0.9 - 0.1 * k:.2f}">'
+            f'<animate attributeName="width" from="0" to="{w}" dur="1.2s" begin="{0.2 + 0.15 * k:.2f}s" fill="freeze"/></rect>'
+            f'<text x="{488 + w}" y="{y + 13}" font-size="12" fill="#9beeff">{n(v)}</text>')
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="900" height="380" viewBox="0 0 900 380" font-family="{MONO}" role="img" aria-label="Rotating Earth with attack sources">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#030812"/><stop offset="1" stop-color="#06182c"/></linearGradient>
+  <radialGradient id="sea" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#14558c"/><stop offset="0.6" stop-color="#0a2d52"/><stop offset="1" stop-color="#030d1c"/></radialGradient>
+  <radialGradient id="atm" cx="0.5" cy="0.5" r="0.5"><stop offset="0.86" stop-color="#4dd8ff" stop-opacity="0.5"/><stop offset="1" stop-color="#4dd8ff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="shine" cx="0.33" cy="0.28" r="0.45"><stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="shade" cx="0.5" cy="0.5" r="0.5"><stop offset="0.7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient>
+  <filter id="gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <clipPath id="disk"><circle cx="{CX}" cy="{CY}" r="{R}"/></clipPath>
+</defs>
+<rect width="900" height="380" rx="14" fill="url(#bg)"/>
+<rect x="1" y="1" width="898" height="378" rx="13" fill="none" stroke="#4dd8ff" stroke-opacity="0.35"/>
+<g fill="#9beeff"><circle cx="60" cy="40" r="1"/><circle cx="380" cy="330" r="1"/><circle cx="40" cy="300" r="1.2"/><circle cx="390" cy="60" r="1"/><circle cx="850" cy="350" r="1"/></g>
+<circle cx="{CX}" cy="{CY}" r="{R + 22}" fill="url(#atm)"><animate attributeName="r" values="{R + 18};{R + 26};{R + 18}" dur="5s" repeatCount="indefinite"/></circle>
+<circle cx="{CX}" cy="{CY}" r="{R}" fill="url(#sea)"/>
+<g clip-path="url(#disk)" stroke="#4dd8ff" stroke-opacity="0.12">
+  {"".join(f'<line x1="{CX - R}" x2="{CX + R}" y1="{CY - R * math.sin(math.radians(a)):.1f}" y2="{CY - R * math.sin(math.radians(a)):.1f}"/>' for a in (-60, -30, 0, 30, 60))}
+</g>
+<g transform="translate({CX} {CY})" fill="#4dd8ff" filter="url(#gl)">{"".join(cols)}</g>
+<g transform="translate({CX} {CY})">{"".join(hits)}</g>
+<circle cx="{CX}" cy="{CY}" r="{R}" fill="url(#shade)"/>
+<circle cx="{CX}" cy="{CY}" r="{R}" fill="url(#shine)"/>
+<circle cx="{CX}" cy="{CY}" r="{R}" fill="none" stroke="#9beeff" stroke-opacity="0.7" stroke-width="1.4"/>
+<circle cx="440" cy="52" r="5" fill="#ff5f7a"><animate attributeName="opacity" values="1;0.2;1" dur="1s" repeatCount="indefinite"/></circle>
+<text x="454" y="57" font-size="14" letter-spacing="3" fill="#ff8fa3">WHERE ATTACKS COME FROM · 7D</text>
+<text x="440" y="84" font-size="11" letter-spacing="2" fill="#4dd8ff" fill-opacity="0.7">{n(d["totals"]["sessions"])} SESSIONS · {len(d["countries"])} COUNTRIES</text>
+{"".join(legend)}
+</svg>
+'''
+
+
+def main():
+    req = urllib.request.Request(URL, headers={"User-Agent": "teohumble-profile-updater", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        data = json.load(r)
+    open("live.svg", "w", encoding="utf-8").write(live_svg(data))
+    open("catches.svg", "w", encoding="utf-8").write(catches_svg(data))
+    open("globe.svg", "w", encoding="utf-8").write(globe_svg(data))
+    text = open(README, encoding="utf-8").read()
+    new = re.sub(r"<!--STATS:START-->.*?<!--STATS:END-->", lambda _: render(data), text, flags=re.S)
+    new = re.sub(r"<!--CATCH:START-->.*?<!--CATCH:END-->", lambda _: render_catches(data), new, flags=re.S)
+    if new == text:
+        print("no change")
+        return 0
+    open(README, "w", encoding="utf-8").write(new)
+    print("README updated")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -123,9 +123,64 @@ PERSONAS = {"persona:fortigate": "FortiGate VPN", "persona:globalprotect": "Glob
             "proto-rdp": "RDP", "proto-smb": "SMB", "proto-redis": "Redis", "telnet-bruteforce": "Telnet", "tls": "TLS/HTTPS"}
 
 
+CVE_RE = re.compile(r"CVE-(19|20)\d{2}-\d{4,7}", re.I)
+
+
 def exploit_name(label):
     key = label.split(":", 1)[-1]
+    m = CVE_RE.search(key)
+    if m:  # honeypot label already names the CVE, e.g. cve-exploit:CVE-2026-109618
+        cve = m.group(0).upper()
+        return (KEV.get(cve, {}).get("name") or cve, cve)
     return EXPLOITS.get(key, (clean(key), ""))
+
+
+# ── CISA KEV (Known Exploited Vulnerabilities) ───────────────────────────────
+KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+KEV = {}
+WATCH = re.compile(r"fortinet|fortios|forti|palo alto|pan-os|globalprotect|citrix|netscaler|ivanti|sonicwall|"
+                   r"openssh|mikrotik|\bphp\b|wordpress|drupal|hikvision|dahua|d-link|zyxel|tp-link|realtek|"
+                   r"f5|exchange|sharepoint|remote desktop|\bsmb\b|redis|vnc|confluence|jenkins|next\.js|react", re.I)
+
+
+def load_kev():
+    try:
+        req = urllib.request.Request(KEV_URL, headers={"User-Agent": "teohumble-profile-updater"})
+        with urllib.request.urlopen(req, timeout=90) as r:
+            data = json.load(r)
+    except Exception as e:  # KEV is optional: profile still renders without it
+        print("KEV unavailable:", type(e).__name__)
+        return
+    for x in data.get("vulnerabilities", []):
+        cve = str(x.get("cveID", "")).upper()
+        if CVE_RE.fullmatch(cve):
+            KEV[cve] = {"added": clean(x.get("dateAdded", ""))[:10],
+                        "vendor": clean(x.get("vendorProject", "")), "product": clean(x.get("product", "")),
+                        "name": clean(x.get("vulnerabilityName", "")),
+                        "ransom": x.get("knownRansomwareCampaignUse") == "Known"}
+
+
+def render_watch(d):
+    year = clean(d.get("generated", ""))[:4] or "2026"
+    caught = {exploit_name(l)[1] for l, _ in d["exploits"]}
+    items = [(c, x) for c, x in KEV.items()
+             if x["added"].startswith(year) and WATCH.search(f'{x["vendor"]} {x["product"]} {x["name"]}')]
+    items.sort(key=lambda t: t[1]["added"], reverse=True)
+    out = ["<!--WATCH:START-->"]
+    if not items:
+        out += ["_CISA KEV feed unavailable at last refresh._", "<!--WATCH:END-->"]
+        return "\n".join(out)
+    out += [f"Actively exploited **{year}** CVEs (CISA KEV) against the kind of gear my decoys imitate. "
+            f"🎯 = already caught by the honeypot.", "",
+            "| Added | CVE | Product | |", "|---|---|---|---|"]
+    for c, x in items[:15]:
+        tag = ("🎯 " if c in caught else "") + ("🔒 ransomware" if x["ransom"] else "")
+        prod = f'{x["vendor"]} {x["product"]}'.strip()
+        if x["product"].lower().startswith(x["vendor"].lower()):
+            prod = x["product"]
+        out.append(f'| {x["added"]} | `{c}` | {prod} | {tag} |')
+    out += ["", f"<sub>{len(items)} matching {year} KEV entries · source: CISA KEV</sub>", "<!--WATCH:END-->"]
+    return "\n".join(out)
 
 
 def render_catches(d):
@@ -134,7 +189,8 @@ def render_catches(d):
     rows = []
     for label, c in ex[:15]:
         name, cve = exploit_name(label)
-        rows.append(f"| {esc(name)} | {f'`{cve}`' if cve else '—'} | {n(c)} |")
+        kev = " 🔥KEV" if cve in KEV else ""
+        rows.append(f"| {esc(name)} | {f'`{cve}`{kev}' if cve else '—'} | {n(c)} |")
     labels = {l for l, _ in d["labels"]} | {l for r in d["recent"] for l in r["labels"]}
     persona = " · ".join(v for k, v in PERSONAS.items() if k in labels)
     families = sorted({clean(a["label"]) for a in d["attackers"] if a.get("label") and not a["label"].startswith("cve-exploit")}
@@ -333,12 +389,14 @@ def main():
     req = urllib.request.Request(URL, headers={"User-Agent": "teohumble-profile-updater", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=60) as r:
         data = json.load(r)
+    load_kev()
     open("live.svg", "w", encoding="utf-8").write(live_svg(data))
     open("catches.svg", "w", encoding="utf-8").write(catches_svg(data))
     open("globe.svg", "w", encoding="utf-8").write(globe_svg(data))
     text = open(README, encoding="utf-8").read()
     new = re.sub(r"<!--STATS:START-->.*?<!--STATS:END-->", lambda _: render(data), text, flags=re.S)
     new = re.sub(r"<!--CATCH:START-->.*?<!--CATCH:END-->", lambda _: render_catches(data), new, flags=re.S)
+    new = re.sub(r"<!--WATCH:START-->.*?<!--WATCH:END-->", lambda _: render_watch(data), new, flags=re.S)
     if new == text:
         print("no change")
         return 0

@@ -1,2 +1,2 @@
 date,sessions_7d,attacker_ips_7d,high_threat_7d,all_time_sessions,all_time_ips,malware_samples,malware_urls,creds_attempted,exploit_families,alerts
-2026-12-07,2666965,12831,69751,53726025,124576,126,149,139933,35,3772
+2026-12-07,2765801,13163,72032,53824945,124713,130,151,146239,35,3904

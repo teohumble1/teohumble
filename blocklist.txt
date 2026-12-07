@@ -1,10 +1,9 @@
-# Teohumble honeypot blocklist (PARTIAL public sample), generated 2026-12-07T13:53:05 UTC
+# Teohumble honeypot blocklist (PARTIAL public sample), generated 2026-12-07T16:10:55 UTC
 # Source: public aggregate feed only (top attackers + recent sessions), threat score >= 50.
 # Verify any entry yourself on AbuseIPDB / GreyNoise. Format: ip  # threat label country
 # License: CC BY-NC 4.0 (attribution 'Teohumble' required, non-commercial).
 # Contains one harmless watermark entry from TEST-NET-1 (192.0.2.0/24, RFC 5737).
 91.92.47.140  # 95 tool:go-http-client BG
-94.26.88.52  # 95 cve-exploit:cmd-injection BG
 144.79.12.156  # 90 cve-exploit:webshell-drop VN
 103.253.21.143  # 90 cve-exploit:cmd-injection VN
 103.67.199.8  # 90 cve-exploit:cmd-injection VN
@@ -13,24 +12,25 @@
 125.21.193.18  # 90 cve-exploit:webshell-drop IN
 162.216.243.52  # 90 cve-exploit:webshell-drop US
 45.88.138.51  # 90 cve-exploit:cmd-injection UA
-72.51.59.137  # 90 cve-exploit:webshell-drop US
 160.250.5.134  # 90 cve-exploit:cmd-injection VN
+72.51.59.137  # 90 cve-exploit:webshell-drop US
 72.51.56.92  # 90 cve-exploit:webshell-drop US
 72.51.56.99  # 90 cve-exploit:webshell-drop US
 72.51.56.103  # 90 cve-exploit:webshell-drop US
 72.51.56.98  # 90 cve-exploit:webshell-drop US
+5.253.235.104  # 90 cve-exploit:webshell-drop DE
 5.183.32.201  # 90 cve-exploit:webshell-drop DE
 5.253.235.146  # 90 cve-exploit:webshell-drop DE
 5.253.235.158  # 90 cve-exploit:webshell-drop DE
 5.253.235.103  # 90 cve-exploit:webshell-drop DE
 77.216.181.219  # 90 cve-exploit:webshell-drop SE
 77.216.181.221  # 90 cve-exploit:webshell-drop SE
-5.253.235.104  # 90 cve-exploit:webshell-drop DE
 5.253.235.153  # 90 cve-exploit:webshell-drop DE
 5.183.32.194  # 90 cve-exploit:webshell-drop DE
-5.253.235.148  # 90 cve-exploit:webshell-drop DE
 5.253.235.102  # 90 cve-exploit:webshell-drop DE
 77.216.181.254  # 90 cve-exploit:webshell-drop SE
+77.216.181.248  # 90 cve-exploit:webshell-drop SE
+5.253.235.148  # 90 cve-exploit:webshell-drop DE
 69.55.62.54  # 90 cve-exploit:webshell-drop US
 134.122.42.58  # 90 cve-exploit:webshell-drop US
 168.144.59.162  # 90 cve-exploit:webshell-drop US
@@ -50,10 +50,12 @@
 113.192.16.241  # 90 cve-exploit:cmd-injection VN
 138.68.1.76  # 90 cve-exploit:webshell-drop US
 178.128.190.53  # 90 cve-exploit:webshell-drop US
+64.227.46.21  # 90 cve-exploit:cmd-injection US
 92.205.109.198  # 90 cve-exploit:webshell-drop DE
 77.91.71.21  # 90 cve-exploit:webshell-drop RU
+5.253.235.155  # 90 cve-exploit:webshell-drop DE
 103.153.68.126  # 80 mirai-loader VN
-102.220.163.214  # 60 bad-netblock NG
-103.235.106.213  # 60 scanner-ua IN
-138.59.207.97  # 60 tls HN
+147.90.219.41  # 60 tls NL
+124.198.132.43  # 60 tls NL
+168.167.228.123  # 60 tls BW
 192.0.2.147  # watermark teohumble

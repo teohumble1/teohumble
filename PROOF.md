@@ -30,6 +30,9 @@ block explorers show (for example mempool.space "Merkle root"):
 | [970771](https://mempool.space/block/000000000000000000018f79555821f756c4ebf78c40a0874ec62170acd4579e) | `c871fb663e2deac9fe79e61b5e522803c648753699f4299e0985cb7652f619be` |
 | [970772](https://mempool.space/block/000000000000000000006cdc13961de49fbf65cd86d7dda1cf7dafd5b42677d3) | `d2650af4b4308b78e49d3c6b50db3a61600b1a9df2019f38ad6764e80f545e24` |
 
+**Independently checked 2026-12-07** against two block explorers, [mempool.space](https://mempool.space) and
+[blockstream.info](https://blockstream.info): block hash, merkle root and block time match for all 4 blocks.
+
 ## How to verify
 
 - **Anyone:** `ots info <file>.ots` (official OpenTimestamps client) shows the hash and the Bitcoin

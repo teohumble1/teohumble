@@ -22,18 +22,38 @@
 
 | | What it does | In plain words | Live number |
 |---|---|---|---|
-| 🪤 | **Bait** | Pretends to be FortiGate VPN, VNC, RDP, SMB, TLS/HTTPS and IoT gear on 5 sensors | **2,765,801** sessions / 7d |
-| 🧠 | **Score** | Every connection gets a 0–100 threat score from the `teobrain` classifier | **72,032** scored ≥ 80 |
-| 🔗 | **Match** | Cross-checks attackers against C2 servers & blocklists | **107,823** matches |
-| 🕵️ | **Trace** | OSINT investigator profiles where each attacker comes from | **13,161** sources · **131** countries |
+| 🪤 | **Bait** | Pretends to be FortiGate VPN, VNC, RDP, SMB, TLS/HTTPS and IoT gear on 5 sensors | **2,785,622** sessions / 7d |
+| 🧠 | **Score** | Every connection gets a 0–100 threat score from the `teobrain` classifier | **72,412** scored ≥ 80 |
+| 🔗 | **Match** | Cross-checks attackers against C2 servers & blocklists | **108,583** matches |
+| 🕵️ | **Trace** | OSINT investigator profiles where each attacker comes from | **13,217** sources · **131** countries |
 | 🔎 | **Investigate domains** | Built-in agent looks up suspicious domains: phishing, scam and malware hosting | on demand |
-| 🚨 | **React** | Spots coordinated campaigns, not just single bots, and raises alerts | **3,904** alerts |
-| 🛰️ | **Watch** | Sentinel monitors Vietnamese websites (schools & government first) for compromise | **18,571** sites · **143** flagged |
+| 🚨 | **React** | Spots coordinated campaigns, not just single bots, and raises alerts | **3,924** alerts |
+| 🛰️ | **Watch** | Sentinel monitors Vietnamese websites (schools & government first) for compromise | **18,572** sites · **142** flagged |
 
-🔴 **Right now:** detected 39 IPs from the same `147.90.219.0/24` block hitting `http:4443` within 15 minutes.
+🔴 **Right now:** detected 38 IPs from the same `147.90.219.0/24` block hitting `http:4443` within 15 minutes.
 
 <sub>Passive collection only: the honeypot never attacks back. Victim data is never published.</sub>
 <!--CAPS:END-->
+
+---
+
+## 🏗️ Architecture
+
+<img src="architecture.svg" width="100%" alt="Architecture: decoy sensors, collector, analysis, outputs, integrity"/>
+
+<sub>High-level only. Sensor configuration, providers, locations and addresses are deliberately not published.</sub>
+
+### 🧠 teobrain: input → output
+
+Every session is labelled and scored 0–100. **Synthetic examples** in the live record format (documentation IPs and ASNs, no real data). More in [`teobrain-examples.json`](teobrain-examples.json):
+
+| Input (one session) | → Labels | → Threat |
+|---|---|:---:|
+| SSH login `root` succeeds, then `wget …/bins.sh; sh bins.sh` | `ssh-bruteforce` · `payload-download` · `mirai-loader` | **85** 🔴 |
+| VNC `RFB 003.003` handshake, banner only, nothing else | `proto-vnc` · `vnc-handshake` · `recon-banner-grab` | **10** 🟢 |
+| HTTPS `POST /p/u/doAuthentication.do` with an oversized login field | `tls` · `cve-exploit:citrixbleed2` | **95** 🔴 |
+
+<sub>≥ 80 = high threat · 40–79 = suspicious · &lt; 40 = low (mostly background scanning).</sub>
 
 ---
 
@@ -95,20 +115,34 @@ Honeypot evidence manifests are hashed (SHA-256) and anchored to the **Bitcoin b
 
 <img src="live.svg" width="100%" alt="Live honeypot telemetry"/>
 
+### 🎮 Command Deck: the 3D operator view
+
+<a href="https://deck.edgedev-biz.net/"><img src="deck.png" width="100%" alt="Command Deck: 3D operator view of the honeypot network (sensor names redacted)"/></a>
+
+<sub>An explorable 3D command room: live globe, per-service attack pads, threat walls. <a href="https://deck.edgedev-biz.net/">Open it live →</a> · sensor names / locations pixelated.</sub>
+
+<details>
+<summary>🖥️ SOC Wall screenshot (redacted)</summary>
+
+<a href="https://grid.edgedev-biz.net/"><img src="socwall.png" width="100%" alt="SOC Wall dashboard, redacted: attacker IPs, sensor names and locations, internal agents"/></a>
+
+<sub>Pixelated: attacker IPs, sensor names / locations and internal agents.</sub>
+</details>
+
 <details>
 <summary>📋 Numbers as text</summary>
 
 <!--STATS:START-->
-> Updated automatically from the live SOC Wall · last 7 days unless noted · 2026-12-07T16:10 UTC
+> Updated automatically from the live SOC Wall · last 7 days unless noted · 2026-12-07T16:39 UTC
 
 | | |
 |---|---|
-| 🎯 **Sessions captured (7d)** | **2,765,801** |
-| 🌍 **Unique attacker IPs (7d)** | **13,163** from **25** countries |
-| 🔥 **High-threat sessions (7d)** | **72,032** from **2,628** IPs |
-| 🗄️ **All-time sessions** | **53,824,945** from **124,713** IPs |
-| 🧬 **Malware samples / URLs** | **130** samples · **151** URLs · **103** hosts |
-| 🔑 **Credentials attempted** | **146,239** |
+| 🎯 **Sessions captured (7d)** | **2,785,622** |
+| 🌍 **Unique attacker IPs (7d)** | **13,219** from **25+** countries |
+| 🔥 **High-threat sessions (7d)** | **72,412** from **2,642** IPs |
+| 🗄️ **All-time sessions** | **53,844,752** from **124,738** IPs |
+| 🧬 **Malware samples / URLs** | **131** samples · **152** URLs · **104** hosts |
+| 🔑 **Credentials attempted** | **147,530** |
 
 **Most targeted services:** VNC :5900 · RDP :3389 · :4443 · Telnet :23 · :10443
 **Top exploit attempts:** webshell-drop · cmd-injection · pipe-to-shell · citrixbleed2 · path-traversal
@@ -124,30 +158,30 @@ Honeypot evidence manifests are hashed (SHA-256) and anchored to the **Bitcoin b
 <img src="catches.svg" width="100%" alt="Exploits caught in the wild"/>
 
 <!--CATCH:START-->
-**35 distinct exploit families** caught in the wild · **19,287** exploit attempts (7d)
+**35 distinct exploit families** caught in the wild · **19,434** exploit attempts (7d)
 
 | Exploit | CVE | Hits (7d) |
 |---|---|---:|
-| Webshell drop | — | 12,237 |
-| Command injection | — | 2,663 |
-| curl-pipe-sh dropper | — | 1,146 |
+| Webshell drop | — | 12,319 |
+| Command injection | — | 2,686 |
+| curl-pipe-sh dropper | — | 1,147 |
 | CitrixBleed 2 | `CVE-2025-5777` 🔥KEV | 538 |
 | Path traversal | — | 527 |
-| PHP RCE | — | 460 |
-| React2Shell | `CVE-2025-55182` 🔥KEV | 397 |
-| Open-proxy abuse | — | 335 |
-| Next.js middleware bypass | `CVE-2025-29927` | 212 |
+| PHP RCE | — | 484 |
+| React2Shell | `CVE-2025-55182` 🔥KEV | 398 |
+| Open-proxy abuse | — | 337 |
+| Next.js middleware bypass | `CVE-2025-29927` | 213 |
 | Realtek SDK miniigd RCE | `CVE-2014-8361` 🔥KEV | 198 |
 | Shellshock | `CVE-2014-6271` 🔥KEV | 174 |
+| Exposed Docker API abuse | — | 60 |
 | TBK DVR cmd injection | `CVE-2024-3721` | 60 |
-| Exposed Docker API abuse | — | 58 |
 | PAN-OS GlobalProtect RCE | `CVE-2024-3400` 🔥KEV | 56 |
 | Confluence template RCE | `CVE-2023-22527` 🔥KEV | 46 |
 
-- 🦠 **Malware collected:** 130 samples · 151 download URLs · 103 C2/loader hosts
+- 🦠 **Malware collected:** 131 samples · 152 download URLs · 104 C2/loader hosts
 - 🤖 **Botnet / tooling seen:** `mirai-loader` · webshell droppers
 - 🎭 **Decoys attackers fell for:** FortiGate VPN · VNC · RDP · SMB · TLS/HTTPS
-- 🔑 **146,239 login attempts.** Favourite usernames: `administrator`, `Administrator`, `admin`, `vm_user`, `Admin`, `root`
+- 🔑 **147,530 login attempts.** Favourite usernames: `administrator`, `Administrator`, `admin`, `vm_user`, `Admin`, `root`
 - 🕵️ **Attacker OPSEC fails:** brute-force tools leaked their own Windows hostnames (`WIN-77EGMHVZM9I`, `WIN-GH06AHTDEWS`)
 <!--CATCH:END-->
 

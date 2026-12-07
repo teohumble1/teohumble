@@ -4,13 +4,13 @@
 > Sensor internals are deliberately **not** published: revealing them would let attackers fingerprint and avoid the traps.
 
 ## 1. Collection
-- A network of internet-facing **sensors** (multi-region) exposes **decoy services** attackers commonly target. Examples are VPN gateways (FortiGate, GlobalProtect personas), RDP, VNC, SMB, Telnet, Redis, TLS/HTTPS and IoT-style web panels.
+- A network of internet-facing **sensors** (multi-region) exposes **decoy services** attackers commonly target: VPN gateways, remote desktop and screen sharing, file sharing, legacy remote shells, databases, TLS/HTTPS and IoT-style web panels. Exact personas, ports, sensor count and locations are not published.
 - The sensors do not advertise themselves; nobody is invited to connect. **Every connection is unsolicited** by definition.
 - Each connection becomes a **session**: timestamp, source IP, port and protocol, plus what the client sent (banners, login attempts, request paths, payloads).
 
 ## 2. Classification
 - Sessions get **labels** such as `proto-vnc`, `cred-capture`, `telnet-bruteforce` or `cve-exploit:<name>`, based on protocol behaviour and exploit signatures.
-- Each session gets a **threat score from 0 to 100** from the `teobrain` classifier. "High threat" on this page means a score **≥ 80**.
+- Each session gets a **threat score from 0 to 100** from the `teobrain` scoring engine (see [`SCORING.md`](SCORING.md)). "High threat" on this page means a score **≥ 80**.
 - Exploit labels are mapped to CVE IDs where the match is certain. CVEs listed in **CISA KEV** (actively exploited) are flagged 🔥KEV.
 
 ## 3. Enrichment
@@ -21,8 +21,10 @@
 ## 4. What is counted
 | Metric | Meaning |
 |---|---|
-| Sessions (7d) | Connections received in the last 7 days (rolling window) |
-| Attacker IPs (7d) | Distinct source IPs in that window |
+| Attack sessions (7d) | Sessions classified as attacks in the last 7 days (rolling window); misdirected traffic excluded |
+| Sessions (7d) | All connections received in the window, including misdirected traffic |
+| Source IPs (7d) | Distinct source IPs in that window |
+| Top countries | The feed lists the top 25 source countries; "25+" means the list is capped |
 | High-threat sessions | Sessions scored ≥ 80 |
 | All-time sessions / IPs | Cumulative since the network started |
 | Malware samples / URLs / hosts | Files, download URLs and loader/C2 hosts captured from attacker payloads |
@@ -35,7 +37,7 @@
 - **No victim data** is ever published.
 
 ## 6. Sharing
-- Attacker IPs are reported to **AbuseIPDB**.
+- Attacker IPs are reported to **AbuseIPDB**. Public numbers are only those the platform itself displays.
 - Indicators of compromise are submitted to **ThreatFox (abuse.ch)** under the tag `Teohumble`.
 - Scam and phishing domains are reported to **ChongLuaDao.vn**.
 
@@ -46,8 +48,9 @@
 ## 7. Verify it yourself
 1. Take any IP from [`blocklist.txt`](blocklist.txt) and look it up on AbuseIPDB or GreyNoise. Independent sensors should know it as a scanner or attacker.
 2. Open the [ThreatFox tag `Teohumble`](https://threatfox.abuse.ch/browse/tag/Teohumble/) to see submitted IOCs on abuse.ch's own site.
-3. Check the Bitcoin anchors in [`PROOF.md`](PROOF.md) against any block explorer.
-4. [`history.csv`](history.csv) and [`latest.json`](latest.json) are committed on every refresh. Git history shows when each number was published.
+3. Every public number, with its definition and verification level, is in [`metrics.json`](metrics.json).
+4. Check the Bitcoin anchors in [`PROOF.md`](PROOF.md) against any block explorer.
+5. [`history.csv`](history.csv) and [`latest.json`](latest.json) are committed on every refresh (`history.csv` keeps one row per day). Git history shows when each number was published.
 
 ## 8. Limitations
 - `blocklist.txt` is a **partial public sample** (top attackers plus recent high-threat sessions), not the full feed.
@@ -56,3 +59,7 @@
 - The honeypot is **passive**: it never attacks back.
 
 <sub>© Teohumble · edgedev-biz.net · CC BY-NC 4.0</sub>
+
+## 9. Publication delay and privacy
+- Nothing on this page is real-time. The blocklist only contains 7-day top attackers; live detections are not published, so the page cannot be used to confirm a sensor by probing it.
+- What is collected and what is never published: [`PRIVACY.md`](PRIVACY.md).

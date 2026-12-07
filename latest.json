@@ -1,173 +1,173 @@
 {
- "generated_utc": "2026-12-07T16:49:20",
+ "generated_utc": "2026-12-07T17:17:16",
  "window_hours": 168,
  "totals": {
-  "sessions": 2792280,
-  "attack_sessions": 2741596,
-  "ips": 13240,
-  "high": 72538,
-  "high_ips": 2646,
-  "all_time_sessions": 53851437,
-  "all_time_ips": 124747
+  "sessions": 2812751,
+  "attack_sessions": 2761952,
+  "ips": 13348,
+  "high": 72922,
+  "high_ips": 2665,
+  "all_time_sessions": 53871882,
+  "all_time_ips": 124789
  },
  "iocs": {
-  "samples": 132,
-  "urls": 158,
-  "hosts": 110,
-  "creds": 147980,
-  "ips": 13240
+  "samples": 134,
+  "urls": 178,
+  "hosts": 128,
+  "creds": 149369,
+  "ips": 13348
  },
- "alerts": 3932,
+ "alerts": 3958,
  "countries": [
   [
    "US",
-   819326
+   823208
   ],
   [
    "DE",
-   604992
+   608414
   ],
   [
    "VN",
-   445457
+   448306
   ],
   [
    "SE",
-   183053
+   184575
   ],
   [
    "RU",
-   170808
+   172531
   ],
   [
    "IN",
-   55139
+   55988
   ],
   [
    "CN",
-   52529
+   53675
   ],
   [
    "NL",
-   44989
+   45425
   ],
   [
    "PA",
-   35690
+   36018
   ],
   [
    "UA",
-   33150
+   33789
   ],
   [
    "HN",
-   25078
+   25251
   ],
   [
    "BG",
-   25029
+   25031
   ],
   [
    "SG",
-   22726
+   23085
   ],
   [
    "ID",
-   19665
-  ],
-  [
-   "SC",
-   13865
+   19701
   ],
   [
    "KR",
-   13825
+   14044
+  ],
+  [
+   "SC",
+   14033
   ],
   [
    "HK",
-   12376
+   12513
   ],
   [
    "GB",
-   10842
+   11476
   ],
   [
    "TW",
-   10828
+   10970
   ],
   [
    "BO",
-   9939
+   10028
   ],
   [
    "FR",
-   9649
+   9752
   ],
   [
    "ZA",
-   9364
+   9481
   ],
   [
    "BZ",
-   8318
+   8435
   ],
   [
    "PH",
-   7652
+   7721
   ],
   [
    "CA",
-   7215
+   7304
   ]
  ],
  "ports": [
   [
    5900,
-   1610812
+   1619279
   ],
   [
    3389,
-   426849
+   432339
   ],
   [
    4443,
-   325058
+   328651
   ],
   [
    23,
-   119744
+   121026
   ],
   [
    10443,
-   45630
+   45933
   ],
   [
    445,
-   36791
+   37041
   ],
   [
    80,
-   20922
+   20946
   ],
   [
    443,
-   18752
+   18787
   ],
   [
    8080,
-   13607
+   13671
   ],
   [
    22,
-   13009
+   13070
   ],
   [
    1433,
-   11918
+   11944
   ],
   [
    8443,
-   10267
+   10314
   ]
  ],
  "exploits": [
@@ -176,21 +176,28 @@
    "name": "Webshell drop",
    "cve": null,
    "in_cisa_kev": false,
-   "hits": 12344
+   "hits": 12397
   },
   {
    "label": "cve-exploit:cmd-injection",
    "name": "Command injection",
    "cve": null,
    "in_cisa_kev": false,
-   "hits": 2702
+   "hits": 2723
   },
   {
    "label": "cve-exploit:pipe-to-shell",
    "name": "curl-pipe-sh dropper",
    "cve": null,
    "in_cisa_kev": false,
-   "hits": 1147
+   "hits": 1153
+  },
+  {
+   "label": "cve-exploit:path-traversal",
+   "name": "Path traversal",
+   "cve": null,
+   "in_cisa_kev": false,
+   "hits": 541
   },
   {
    "label": "cve-exploit:citrixbleed2",
@@ -200,39 +207,32 @@
    "hits": 538
   },
   {
-   "label": "cve-exploit:path-traversal",
-   "name": "Path traversal",
-   "cve": null,
-   "in_cisa_kev": false,
-   "hits": 527
-  },
-  {
    "label": "cve-exploit:php-rce",
    "name": "PHP RCE",
    "cve": null,
    "in_cisa_kev": false,
-   "hits": 489
+   "hits": 499
   },
   {
    "label": "cve-exploit:react2shell",
    "name": "React2Shell",
    "cve": "CVE-2025-55182",
    "in_cisa_kev": true,
-   "hits": 398
+   "hits": 399
   },
   {
    "label": "cve-exploit:open-proxy-abuse",
    "name": "Open-proxy abuse",
    "cve": null,
    "in_cisa_kev": false,
-   "hits": 337
+   "hits": 338
   },
   {
    "label": "cve-exploit:nextjs-middleware-bypass",
    "name": "Next.js middleware bypass",
    "cve": "CVE-2025-29927",
    "in_cisa_kev": false,
-   "hits": 213
+   "hits": 214
   },
   {
    "label": "cve-exploit:realtek-sdk-miniigd-rce",
@@ -249,6 +249,13 @@
    "hits": 174
   },
   {
+   "label": "cve-exploit:panos-globalprotect",
+   "name": "PAN-OS GlobalProtect RCE",
+   "cve": "CVE-2024-3400",
+   "in_cisa_kev": true,
+   "hits": 63
+  },
+  {
    "label": "cve-exploit:docker-api-abuse",
    "name": "Exposed Docker API abuse",
    "cve": null,
@@ -260,14 +267,14 @@
    "name": "TBK DVR cmd injection",
    "cve": "CVE-2024-3721",
    "in_cisa_kev": false,
-   "hits": 60
+   "hits": 61
   },
   {
-   "label": "cve-exploit:panos-globalprotect",
-   "name": "PAN-OS GlobalProtect RCE",
-   "cve": "CVE-2024-3400",
-   "in_cisa_kev": true,
-   "hits": 56
+   "label": "cve-exploit:huawei-hg532-rce",
+   "name": "Huawei HG532 RCE",
+   "cve": "CVE-2017-17215",
+   "in_cisa_kev": false,
+   "hits": 53
   },
   {
    "label": "cve-exploit:confluence-velocity-rce",
@@ -282,13 +289,6 @@
    "cve": null,
    "in_cisa_kev": false,
    "hits": 33
-  },
-  {
-   "label": "cve-exploit:huawei-hg532-rce",
-   "name": "Huawei HG532 RCE",
-   "cve": "CVE-2017-17215",
-   "in_cisa_kev": false,
-   "hits": 31
   },
   {
    "label": "cve-exploit:jenkins-cli-file-read",
@@ -309,7 +309,7 @@
    "name": "FortiOS path traversal",
    "cve": "CVE-2018-13379",
    "in_cisa_kev": true,
-   "hits": 17
+   "hits": 19
   },
   {
    "label": "cve-exploit:container-escape",
@@ -420,65 +420,65 @@
  "labels": [
   [
    "recon-banner-grab",
-   2126140
+   2140738
   ],
   [
    "cred-capture",
-   2004882
+   2018423
   ],
   [
    "proto-vnc",
-   1610812
+   1619279
   ],
   [
    "vnc",
-   1610812
+   1619279
   ],
   [
    "vnc-handshake",
-   1603368
+   1611767
   ],
   [
    "vnc-auth",
-   1593518
+   1601763
   ],
   [
    "proto-rdp",
-   426849
+   432339
   ],
   [
    "rdp",
-   426849
+   432339
   ],
   [
    "rdp-tls",
-   418232
+   423658
   ],
   [
    "rdp-nla",
-   410883
+   416216
   ],
   [
    "rdp-ntlm-auth",
-   408312
+   413606
   ],
   [
    "tls",
-   402093
+   406047
   ]
  ],
  "usernames_tried": [
   [
    "administrator",
-   147839
+   149116
   ],
   [
    "Administrator",
-   114900
+   117138
   ],
   [
    "admin",
-   27939
+   28065
   ],
   [
    "vm_user",
@@ -486,35 +486,35 @@
   ],
   [
    "Administrator",
-   12993
+   13255
   ],
   [
    "Admin",
-   12934
+   13197
   ],
   [
    "Administrator",
-   10570
+   10582
   ],
   [
    "administrator",
-   8448
+   8609
   ],
   [
    "admin",
-   8375
+   8395
   ],
   [
    "root",
-   7460
+   7645
   ],
   [
    "administrator",
-   5850
+   5933
   ],
   [
    "Admin",
-   4343
+   4432
   ]
  ],
  "note": "Aggregates only. Sensor names/locations, operator activity and victim data are intentionally excluded.",

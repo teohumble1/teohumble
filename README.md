@@ -22,15 +22,13 @@
 
 | | What it does | In plain words | Live number |
 |---|---|---|---|
-| 🪤 | **Bait** | Pretends to be FortiGate VPN, VNC, RDP, TLS/HTTPS and IoT gear on 5 sensors | **2,792,280** sessions / 7d |
-| 🧠 | **Score** | Every connection gets a 0–100 threat score from the `teobrain` classifier | **72,538** scored ≥ 80 |
-| 🔗 | **Match** | Cross-checks attackers against C2 servers & blocklists | **108,839** matches |
-| 🕵️ | **Trace** | OSINT investigator profiles where each attacker comes from | **13,238** sources · **131** countries |
+| 🪤 | **Bait** | Pretends to be VPN gateways, screen sharing, remote desktop, file sharing, databases, TLS/HTTPS and IoT gear across a multi-region sensor network | **2,761,952** attack sessions / 7d |
+| 🧠 | **Score** | Every connection gets a 0–100 threat score from the `teobrain` scoring engine ([how](SCORING.md)) | **72,922** scored ≥ 80 |
+| 🔗 | **Match** | Cross-checks attackers against C2 servers & blocklists | **109,661** matches |
+| 🕵️ | **Trace** | OSINT investigator profiles where each attacker comes from | **13,346** sources profiled · **131** countries |
 | 🔎 | **Investigate domains** | Built-in agent looks up suspicious domains: phishing, scam and malware hosting | on demand |
-| 🚨 | **React** | Spots coordinated campaigns, not just single bots, and raises alerts | **3,932** alerts |
-| 🛰️ | **Watch** | Sentinel monitors Vietnamese websites (schools & government first) for compromise | **18,572** sites · **142** flagged |
-
-🔴 **Right now:** detected 40 IPs from the same `147.90.219.0/24` block hitting `http:4443` within 15 minutes.
+| 🚨 | **React** | Spots coordinated campaigns, not just single bots, and raises alerts | **3,958** alerts |
+| 🛰️ | **Watch** | Sentinel monitors Vietnamese websites (schools & government first) for compromise | **18,572** sites · **141** flagged |
 
 <sub>Passive collection only: the honeypot never attacks back. Victim data is never published.</sub>
 <!--CAPS:END-->
@@ -45,7 +43,7 @@
 
 ### 🧠 teobrain: input → output
 
-Every session is labelled and scored 0–100. **Synthetic examples** in the live record format (documentation IPs and ASNs, no real data). More in [`teobrain-examples.json`](teobrain-examples.json):
+Every session is labelled and scored 0–100 ([how scoring works](SCORING.md)). **Synthetic examples** in the live record format (documentation IPs and ASNs, no real data). More in [`teobrain-examples.json`](teobrain-examples.json):
 
 | Input (one session) | → Labels | → Threat |
 |---|---|:---:|
@@ -53,7 +51,7 @@ Every session is labelled and scored 0–100. **Synthetic examples** in the live
 | VNC `RFB 003.003` handshake, banner only, nothing else | `proto-vnc` · `vnc-handshake` · `recon-banner-grab` | **10** 🟢 |
 | HTTPS `POST /p/u/doAuthentication.do` with an oversized login field | `tls` · `cve-exploit:citrixbleed2` | **95** 🔴 |
 
-<sub>≥ 80 = high threat · 40–79 = suspicious · &lt; 40 = low (mostly background scanning).</sub>
+<sub>≥ 80 = high threat · 40–79 = suspicious · &lt; 40 = low (mostly background scanning). Illustrative only: these examples are not a benchmark.</sub>
 
 ---
 
@@ -85,14 +83,15 @@ Paste a **link, domain, IP or file hash** and get a verdict in Vietnamese and En
 <!--INTEL:START-->
 <div align="center">
 
-<a href="https://www.abuseipdb.com/user/336362"><img src="intel-abuseipdb.svg" width="49%" alt="AbuseIPDB: 2139 IPs reported"></a> <a href="https://threatfox.abuse.ch/browse/tag/Teohumble/"><img src="intel-threatfox.svg" width="49%" alt="ThreatFox: 324 IOCs accepted into the abuse.ch database"></a> <a href="https://chongluadao.vn"><img src="intel-chongluadao.svg" width="49%" alt="ChongLuaDao.vn: 5,198 scam reports recorded"></a>
+<a href="https://www.abuseipdb.com/user/336362"><img src="intel-abuseipdb.svg" width="49%" alt="AbuseIPDB: 141 attacker IPs reported (official badge)"></a> <a href="https://threatfox.abuse.ch/browse/tag/Teohumble/"><img src="intel-threatfox.svg" width="49%" alt="ThreatFox: 263 sightings under tag Teohumble"></a> <a href="https://chongluadao.vn"><img src="intel-chongluadao.svg" width="49%" alt="ChongLuaDao.vn: 5,198 scam reports (self-reported)"></a>
 
 </div>
 
-Attackers caught by my sensors don't stay in my logs. They are **reported to global platforms** that SOC teams, firewalls and researchers worldwide use to block threats. So far: **14,016 reports** on **2,139 attacker IPs** to AbuseIPDB and **324 malware IoCs** (loader / C2 URLs caught by my own sensors) to **abuse.ch ThreatFox** (tag [`Teohumble`](https://threatfox.abuse.ch/browse/tag/Teohumble/)).
-<sub>Counts from my submission logs as of 2026-12-07 (one entry per submission the platform accepted). The public badge counts differently.</sub>
+Attackers caught by my sensors don't stay in my logs. They are **reported to global platforms** that SOC teams, firewalls and researchers worldwide use to block threats. Checkable on the platforms themselves: **141 attacker IPs** on AbuseIPDB (official contributor badge) and **263 sightings** of malware loader / C2 indicators caught by my own sensors on **abuse.ch ThreatFox** (tag [`Teohumble`](https://threatfox.abuse.ch/browse/tag/Teohumble/)).
+<sub>PUBLIC = the number shown here is the number the platform itself displays; click the card to check. Internal submission logs are not used for public numbers.</sub>
 
-🎣 **Anti-phishing for Vietnam:** I hunt scam, phishing and fake-cheat domains and report them to [ChongLuaDao.vn](https://chongluadao.vn), Vietnam's community anti-scam project: **5,198 reports** recorded and credited by their team so far.
+🎣 **Anti-phishing for Vietnam:** I hunt scam, phishing and fake-cheat domains and report them to [ChongLuaDao.vn](https://chongluadao.vn), Vietnam's community anti-scam project: **5,198 reports** recorded so far.
+<sub>SELF-REPORTED: counted from ChongLuaDao's per-report confirmation emails; the platform has no public per-contributor page to link.</sub>
 
 <p align="center"><sub>verified on:</sub>&nbsp; <a href="https://threatfox.abuse.ch/browse/tag/Teohumble/" title="ThreatFox by abuse.ch: IOCs tagged Teohumble"><img src="https://threatfox.abuse.ch/images/threatfox_logo.svg" alt="ThreatFox by abuse.ch" height="34"></a>&nbsp;&nbsp; <a href="https://www.abuseipdb.com/user/336362" title="AbuseIPDB is an IP address blacklist for webmasters and sysadmins to report IP addresses engaging in abusive behavior on their networks"><img src="https://www.abuseipdb.com/contributor/336362.svg" alt="AbuseIPDB Contributor Badge" height="34"></a></p>
 <!--INTEL:END-->
@@ -133,19 +132,19 @@ Honeypot evidence manifests are hashed (SHA-256) and anchored to the **Bitcoin b
 <summary>📋 Numbers as text</summary>
 
 <!--STATS:START-->
-> Updated automatically from the live SOC Wall · last 7 days unless noted · 2026-12-07T16:49 UTC
+> Updated automatically from the live SOC Wall · last 7 days unless noted · 2026-12-07T17:17 UTC
 
 | | |
 |---|---|
-| 🎯 **Sessions captured (7d)** | **2,792,280** |
-| 🌍 **Unique attacker IPs (7d)** | **13,240** from **25+** countries |
-| 🔥 **High-threat sessions (7d)** | **72,538** from **2,646** IPs |
-| 🗄️ **All-time sessions** | **53,851,437** from **124,747** IPs |
-| 🧬 **Malware samples / URLs** | **132** samples · **158** URLs · **110** hosts |
-| 🔑 **Credentials attempted** | **147,980** |
+| 🎯 **Attack sessions (7d)** | **2,761,952** <sub>(all sessions 2,812,751, incl. misdirected traffic)</sub> |
+| 🌍 **Unique source IPs (7d)** | **13,348** · top source countries listed: **25+** |
+| 🔥 **High-threat sessions (7d)** | **72,922** from **2,665** IPs |
+| 🗄️ **All-time sessions (all traffic)** | **53,871,882** from **124,789** IPs |
+| 🧬 **Malware samples / URLs** | **134** samples · **178** URLs · **128** hosts |
+| 🔑 **Credentials attempted** | **149,369** |
 
-**Most targeted services:** VNC :5900 · RDP :3389 · :4443 · Telnet :23 · :10443
-**Top exploit attempts:** webshell-drop · cmd-injection · pipe-to-shell · citrixbleed2 · path-traversal
+**Most targeted services:** VNC :5900 · RDP :3389 · HTTPS-alt · Telnet :23 · SMB :445
+**Top exploit attempts:** webshell-drop · cmd-injection · pipe-to-shell · path-traversal · citrixbleed2
 **Top source countries:** 🇺🇸 US · 🇩🇪 DE · 🇻🇳 VN · 🇸🇪 SE · 🇷🇺 RU
 <!--STATS:END-->
 
@@ -158,30 +157,30 @@ Honeypot evidence manifests are hashed (SHA-256) and anchored to the **Bitcoin b
 <img src="catches.svg" width="100%" alt="Exploits caught in the wild"/>
 
 <!--CATCH:START-->
-**35 distinct exploit families** caught in the wild · **19,501** exploit attempts (7d)
+**35 distinct exploit families** caught in the wild · **19,640** exploit attempts (7d)
 
 | Exploit | CVE | Hits (7d) |
 |---|---|---:|
-| Webshell drop | — | 12,344 |
-| Command injection | — | 2,702 |
-| curl-pipe-sh dropper | — | 1,147 |
+| Webshell drop | — | 12,397 |
+| Command injection | — | 2,723 |
+| curl-pipe-sh dropper | — | 1,153 |
+| Path traversal | — | 541 |
 | CitrixBleed 2 | `CVE-2025-5777` 🔥KEV | 538 |
-| Path traversal | — | 527 |
-| PHP RCE | — | 489 |
-| React2Shell | `CVE-2025-55182` 🔥KEV | 398 |
-| Open-proxy abuse | — | 337 |
-| Next.js middleware bypass | `CVE-2025-29927` | 213 |
+| PHP RCE | — | 499 |
+| React2Shell | `CVE-2025-55182` 🔥KEV | 399 |
+| Open-proxy abuse | — | 338 |
+| Next.js middleware bypass | `CVE-2025-29927` | 214 |
 | Realtek SDK miniigd RCE | `CVE-2014-8361` 🔥KEV | 198 |
 | Shellshock | `CVE-2014-6271` 🔥KEV | 174 |
+| PAN-OS GlobalProtect RCE | `CVE-2024-3400` 🔥KEV | 63 |
 | Exposed Docker API abuse | — | 62 |
-| TBK DVR cmd injection | `CVE-2024-3721` | 60 |
-| PAN-OS GlobalProtect RCE | `CVE-2024-3400` 🔥KEV | 56 |
-| Confluence template RCE | `CVE-2023-22527` 🔥KEV | 46 |
+| TBK DVR cmd injection | `CVE-2024-3721` | 61 |
+| Huawei HG532 RCE | `CVE-2017-17215` | 53 |
 
-- 🦠 **Malware collected:** 132 samples · 158 download URLs · 110 C2/loader hosts
+- 🦠 **Malware collected:** 134 samples · 178 download URLs · 128 C2/loader hosts
 - 🤖 **Botnet / tooling seen:** `mirai-loader` · webshell droppers
-- 🎭 **Decoys attackers fell for:** FortiGate VPN · VNC · RDP · TLS/HTTPS
-- 🔑 **147,980 login attempts.** Favourite usernames: `administrator`, `Administrator`, `admin`, `vm_user`, `Admin`, `root`
+- 🎭 **Decoys attackers fell for:** VPN gateways · screen sharing · remote desktop · file sharing · databases · TLS/HTTPS
+- 🔑 **149,369 login attempts.** Favourite usernames: `administrator`, `Administrator`, `admin`, `vm_user`, `Admin`, `root`
 - 🕵️ **Attacker OPSEC fails:** brute-force tools leaked their own Windows hostnames (`WIN-77EGMHVZM9I`, `WIN-GH06AHTDEWS`)
 <!--CATCH:END-->
 
@@ -220,7 +219,7 @@ Actively exploited **2026** CVEs (CISA KEV) against the kind of gear my decoys i
 | Direction | Already live | Next |
 |---|---|---|
 | 🧩 **Threat Intelligence Platform** | Link / IP / hash checker ([agent](https://grid.edgedev-biz.net/agent)) · public [`blocklist.txt`](blocklist.txt) · [`latest.json`](latest.json) | Authenticated IOC API for SOC, SIEM and firewalls (STIX 2.1 / TAXII, plain-text feeds) |
-| 🧠 **AI Detection Engine** | `teobrain` 0–100 threat score on every session | Public benchmark, per-verdict explainability, measured false-positive rate |
+| 🧠 **Detection & Scoring Engine** | `teobrain` 0–100 threat score on every session ([SCORING.md](SCORING.md)) | Separate severity and confidence, per-verdict explanations, a measured false-positive rate |
 | 🕸️ **Attack Campaign Correlation** | Coordinated-burst alerts (many IPs, one block, minutes apart) · shared-infrastructure mapping | Group IPs, ASNs, domains and IOCs into named, tracked campaigns |
 | 🇻🇳 **Vietnam Cyber Threat Map** | Sentinel watching Vietnamese sites · anti-scam reports to ChongLuaDao | A Vietnam-focused threat map: who targets VN, with what, from where |
 | 🤖 **Automated SOC** | Alerts · abuse-mail drafting · automatic reporting to AbuseIPDB / ThreatFox | Incident workflow: alert → investigation → response playbooks |
@@ -237,8 +236,12 @@ Don't trust, verify. Everything below is published openly and checkable against 
 |---|---|
 | [`blocklist.txt`](blocklist.txt) | Attacker IPs (public sample, threat ≥ 50): look any of them up on AbuseIPDB / GreyNoise |
 | [`latest.json`](latest.json) | Machine-readable snapshot of the numbers on this page |
-| [`history.csv`](history.csv) | One row per refresh; git history shows when each number was published |
+| [`history.csv`](history.csv) | One row per day (the last refresh of that day); git history shows when each number was published |
+| [`metrics.json`](metrics.json) | **Single source of truth:** every public number with its definition, window, source and verification level |
 | [`METHODOLOGY.md`](METHODOLOGY.md) | How sessions are collected, scored, labelled and redacted, and the limits |
+| [`SCORING.md`](SCORING.md) | What the 0–100 score means, label provenance, false positives, known limits |
+| [`CASE-STUDIES.md`](CASE-STUDIES.md) | Anonymized real cases: campaigns, brute-force OPSEC fails, misdirected traffic |
+| [`PRIVACY.md`](PRIVACY.md) | What is collected, what is published, what is never published |
 | [`PROOF.md`](PROOF.md) + `*.manifest.ots` | Evidence manifests timestamped on Bitcoin via OpenTimestamps (blocks 970766–970772, Oct 2026): hashes only, check the merkle roots on mempool.space |
 
 ---

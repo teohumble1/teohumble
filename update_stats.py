@@ -2,7 +2,9 @@
 """Pull live numbers from the SOC Wall and rewrite the STATS block of README.md.
 
 Stdlib only. Run manually on demand (no scheduled job). It only reads public aggregate
-totals and never writes node names, IPs or sentinel data into the README.
+totals and never writes node names, sensor IPs or sentinel data into the README.
+Every published number is also written to metrics.json (single source of truth); test_repo.py
+checks that README / SVG / CSV agree with it.
 """
 import json
 import math
@@ -16,7 +18,15 @@ README = "README.md"
 FLAGS = {"US": "🇺🇸", "DE": "🇩🇪", "VN": "🇻🇳", "SE": "🇸🇪", "RU": "🇷🇺", "NL": "🇳🇱", "CN": "🇨🇳",
          "SG": "🇸🇬", "IN": "🇮🇳", "KR": "🇰🇷", "BG": "🇧🇬", "CA": "🇨🇦", "GB": "🇬🇧", "FR": "🇫🇷",
          "BR": "🇧🇷", "HK": "🇭🇰", "JP": "🇯🇵", "IR": "🇮🇷", "UA": "🇺🇦", "HN": "🇭🇳"}
-PORTS = {5900: "VNC", 3389: "RDP", 23: "Telnet", 445: "SMB", 22: "SSH", 80: "HTTP", 443: "HTTPS"}
+PORTS = {5900: "VNC", 3389: "RDP", 23: "Telnet", 445: "SMB", 22: "SSH", 80: "HTTP", 443: "HTTPS",
+         21: "FTP", 25: "SMTP", 1433: "MSSQL", 3306: "MySQL", 6379: "Redis", 8080: "HTTP-alt"}
+
+
+def svc(p):
+    """Public service label. Well-known ports keep their number; anything else is shown only as a
+    generic category, so the README never lists the exact non-standard ports the decoys listen on."""
+    p = int(p)
+    return f"{PORTS[p]} :{p}" if p in PORTS else "HTTPS-alt"
 
 
 def n(x):
@@ -36,7 +46,7 @@ def clean(s):
 
 def render(d):
     t, i = d["totals"], d["iocs"]
-    ports = " · ".join(f"{PORTS.get(p, '')} :{p}".strip() for p, _ in d["ports"][:5])
+    ports = " · ".join(dict.fromkeys(svc(p) for p, _ in d["ports"][:6]))
     expl = " · ".join(clean(e.split(":", 1)[-1]) for e, _ in d["exploits"][:5])
     ctry = " · ".join(f"{FLAGS.get(c, '🏳️')} {clean(c)}" for c, _ in d["countries"][:5])
     return f"""<!--STATS:START-->
@@ -44,10 +54,10 @@ def render(d):
 
 | | |
 |---|---|
-| 🎯 **Sessions captured (7d)** | **{n(t['sessions'])}** |
-| 🌍 **Unique attacker IPs (7d)** | **{n(t['ips'])}** from **{nctry(d)}** countries |
+| 🎯 **Attack sessions (7d)** | **{n(t['attack_sessions'])}** <sub>(all sessions {n(t['sessions'])}, incl. misdirected traffic)</sub> |
+| 🌍 **Unique source IPs (7d)** | **{n(t['ips'])}** · top source countries listed: **{nctry(d)}** |
 | 🔥 **High-threat sessions (7d)** | **{n(t['high'])}** from **{n(t['high_ips'])}** IPs |
-| 🗄️ **All-time sessions** | **{n(t['all_time_sessions'])}** from **{n(t['all_time_ips'])}** IPs |
+| 🗄️ **All-time sessions (all traffic)** | **{n(t['all_time_sessions'])}** from **{n(t['all_time_ips'])}** IPs |
 | 🧬 **Malware samples / URLs** | **{n(i['samples'])}** samples · **{n(i['urls'])}** URLs · **{n(i['hosts'])}** hosts |
 | 🔑 **Credentials attempted** | **{n(i['creds'])}** |
 
@@ -70,8 +80,8 @@ def live_svg(d):
     t, i = d["totals"], d["iocs"]
     W, H = 900, 330
     CY, TX, GR, RD, YL = "#4dd8ff", "#e8fdff", "#5ee7a0", "#ff5f7a", "#ffcd64"
-    tiles = [("SESSIONS · 7D", n(t["sessions"]), TX, CY),
-             ("ATTACKER IPS · 7D", n(t["ips"]), TX, CY),
+    tiles = [("ATTACK SESSIONS · 7D", n(t["attack_sessions"]), TX, CY),
+             ("SOURCE IPS · 7D", n(t["ips"]), TX, CY),
              ("HIGH THREAT ≥80", n(t["high"]), "#ff8fa3", RD),
              ("ALL-TIME SESSIONS", n(t["all_time_sessions"]), "#9beeff", "#b18cff"),
              ("MALWARE SAMPLES", n(i["samples"]), YL, YL),
@@ -115,7 +125,7 @@ def live_svg(d):
     for k, (p, c) in enumerate(ports):
         x, y = 30 + k * 170, 248
         w = max(4, int(150 * c / pt))
-        name = esc(f"{PORTS.get(p, 'TCP')} :{p}")
+        name = esc(svc(p))
         a(f'<rect x="{x}" y="{y}" width="160" height="52" rx="7" fill="{CY}" fill-opacity="0.05" stroke="{CY}" stroke-opacity="0.25"/>'
           f'<text x="{x + 10}" y="{y + 18}" font-size="11" font-weight="700" fill="{TX}">{name}</text>'
           f'<text x="{x + 150}" y="{y + 18}" font-size="10" text-anchor="end" fill="#9beeff">{n(c)}</text>'
@@ -171,8 +181,10 @@ EXPLOITS = {
     "fortios-authbypass": ("FortiOS auth bypass", "CVE-2022-40684"), "apache-cve-2021-41773": ("Apache path traversal", "CVE-2021-41773"),
     "sqli": ("SQL injection", ""), "spring4shell": ("Spring4Shell", "CVE-2022-22965"),
 }
-PERSONAS = {"persona:fortigate": "FortiGate VPN", "persona:globalprotect": "GlobalProtect VPN", "proto-vnc": "VNC",
-            "proto-rdp": "RDP", "proto-smb": "SMB", "proto-redis": "Redis", "telnet-bruteforce": "Telnet", "tls": "TLS/HTTPS"}
+# Public persona names are generic categories on purpose: exact products/personas are not published.
+PERSONAS = {"persona:fortigate": "VPN gateways", "persona:globalprotect": "VPN gateways", "proto-vnc": "screen sharing",
+            "proto-rdp": "remote desktop", "proto-smb": "file sharing", "proto-redis": "databases",
+            "telnet-bruteforce": "remote shells", "tls": "TLS/HTTPS"}
 
 
 CVE_RE = re.compile(r"CVE-(19|20)\d{2}-\d{4,7}", re.I)
@@ -244,7 +256,7 @@ def render_catches(d):
         kev = " 🔥KEV" if cve in KEV else ""
         rows.append(f"| {esc(name)} | {f'`{cve}`{kev}' if cve else '—'} | {n(c)} |")
     labels = {l for l, _ in d["labels"]} | {l for r in d["recent"] for l in r["labels"]}
-    persona = " · ".join(v for k, v in PERSONAS.items() if k in labels)
+    persona = " · ".join(dict.fromkeys(v for k, v in PERSONAS.items() if k in labels))
     families = sorted({clean(a["label"]) for a in d["attackers"] if a.get("label") and not a["label"].startswith("cve-exploit")}
                       | {clean(l) for l in labels if l in ("mirai-loader", "telnet-bruteforce")})
     users = []
@@ -458,33 +470,24 @@ def _agent(d, prefix):
     return None
 
 
-def _campaign(d):
-    m = re.search(r"(\d+) IP cùng dải (\d+\.\d+\.\d+\.\d+/\d+) đang đánh ([a-z]+:\d+) trong (\d+) phút",
-                  str(d.get("biokernel", {}).get("reason", "")))
-    if not m:
-        return None
-    ips, net, svc, mins = m.groups()
-    return f"{ips} IPs from the same `{net}` block hitting `{svc}` within {mins} minutes"
-
-
 def render_caps(d):
     t = d["totals"]
     intel, osint, sent = _agent(d, "threat-intel"), _agent(d, "osint"), _agent(d, "sentinel")
     labels = {l for l, _ in d["labels"]} | {l for r in d["recent"] for l in r["labels"]}
-    persona = ", ".join(v for k, v in PERSONAS.items() if k in labels)
+    persona = ", ".join(dict.fromkeys(v for k, v in PERSONAS.items() if k in labels))
     out = ["<!--CAPS:START-->",
            "> **In one sentence:** it pretends to be a juicy, vulnerable server, lets the internet's bots attack it, "
            "and turns every attack into intelligence that can be blocked, traced and shared.", "",
            "| | What it does | In plain words | Live number |", "|---|---|---|---|",
-           f"| 🪤 | **Bait** | Pretends to be {persona or 'vulnerable services'} and IoT gear on {len(d['nodes'])} sensors | "
-           f"**{n(t['sessions'])}** sessions / 7d |",
-           f"| 🧠 | **Score** | Every connection gets a 0–100 threat score from the `teobrain` classifier | "
+           f"| 🪤 | **Bait** | Pretends to be {persona or 'vulnerable services'} and IoT gear across a multi-region sensor network | "
+           f"**{n(t['attack_sessions'])}** attack sessions / 7d |",
+           f"| 🧠 | **Score** | Every connection gets a 0–100 threat score from the `teobrain` scoring engine ([how](SCORING.md)) | "
            f"**{n(t['high'])}** scored ≥ 80 |"]
     if intel:
         out.append(f"| 🔗 | **Match** | Cross-checks attackers against C2 servers & blocklists | **{n(intel[0])}** matches |")
     if osint:
         out.append(f"| 🕵️ | **Trace** | OSINT investigator profiles where each attacker comes from | "
-                   f"**{n(osint[0])}** sources · **{osint[1] if len(osint) > 1 else '?'}** countries |")
+                   f"**{n(osint[0])}** sources profiled · **{osint[1] if len(osint) > 1 else '?'}** countries |")
     out.append("| 🔎 | **Investigate domains** | Built-in agent looks up suspicious domains: phishing, scam and malware "
                "hosting | on demand |")
     out.append(f"| 🚨 | **React** | Spots coordinated campaigns, not just single bots, and raises alerts | "
@@ -492,9 +495,8 @@ def render_caps(d):
     if sent and len(sent) >= 2:
         out.append(f"| 🛰️ | **Watch** | Sentinel monitors Vietnamese websites (schools & government first) for compromise | "
                    f"**{n(sent[0])}** sites · **{n(sent[1])}** flagged |")
-    camp = _campaign(d)
-    if camp:
-        out += ["", f"🔴 **Right now:** detected {camp}."]
+    # No real-time "right now" campaign line: publishing live detections lets an attacker
+    # correlate their own probes with this page (honeypot fingerprinting).
     out += ["", "<sub>Passive collection only: the honeypot never attacks back. Victim data is never published.</sub>",
             "<!--CAPS:END-->"]
     return "\n".join(out)
@@ -503,7 +505,7 @@ def render_caps(d):
 def pipeline_svg(d):
     t = d["totals"]
     intel, osint = _agent(d, "threat-intel") or [0], _agent(d, "osint") or [0]
-    stages = [("CAPTURE", "bots hit the bait", n(t["sessions"]), "#4dd8ff"),
+    stages = [("CAPTURE", "attacks hit the bait", n(t["attack_sessions"]), "#4dd8ff"),
               ("SCORE", "teobrain 0-100", n(t["high"]) + " high", "#ffcd64"),
               ("MATCH", "C2 &amp; blocklists", n(intel[0]), "#9beeff"),
               ("TRACE", "OSINT profile", n(osint[0]), "#9beeff"),
@@ -519,7 +521,7 @@ def pipeline_svg(d):
             f'<animate attributeName="fill-opacity" values="0.07;0.28;0.07" dur="3s" begin="{0.6 * k:.1f}s" repeatCount="indefinite"/></rect>'
             f'<text x="{x + BW / 2:.0f}" y="{Y + 28}" text-anchor="middle" font-size="14" font-weight="700" letter-spacing="3" fill="{col}">{title}</text>'
             f'<text x="{x + BW / 2:.0f}" y="{Y + 48}" text-anchor="middle" font-size="11" fill="#e8fdff" fill-opacity="0.75">{sub}</text>'
-            f'<text x="{x + BW / 2:.0f}" y="{Y + 74}" text-anchor="middle" font-size="15" font-weight="700" fill="#e8fdff">{esc(num)}</text></g>')
+            f'<text x="{x + BW / 2:.0f}" y="{Y + 74}" text-anchor="middle" font-size="15" font-weight="700" fill="#e8fdff">{num}</text></g>')  # num is built from ints only
         if k < 4:
             x1, x2, yy = x + BW, xs[k + 1], Y + 46
             parts.append(f'<line x1="{x1:.0f}" y1="{yy}" x2="{x2:.0f}" y2="{yy}" stroke="#4dd8ff" stroke-opacity="0.35" stroke-dasharray="4 4"/>')
@@ -548,13 +550,9 @@ CLD_URL = "https://chongluadao.vn"  # teo did not join the Scam Fighter contest 
 THREATFOX_TAG = "Teohumble"
 # Credits awarded by abuse.ch for accepted IOCs. Fill only with the number shown in your ThreatFox account.
 THREATFOX_CREDITS = None
-# Counts from the collector's submit logs (one line per accepted submission: AbuseIPDB HTTP 2xx,
-# ThreatFox query_status ok). Source: BAO-CAO-DONG-GOP-CONG-DONG-2026-12-07.txt. teo chose to show
-# these. The cards use max(log, live platform number), so they grow once the platforms catch up.
-LOG_ASOF = "2026-12-07"
-ABUSEIPDB_LOG_REPORTS = 14016   # accepted reports, 2026-09-07 -> 2026-12-07
-ABUSEIPDB_LOG_IPS = 2139        # unique IPs among them
-THREATFOX_LOG_IOCS = 324        # IoCs accepted, 2026-10-25 -> 2026-10-26
+# Fallbacks if a platform page can't be fetched: last values verified on the platform itself.
+# Only numbers that anyone can check via a public link are published (teo's rule, 2026-12-07).
+VERIFIED_FALLBACK = {"abuseipdb_ips": (141, "2026-12-08"), "threatfox_sightings": (263, "2026-12-08")}
 
 
 def threatfox_tag():
@@ -634,7 +632,7 @@ def intel_card(platform, number, unit, sub, color, icon, tag="VERIFIED"):
 
 <text x="165" y="40" font-size="12" letter-spacing="3" fill="{color}"{fit(esc(platform).upper(), 12, 3, 255)}>{esc(platform).upper()}</text>
 <text x="163" y="94" font-size="46" font-weight="700" fill="#e8fdff" filter="url(#gl)">{num}
-  <animate attributeName="fill-opacity" values="0;1" dur="0.8s" fill="freeze"/></text>
+  <animate attributeName="fill-opacity" values="0;1" dur="0.8s"/></text>
 <text x="165" y="117" font-size="13" letter-spacing="4" fill="#9beeff"{fit(esc(unit).upper(), 13, 4, 255)}>{esc(unit).upper()}</text>
 <circle cx="171" cy="142" r="4" fill="#5ee7a0"><animate attributeName="opacity" values="1;0.25;1" dur="1.4s" repeatCount="indefinite"/></circle>
 <text x="182" y="146" font-size="11" letter-spacing="1" fill="#5ee7a0"{fit(tag + " · " + esc(sub), 11, 1, 238)}>{tag} · {esc(sub)}</text>
@@ -642,46 +640,48 @@ def intel_card(platform, number, unit, sub, color, icon, tag="VERIFIED"):
 '''
 
 
-def render_intel():
+def fetch_intel():
+    """Platform-verified numbers only. Falls back to the last verified value (with its date)."""
     tf, ab = threatfox_tag(), abuseipdb_count()
-    cards = []
-    ab = max(ab or 0, ABUSEIPDB_LOG_IPS)
-    tf = dict(tf or {}, iocs=max((tf or {}).get("iocs", 0), THREATFOX_LOG_IOCS))
-    if ab:
-        save_svg("intel-abuseipdb.svg",
-            intel_card("AbuseIPDB Contributor", ab, "attacker IPs reported",
-                       f"{ABUSEIPDB_LOG_REPORTS // 1000}K+ reports since 2026-09", "#4dd8ff", "shield", tag="LOGGED"))
-        cards.append(f'<a href="https://www.abuseipdb.com/user/{ABUSEIPDB_ID}"><img src="intel-abuseipdb.svg" width="49%" alt="AbuseIPDB: {ab} IPs reported"></a>')
-    if tf:
-        save_svg("intel-threatfox.svg", 
-            intel_card("ThreatFox · abuse.ch", tf["iocs"], "IOCs accepted",
-                       (f"{n(THREATFOX_CREDITS)} credits awarded" if isinstance(THREATFOX_CREDITS, int)
-                        else "malware loaders and C2 caught"), "#ff5f7a", "target", tag="LOGGED"))
-        cards.append(f'<a href="https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/"><img src="intel-threatfox.svg" width="49%" alt="ThreatFox: {tf["iocs"]} IOCs accepted into the abuse.ch database"></a>')
-    cld = CLD_REPORTS if isinstance(CLD_REPORTS, int) else "VALID"
-    save_svg("intel-chongluadao.svg", 
-        intel_card("ChongLuaDao.vn · Anti-scam", cld,
-                   "scam reports recorded" if isinstance(CLD_REPORTS, int) else "scam reports confirmed",
-                   "recorded by ChongLuaDao team", "#5ee7a0", "shield"))
-    cards.append(f'<a href="{CLD_URL}"><img src="intel-chongluadao.svg" width="49%" alt="ChongLuaDao.vn: {n(CLD_REPORTS) if isinstance(CLD_REPORTS, int) else 'many'} scam reports recorded"></a>')
+    ab_v, ab_d = (ab, "live") if ab else VERIFIED_FALLBACK["abuseipdb_ips"]
+    tf_v, tf_d = (tf["iocs"], "live") if tf else VERIFIED_FALLBACK["threatfox_sightings"]
+    return {"abuseipdb_ips": ab_v, "abuseipdb_asof": ab_d, "threatfox_sightings": tf_v, "threatfox_asof": tf_d,
+            "threatfox_first": (tf or {}).get("first", ""), "threatfox_last": (tf or {}).get("last", ""),
+            "cld_reports": CLD_REPORTS if isinstance(CLD_REPORTS, int) else None}
+
+
+def render_intel(it):
+    ab, tf, cld = it["abuseipdb_ips"], it["threatfox_sightings"], it["cld_reports"]
+    period = (f"{it['threatfox_first']} to {it['threatfox_last']}" if it["threatfox_first"] else "tag Teohumble")
+    save_svg("intel-abuseipdb.svg", intel_card("AbuseIPDB Contributor", ab, "attacker IPs reported",
+                                               "official contributor badge", "#4dd8ff", "shield", tag="PUBLIC"))
+    save_svg("intel-threatfox.svg", intel_card("ThreatFox · abuse.ch", tf, "sightings · tag Teohumble",
+                                               period, "#ff5f7a", "target", tag="PUBLIC"))
+    cards = [f'<a href="https://www.abuseipdb.com/user/{ABUSEIPDB_ID}"><img src="intel-abuseipdb.svg" width="49%" alt="AbuseIPDB: {ab} attacker IPs reported (official badge)"></a>',
+             f'<a href="https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/"><img src="intel-threatfox.svg" width="49%" alt="ThreatFox: {tf} sightings under tag {THREATFOX_TAG}"></a>']
+    if cld:
+        save_svg("intel-chongluadao.svg", intel_card("ChongLuaDao.vn · Anti-scam", cld, "scam reports recorded",
+                                                     "count of CLD confirmation emails", "#5ee7a0", "shield", tag="SELF-REPORTED"))
+        cards.append(f'<a href="{CLD_URL}"><img src="intel-chongluadao.svg" width="49%" alt="ChongLuaDao.vn: {n(cld)} scam reports (self-reported)"></a>')
     out = ["<!--INTEL:START-->", '<div align="center">', "", " ".join(cards), "", "</div>", "",
            "Attackers caught by my sensors don't stay in my logs. They are **reported to global platforms** "
            "that SOC teams, firewalls and researchers worldwide use to block threats. "
-           f"So far: **{n(ABUSEIPDB_LOG_REPORTS)} reports** on **{n(ABUSEIPDB_LOG_IPS)} attacker IPs** to AbuseIPDB "
-           f"and **{n(THREATFOX_LOG_IOCS)} malware IoCs** (loader / C2 URLs caught by my own sensors) to "
+           f"Checkable on the platforms themselves: **{n(ab)} attacker IPs** on AbuseIPDB (official contributor badge) and "
+           f"**{n(tf)} sightings** of malware loader / C2 indicators caught by my own sensors on "
            f"**abuse.ch ThreatFox** (tag [`{THREATFOX_TAG}`](https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/)).",
-           f"<sub>Counts from my submission logs as of {LOG_ASOF} (one entry per submission the platform accepted). "
-           "The public badge counts differently.</sub>", "",
-           "🎣 **Anti-phishing for Vietnam:** I hunt scam, phishing and fake-cheat domains and report them to "
-           "[ChongLuaDao.vn](https://chongluadao.vn), Vietnam's community anti-scam project: "
-           + (f"**{n(CLD_REPORTS)} reports** recorded and credited by their team so far." if isinstance(CLD_REPORTS, int)
-              else "every valid report is confirmed by their team."), "",
-           '<p align="center"><sub>verified on:</sub>&nbsp; '
-           f'<a href="https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/" title="ThreatFox by abuse.ch: IOCs tagged {THREATFOX_TAG}">'
-           f'<img src="https://threatfox.abuse.ch/images/threatfox_logo.svg" alt="ThreatFox by abuse.ch" height="34"></a>&nbsp;&nbsp; '
-           f'<a href="https://www.abuseipdb.com/user/{ABUSEIPDB_ID}" title="AbuseIPDB is an IP address blacklist for webmasters and sysadmins to report IP addresses engaging in abusive behavior on their networks">'
-           f'<img src="https://www.abuseipdb.com/contributor/{ABUSEIPDB_ID}.svg" alt="AbuseIPDB Contributor Badge" height="34"></a></p>',
-           "<!--INTEL:END-->"]
+           "<sub>PUBLIC = the number shown here is the number the platform itself displays; click the card to check. "
+           "Internal submission logs are not used for public numbers.</sub>", ""]
+    if cld:
+        out += ["🎣 **Anti-phishing for Vietnam:** I hunt scam, phishing and fake-cheat domains and report them to "
+                f"[ChongLuaDao.vn](https://chongluadao.vn), Vietnam's community anti-scam project: **{n(cld)} reports** "
+                "recorded so far.", "<sub>SELF-REPORTED: counted from ChongLuaDao's per-report confirmation emails; "
+                "the platform has no public per-contributor page to link.</sub>", ""]
+    out += ['<p align="center"><sub>verified on:</sub>&nbsp; '
+            f'<a href="https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/" title="ThreatFox by abuse.ch: IOCs tagged {THREATFOX_TAG}">'
+            f'<img src="https://threatfox.abuse.ch/images/threatfox_logo.svg" alt="ThreatFox by abuse.ch" height="34"></a>&nbsp;&nbsp; '
+            f'<a href="https://www.abuseipdb.com/user/{ABUSEIPDB_ID}" title="AbuseIPDB is an IP address blacklist for webmasters and sysadmins to report IP addresses engaging in abusive behavior on their networks">'
+            f'<img src="https://www.abuseipdb.com/contributor/{ABUSEIPDB_ID}.svg" alt="AbuseIPDB Contributor Badge" height="34"></a></p>',
+            "<!--INTEL:END-->"]
     return "\n".join(out)
 
 
@@ -745,12 +745,11 @@ def write_open_data(d):
     for node in d.get("nodes", []):
         for a in node.get("attackers", []):
             add(a.get("ip"), a.get("threat"), a.get("label", ""), a.get("cc", a.get("country", "")))
-    for r in d.get("recent", []):
-        lab = next((l for l in r.get("labels", []) if l.startswith(("cve-exploit", "mirai", "telnet-brute"))), (r.get("labels") or [""])[0])
-        add(r.get("ip"), r.get("threat"), lab, r.get("country", ""))
+    # Deliberately NOT adding the real-time "recent" feed: only 7-day top attackers are published,
+    # so nobody can confirm a sensor by probing it and watching this file.
     with open("blocklist.txt", "w", encoding="utf-8") as f:
         f.write(f"# Teohumble honeypot blocklist (PARTIAL public sample), generated {gen} UTC\n"
-                f"# Source: public aggregate feed only (top attackers + recent sessions), threat score >= 50.\n"
+                f"# Source: 7-day top-attacker aggregates only (no real-time entries), threat score >= 50.\n"
                 f"# Verify any entry yourself on AbuseIPDB / GreyNoise. Format: ip  # threat label country\n"
                 f"# License: CC BY-NC 4.0 (attribution 'Teohumble' required, non-commercial).\n"
                 f"# Contains one harmless watermark entry from TEST-NET-1 (192.0.2.0/24, RFC 5737).\n")
@@ -759,6 +758,56 @@ def write_open_data(d):
         f.write("192.0.2.147  # watermark teohumble\n")
     return len(seen)
 
+
+
+# ── Single source of truth: every public number, with definition and provenance ──
+def write_metrics(d, it, nblock):
+    t, i = d["totals"], d["iocs"]
+    gen = clean(d.get("generated", ""))[:19]
+    live = lambda id_, v, w, definition: {"id": id_, "value": v, "window": w, "definition": definition,
+                                           "source": "live-api", "verification": "AGGREGATE", "as_of": gen}
+    m = [
+        live("attack_sessions_7d", t["attack_sessions"], "7d", "Sessions classified as attacks (misdirected traffic excluded)"),
+        live("sessions_7d", t["sessions"], "7d", "All sessions received, including misdirected traffic"),
+        live("misdirected_sessions_7d", t["sessions"] - t["attack_sessions"], "7d", "Sessions that reached a sensor by mistake; not counted as attacks"),
+        live("source_ips_7d", t["ips"], "7d", "Distinct source IPs"),
+        live("high_threat_sessions_7d", t["high"], "7d", "Sessions with threat score >= 80"),
+        live("high_threat_ips_7d", t["high_ips"], "7d", "Distinct IPs with at least one session scored >= 80"),
+        live("all_time_sessions", t["all_time_sessions"], "all-time", "All sessions since the network started (all traffic)"),
+        live("all_time_ips", t["all_time_ips"], "all-time", "Distinct source IPs since the network started"),
+        live("malware_samples", i["samples"], "collector", "Malware files captured"),
+        live("malware_urls", i["urls"], "collector", "Malware download URLs captured (not published)"),
+        live("malware_hosts", i["hosts"], "collector", "Loader / C2 hosts captured (not published)"),
+        live("credentials_attempted", i["creds"], "collector", "Login attempts captured (usernames only are published)"),
+        live("exploit_families_7d", len(d["exploits"]), "7d", "Distinct exploit labels seen"),
+        live("exploit_attempts_7d", sum(int(v) for _, v in d["exploits"]), "7d", "Sessions carrying an exploit label"),
+        live("alerts", d.get("alerts", 0), "collector", "Campaign / burst alerts raised"),
+        live("top_countries_listed", len(d["countries"]), "7d", "Countries in the feed's top list (capped at 25)"),
+        live("blocklist_entries", nblock, "7d", "Public blocklist sample size (watermark excluded)"),
+        {"id": "abuseipdb_ips_reported", "value": it["abuseipdb_ips"], "window": "all-time",
+         "definition": "IPs reported, as shown on the official AbuseIPDB contributor badge", "source": "platform-page",
+         "verification": "PUBLIC", "as_of": it["abuseipdb_asof"], "link": f"https://www.abuseipdb.com/contributor/{ABUSEIPDB_ID}.svg"},
+        {"id": "threatfox_sightings", "value": it["threatfox_sightings"], "window": "all-time",
+         "definition": f"Sightings under ThreatFox tag {THREATFOX_TAG}", "source": "platform-page",
+         "verification": "PUBLIC", "as_of": it["threatfox_asof"], "link": f"https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/"},
+    ]
+    if it["cld_reports"]:
+        m.append({"id": "chongluadao_reports", "value": it["cld_reports"], "window": "all-time",
+                  "definition": "ChongLuaDao per-report confirmation emails received", "source": "self-reported",
+                  "verification": "SELF-REPORTED", "as_of": "2026-12-07", "link": None})
+    v = {x["id"]: x["value"] for x in m}
+    about = ("🛡️ Teohumble: honeypot network & threat intelligence. "
+             f"{v['all_time_sessions'] // 1_000_000}M+ sessions captured, {v['exploit_families_7d']} exploit families in the last 7 days, "
+             "malware & botnets caught in the wild. Free link/IP/domain checker. "
+             f"Reporting to AbuseIPDB ({v['abuseipdb_ips_reported']} IPs) and ThreatFox ({v['threatfox_sightings']} sightings)"
+             + (f", ChongLuaDao.vn: {v['chongluadao_reports']:,} scam reports" if "chongluadao_reports" in v else "")
+             + ". Open data, CC BY-NC.")
+    with open("metrics.json", "w", encoding="utf-8") as f:
+        json.dump({"generated_utc": gen, "metrics": m, "about_suggested": about,
+                   "rules": "Public numbers come only from this file. PUBLIC = shown by the platform itself; "
+                            "AGGREGATE = computed from the honeypot's public aggregate feed; "
+                            "SELF-REPORTED = owner's count without a public page."}, f, ensure_ascii=False, indent=1)
+    return about
 
 
 # ── Ownership watermark on every generated SVG ───────────────────────────────
@@ -795,9 +844,12 @@ def main():
     text = open(README, encoding="utf-8").read()
     new = re.sub(r"<!--STATS:START-->.*?<!--STATS:END-->", lambda _: render(data), text, flags=re.S)
     new = re.sub(r"<!--CATCH:START-->.*?<!--CATCH:END-->", lambda _: render_catches(data), new, flags=re.S)
-    new = re.sub(r"<!--INTEL:START-->.*?<!--INTEL:END-->", lambda _: render_intel(), new, flags=re.S)
+    intel = fetch_intel()
+    new = re.sub(r"<!--INTEL:START-->.*?<!--INTEL:END-->", lambda _: render_intel(intel), new, flags=re.S)
     new = re.sub(r"<!--CAPS:START-->.*?<!--CAPS:END-->", lambda _: render_caps(data), new, flags=re.S)
     new = re.sub(r"<!--WATCH:START-->.*?<!--WATCH:END-->", lambda _: render_watch(data), new, flags=re.S)
+    about = write_metrics(data, intel, nblock)
+    print("About (paste into GitHub ⚙️ About):", about)
     if new == text:
         print("no change")
         return 0

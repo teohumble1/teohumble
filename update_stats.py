@@ -11,6 +11,7 @@ import math
 import os
 import re
 import sys
+import urllib.parse
 import urllib.request
 
 URL = "https://grid.edgedev-biz.net/api/stats"
@@ -552,7 +553,8 @@ THREATFOX_TAG = "Teohumble"
 THREATFOX_CREDITS = None
 # Fallbacks if a platform page can't be fetched: last values verified on the platform itself.
 # Only numbers that anyone can check via a public link are published (teo's rule, 2026-12-07).
-VERIFIED_FALLBACK = {"abuseipdb_ips": (141, "2026-12-08"), "threatfox_sightings": (263, "2026-12-08")}
+VERIFIED_FALLBACK = {"abuseipdb_ips": (141, "2026-12-08"), "threatfox_sightings": (263, "2026-12-08"),
+                     "threatfox_iocs": (212, "2026-12-08"), "threatfox_families": (["Mirai", "Mozi", "Hajime", "Bashlite"], "2026-12-08")}
 
 
 def threatfox_tag():
@@ -570,7 +572,31 @@ def threatfox_tag():
     l = re.search(r"Last seen:\s*(\d{4}-\d{2}-\d{2})", txt)
     if not m:
         return None
-    return {"iocs": int(m.group(1).replace(",", "")), "first": f.group(1) if f else "", "last": l.group(1) if l else ""}
+    out = {"iocs": int(m.group(1).replace(",", "")), "first": f.group(1) if f else "", "last": l.group(1) if l else ""}
+    out.update(threatfox_tag_iocs() or {})
+    return out
+
+
+def threatfox_tag_iocs():
+    """Count the IOCs listed on the public tag page (the page loads its table from /ajax/ with this query).
+    Only counts and malware family names are used; IOC values are never stored or published."""
+    try:
+        body = urllib.parse.urlencode({"query": "tag", "tag": THREATFOX_TAG}).encode()
+        req = urllib.request.Request("https://threatfox.abuse.ch/ajax/", data=body,
+                                     headers={"User-Agent": "Mozilla/5.0 teohumble-profile-updater"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            rows = json.load(r).get("data", [])
+    except Exception as e:
+        print("ThreatFox IOC table unavailable:", type(e).__name__)
+        return None
+    fam = {}
+    for row in rows:
+        name = re.sub(r"<[^>]+>", " ", str(row.get("malware", ""))).strip()
+        name = re.sub(r"[^A-Za-z0-9 .-]", "", name).strip()
+        if name and name.lower() != "unknown malware":
+            fam[name] = fam.get(name, 0) + 1
+    return {"ioc_count": len({row.get("ioc_value") for row in rows}),
+            "families": [k for k, _ in sorted(fam.items(), key=lambda kv: -kv[1])][:4]}
 
 
 def abuseipdb_count():
@@ -647,6 +673,8 @@ def fetch_intel():
     tf_v, tf_d = (tf["iocs"], "live") if tf else VERIFIED_FALLBACK["threatfox_sightings"]
     return {"abuseipdb_ips": ab_v, "abuseipdb_asof": ab_d, "threatfox_sightings": tf_v, "threatfox_asof": tf_d,
             "threatfox_first": (tf or {}).get("first", ""), "threatfox_last": (tf or {}).get("last", ""),
+            "threatfox_iocs": (tf or {}).get("ioc_count") or VERIFIED_FALLBACK["threatfox_iocs"][0],
+            "threatfox_families": (tf or {}).get("families") or VERIFIED_FALLBACK["threatfox_families"][0],
             "cld_reports": CLD_REPORTS if isinstance(CLD_REPORTS, int) else None}
 
 
@@ -655,10 +683,11 @@ def render_intel(it):
     period = (f"{it['threatfox_first']} to {it['threatfox_last']}" if it["threatfox_first"] else "tag Teohumble")
     save_svg("intel-abuseipdb.svg", intel_card("AbuseIPDB Contributor", ab, "attacker IPs reported",
                                                "official contributor badge", "#4dd8ff", "shield", tag="PUBLIC"))
-    save_svg("intel-threatfox.svg", intel_card("ThreatFox · abuse.ch", tf, "sightings · tag Teohumble",
-                                               period, "#ff5f7a", "target", tag="PUBLIC"))
+    tfi, fams = it["threatfox_iocs"], it["threatfox_families"]
+    save_svg("intel-threatfox.svg", intel_card("ThreatFox · abuse.ch", tfi, "malware IOCs shared",
+                                               " + ".join(fams), "#ff5f7a", "target", tag="PUBLIC"))
     cards = [f'<a href="https://www.abuseipdb.com/user/{ABUSEIPDB_ID}"><img src="intel-abuseipdb.svg" width="49%" alt="AbuseIPDB: {ab} attacker IPs reported (official badge)"></a>',
-             f'<a href="https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/"><img src="intel-threatfox.svg" width="49%" alt="ThreatFox: {tf} sightings under tag {THREATFOX_TAG}"></a>']
+             f'<a href="https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/"><img src="intel-threatfox.svg" width="49%" alt="ThreatFox: {tfi} malware IOCs ({", ".join(fams)}), {tf} sightings under tag {THREATFOX_TAG}"></a>']
     if cld:
         save_svg("intel-chongluadao.svg", intel_card("ChongLuaDao.vn · Anti-scam", cld, "scam reports recorded",
                                                      "count of CLD confirmation emails", "#5ee7a0", "shield", tag="SELF-REPORTED"))
@@ -667,7 +696,7 @@ def render_intel(it):
            "Attackers caught by my sensors don't stay in my logs. They are **reported to global platforms** "
            "that SOC teams, firewalls and researchers worldwide use to block threats. "
            f"Checkable on the platforms themselves: **{n(ab)} attacker IPs** on AbuseIPDB (official contributor badge) and "
-           f"**{n(tf)} sightings** of malware loader / C2 indicators caught by my own sensors on "
+           f"**{n(tfi)} malware IoCs** ({', '.join(fams)} loaders and C2s caught by my own sensors; {n(tf)} sightings) on "
            f"**abuse.ch ThreatFox** (tag [`{THREATFOX_TAG}`](https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/)).",
            "<sub>PUBLIC = the number shown here is the number the platform itself displays; click the card to check. "
            "Internal submission logs are not used for public numbers.</sub>", ""]
@@ -787,6 +816,10 @@ def write_metrics(d, it, nblock):
         {"id": "abuseipdb_ips_reported", "value": it["abuseipdb_ips"], "window": "all-time",
          "definition": "IPs reported, as shown on the official AbuseIPDB contributor badge", "source": "platform-page",
          "verification": "PUBLIC", "as_of": it["abuseipdb_asof"], "link": f"https://www.abuseipdb.com/contributor/{ABUSEIPDB_ID}.svg"},
+        {"id": "threatfox_iocs", "value": it["threatfox_iocs"], "window": "all-time",
+         "definition": f"Distinct IOCs listed under ThreatFox tag {THREATFOX_TAG} (all reported by account teohumble)",
+         "source": "platform-page", "verification": "PUBLIC", "as_of": it["threatfox_asof"],
+         "link": f"https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/"},
         {"id": "threatfox_sightings", "value": it["threatfox_sightings"], "window": "all-time",
          "definition": f"Sightings under ThreatFox tag {THREATFOX_TAG}", "source": "platform-page",
          "verification": "PUBLIC", "as_of": it["threatfox_asof"], "link": f"https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/"},
@@ -799,7 +832,7 @@ def write_metrics(d, it, nblock):
     about = ("🛡️ Teohumble: honeypot network & threat intelligence. "
              f"{v['all_time_sessions'] // 1_000_000}M+ sessions captured, {v['exploit_families_7d']} exploit families in the last 7 days, "
              "malware & botnets caught in the wild. Free link/IP/domain checker. "
-             f"Reporting to AbuseIPDB ({v['abuseipdb_ips_reported']} IPs) and ThreatFox ({v['threatfox_sightings']} sightings)"
+             f"Reporting to AbuseIPDB ({v['abuseipdb_ips_reported']} IPs) and ThreatFox ({v['threatfox_iocs']} malware IOCs)"
              + (f", ChongLuaDao.vn: {v['chongluadao_reports']:,} scam reports" if "chongluadao_reports" in v else "")
              + ". Open data, CC BY-NC.")
     with open("metrics.json", "w", encoding="utf-8") as f:

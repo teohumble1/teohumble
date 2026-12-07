@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-08 (later): ThreatFox shows verified IOC count
+- ThreatFox card and README now show **212 malware IOCs** (Mirai, Mozi, Hajime, Bashlite) as listed on the public
+  tag page (all reported by account `teohumble`), plus 263 sightings. The count is read from the same public
+  table the tag page loads; IOC values are never stored or published. New metric `threatfox_iocs` (PUBLIC).
+- The earlier internal-log figure (324) was over-counted by about 50% versus the platform, which confirms the
+  decision to publish platform numbers only.
+- `test_repo.py`: CHANGELOG excluded from the AI-wording check (it quotes removed wording); ThreatFox IOC checks added.
+
 ## 2026-12-08: security-first quality pass (branch `audit/security-quality-2026-12-08`)
 
 Guiding principle: **Private Core – Public Evidence**. Publish only numbers anyone can check, and publish

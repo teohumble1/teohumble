@@ -592,7 +592,9 @@ def render_intel():
            "[ChongLuaDao.vn](https://chongluadao.vn), Vietnam's community anti-scam project: "
            + (f"**{n(CLD_REPORTS)} reports** recorded and credited by their team so far." if isinstance(CLD_REPORTS, int)
               else "every valid report is confirmed by their team."), "",
-           '<p align="right"><sub>official badge:</sub> '
+           '<p align="center"><sub>verified on:</sub>&nbsp; '
+           f'<a href="https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/" title="ThreatFox by abuse.ch: IOCs tagged {THREATFOX_TAG}">'
+           f'<img src="https://threatfox.abuse.ch/images/threatfox_logo.svg" alt="ThreatFox by abuse.ch" height="34"></a>&nbsp;&nbsp; '
            f'<a href="https://www.abuseipdb.com/user/{ABUSEIPDB_ID}" title="AbuseIPDB is an IP address blacklist for webmasters and sysadmins to report IP addresses engaging in abusive behavior on their networks">'
            f'<img src="https://www.abuseipdb.com/contributor/{ABUSEIPDB_ID}.svg" alt="AbuseIPDB Contributor Badge" height="34"></a></p>',
            "<!--INTEL:END-->"]

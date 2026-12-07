@@ -15,60 +15,60 @@
 <text x="30" y="62" font-size="11" fill="#9beeff" fill-opacity="0.8">capture → store → analyse → act · every stage passive, nothing attacks back</text>
 <text x="30" y="92" font-size="9.5" letter-spacing="2.5" fill="#ff5f7a" fill-opacity="0.9">INTERNET</text>
 <rect x="30" y="104" width="130" height="150" rx="8" fill="#ff5f7a" fill-opacity="0.07" stroke="#ff5f7a" stroke-opacity="0.7" stroke-width="1.3"/>
-<text x="42" y="124" font-size="11.5" font-weight="700" fill="#e8fdff">Unsolicited traffic</text>
-<text x="42" y="140" font-size="9.5" fill="#ff5f7a">bots · scanners</text>
-<text x="42" y="156" font-size="9.5" fill="#9beeff" fill-opacity="0.85">exploit kits</text>
-<text x="42" y="170" font-size="9.5" fill="#9beeff" fill-opacity="0.85">brute-forcers</text>
-<text x="42" y="184" font-size="9.5" fill="#9beeff" fill-opacity="0.85">malware loaders</text>
-<text x="42" y="198" font-size="9.5" fill="#9beeff" fill-opacity="0.85">botnets</text>
+<text x="41" y="124" font-size="11.5" fill="#e8fdff" textLength="108" lengthAdjust="spacingAndGlyphs" font-weight="700">Unsolicited traffic</text>
+<text x="41" y="139" font-size="9.5" fill="#ff5f7a">bots · scanners</text>
+<text x="41" y="156" font-size="9.5" fill="#9beeff" fill-opacity="0.85">exploit kits</text>
+<text x="41" y="170" font-size="9.5" fill="#9beeff" fill-opacity="0.85">brute-forcers</text>
+<text x="41" y="184" font-size="9.5" fill="#9beeff" fill-opacity="0.85">malware loaders</text>
+<text x="41" y="198" font-size="9.5" fill="#9beeff" fill-opacity="0.85">botnets</text>
 <text x="190" y="92" font-size="9.5" letter-spacing="2.5" fill="#4dd8ff" fill-opacity="0.9">DECOY SENSORS</text>
 <rect x="190" y="104" width="150" height="150" rx="8" fill="#4dd8ff" fill-opacity="0.07" stroke="#4dd8ff" stroke-opacity="0.7" stroke-width="1.3"/>
-<text x="202" y="124" font-size="11.5" font-weight="700" fill="#e8fdff">Multi-region sensors</text>
-<text x="202" y="140" font-size="9.5" fill="#4dd8ff">multi-cloud · always on</text>
-<text x="202" y="156" font-size="9.5" fill="#9beeff" fill-opacity="0.85">VPN gateway personas</text>
-<text x="202" y="170" font-size="9.5" fill="#9beeff" fill-opacity="0.85">RDP · VNC · SMB</text>
-<text x="202" y="184" font-size="9.5" fill="#9beeff" fill-opacity="0.85">Telnet · Redis</text>
-<text x="202" y="198" font-size="9.5" fill="#9beeff" fill-opacity="0.85">TLS/HTTPS · IoT panels</text>
+<text x="201" y="124" font-size="11.5" fill="#e8fdff" textLength="128" lengthAdjust="spacingAndGlyphs" font-weight="700">Multi-region sensors</text>
+<text x="201" y="139" font-size="9.5" fill="#4dd8ff" textLength="128" lengthAdjust="spacingAndGlyphs">multi-cloud · always on</text>
+<text x="201" y="156" font-size="9.5" fill="#9beeff" fill-opacity="0.85">VPN gateway personas</text>
+<text x="201" y="170" font-size="9.5" fill="#9beeff" fill-opacity="0.85">RDP · VNC · SMB</text>
+<text x="201" y="184" font-size="9.5" fill="#9beeff" fill-opacity="0.85">Telnet · Redis</text>
+<text x="201" y="198" font-size="9.5" fill="#9beeff" textLength="128" lengthAdjust="spacingAndGlyphs" fill-opacity="0.85">TLS/HTTPS · IoT panels</text>
 <text x="370" y="92" font-size="9.5" letter-spacing="2.5" fill="#b18cff" fill-opacity="0.9">COLLECTOR</text>
 <rect x="370" y="104" width="140" height="150" rx="8" fill="#b18cff" fill-opacity="0.07" stroke="#b18cff" stroke-opacity="0.7" stroke-width="1.3"/>
-<text x="382" y="124" font-size="11.5" font-weight="700" fill="#e8fdff">Session store</text>
-<text x="382" y="140" font-size="9.5" fill="#b18cff">one row / session</text>
-<text x="382" y="156" font-size="9.5" fill="#9beeff" fill-opacity="0.85">dedupe + retention</text>
-<text x="382" y="170" font-size="9.5" fill="#9beeff" fill-opacity="0.85">credential capture</text>
-<text x="382" y="184" font-size="9.5" fill="#9beeff" fill-opacity="0.85">payload capture</text>
-<text x="382" y="198" font-size="9.5" fill="#9beeff" fill-opacity="0.85">malware samples</text>
+<text x="381" y="124" font-size="11.5" fill="#e8fdff" font-weight="700">Session store</text>
+<text x="381" y="139" font-size="9.5" fill="#b18cff">one row / session</text>
+<text x="381" y="156" font-size="9.5" fill="#9beeff" fill-opacity="0.85">dedupe + retention</text>
+<text x="381" y="170" font-size="9.5" fill="#9beeff" fill-opacity="0.85">credential capture</text>
+<text x="381" y="184" font-size="9.5" fill="#9beeff" fill-opacity="0.85">payload capture</text>
+<text x="381" y="198" font-size="9.5" fill="#9beeff" fill-opacity="0.85">malware samples</text>
 <text x="540" y="92" font-size="9.5" letter-spacing="2.5" fill="#5ee7a0" fill-opacity="0.9">ANALYSIS</text>
 <rect x="540" y="104" width="160" height="40" rx="8" fill="#5ee7a0" fill-opacity="0.07" stroke="#5ee7a0" stroke-opacity="0.7" stroke-width="1.3"/>
-<text x="552" y="124" font-size="11.5" font-weight="700" fill="#e8fdff">teobrain classifier</text>
-<text x="552" y="140" font-size="9.5" fill="#5ee7a0">threat score 0–100</text>
+<text x="551" y="124" font-size="11.5" fill="#e8fdff" textLength="138" lengthAdjust="spacingAndGlyphs" font-weight="700">teobrain classifier</text>
+<text x="551" y="139" font-size="9.5" fill="#5ee7a0">threat score 0–100</text>
 <rect x="540" y="150" width="160" height="40" rx="8" fill="#5ee7a0" fill-opacity="0.07" stroke="#5ee7a0" stroke-opacity="0.7" stroke-width="1.3"/>
-<text x="552" y="170" font-size="11.5" font-weight="700" fill="#e8fdff">Signatures → CVE</text>
-<text x="552" y="186" font-size="9.5" fill="#5ee7a0">labels · CISA KEV</text>
+<text x="551" y="170" font-size="11.5" fill="#e8fdff" font-weight="700">Signatures → CVE</text>
+<text x="551" y="185" font-size="9.5" fill="#5ee7a0">labels · CISA KEV</text>
 <rect x="540" y="196" width="160" height="40" rx="8" fill="#5ee7a0" fill-opacity="0.07" stroke="#5ee7a0" stroke-opacity="0.7" stroke-width="1.3"/>
-<text x="552" y="216" font-size="11.5" font-weight="700" fill="#e8fdff">Intel match</text>
-<text x="552" y="232" font-size="9.5" fill="#5ee7a0">C2 servers · blocklists</text>
+<text x="551" y="216" font-size="11.5" fill="#e8fdff" font-weight="700">Intel match</text>
+<text x="551" y="231" font-size="9.5" fill="#5ee7a0" textLength="138" lengthAdjust="spacingAndGlyphs">C2 servers · blocklists</text>
 <rect x="540" y="242" width="160" height="40" rx="8" fill="#5ee7a0" fill-opacity="0.07" stroke="#5ee7a0" stroke-opacity="0.7" stroke-width="1.3"/>
-<text x="552" y="262" font-size="11.5" font-weight="700" fill="#e8fdff">OSINT enrichment</text>
-<text x="552" y="278" font-size="9.5" fill="#5ee7a0">ASN · org · country</text>
+<text x="551" y="262" font-size="11.5" fill="#e8fdff" font-weight="700">OSINT enrichment</text>
+<text x="551" y="277" font-size="9.5" fill="#5ee7a0">ASN · org · country</text>
 <rect x="540" y="288" width="160" height="40" rx="8" fill="#5ee7a0" fill-opacity="0.07" stroke="#5ee7a0" stroke-opacity="0.7" stroke-width="1.3"/>
-<text x="552" y="308" font-size="11.5" font-weight="700" fill="#e8fdff">Campaign detection</text>
-<text x="552" y="324" font-size="9.5" fill="#5ee7a0">coordinated bursts</text>
+<text x="551" y="308" font-size="11.5" fill="#e8fdff" font-weight="700">Campaign detection</text>
+<text x="551" y="323" font-size="9.5" fill="#5ee7a0">coordinated bursts</text>
 <text x="728" y="92" font-size="9.5" letter-spacing="2.5" fill="#f7931a" fill-opacity="0.9">OUTPUTS</text>
 <rect x="728" y="104" width="146" height="40" rx="8" fill="#f7931a" fill-opacity="0.07" stroke="#f7931a" stroke-opacity="0.7" stroke-width="1.3"/>
-<text x="740" y="124" font-size="11.5" font-weight="700" fill="#e8fdff">SOC Wall</text>
-<text x="740" y="140" font-size="9.5" fill="#f7931a">live public dashboard</text>
+<text x="739" y="124" font-size="11.5" fill="#e8fdff" font-weight="700">SOC Wall</text>
+<text x="739" y="139" font-size="9.5" fill="#f7931a" textLength="124" lengthAdjust="spacingAndGlyphs">live public dashboard</text>
 <rect x="728" y="150" width="146" height="40" rx="8" fill="#f7931a" fill-opacity="0.07" stroke="#f7931a" stroke-opacity="0.7" stroke-width="1.3"/>
-<text x="740" y="170" font-size="11.5" font-weight="700" fill="#e8fdff">Command Deck</text>
-<text x="740" y="186" font-size="9.5" fill="#f7931a">3D operator view</text>
+<text x="739" y="170" font-size="11.5" fill="#e8fdff" font-weight="700">Command Deck</text>
+<text x="739" y="185" font-size="9.5" fill="#f7931a">3D operator view</text>
 <rect x="728" y="196" width="146" height="40" rx="8" fill="#f7931a" fill-opacity="0.07" stroke="#f7931a" stroke-opacity="0.7" stroke-width="1.3"/>
-<text x="740" y="216" font-size="11.5" font-weight="700" fill="#e8fdff">Teohumble Agent</text>
-<text x="740" y="232" font-size="9.5" fill="#f7931a">link · IP · hash check</text>
+<text x="739" y="216" font-size="11.5" fill="#e8fdff" font-weight="700">Teohumble Agent</text>
+<text x="739" y="231" font-size="9.5" fill="#f7931a" textLength="124" lengthAdjust="spacingAndGlyphs">link · IP · hash check</text>
 <rect x="728" y="242" width="146" height="40" rx="8" fill="#f7931a" fill-opacity="0.07" stroke="#f7931a" stroke-opacity="0.7" stroke-width="1.3"/>
-<text x="740" y="262" font-size="11.5" font-weight="700" fill="#e8fdff">Threat sharing</text>
-<text x="740" y="278" font-size="9.5" fill="#f7931a">AbuseIPDB · ThreatFox</text>
+<text x="739" y="262" font-size="11.5" fill="#e8fdff" font-weight="700">Threat sharing</text>
+<text x="739" y="277" font-size="9.5" fill="#f7931a" textLength="124" lengthAdjust="spacingAndGlyphs">AbuseIPDB · ThreatFox</text>
 <rect x="728" y="288" width="146" height="40" rx="8" fill="#f7931a" fill-opacity="0.07" stroke="#f7931a" stroke-opacity="0.7" stroke-width="1.3"/>
-<text x="740" y="308" font-size="11.5" font-weight="700" fill="#e8fdff">Sentinel</text>
-<text x="740" y="324" font-size="9.5" fill="#f7931a">VN website watch</text>
+<text x="739" y="308" font-size="11.5" fill="#e8fdff" font-weight="700">Sentinel</text>
+<text x="739" y="323" font-size="9.5" fill="#f7931a">VN website watch</text>
 <path d="M160 179 L188 179" fill="none" stroke="#4dd8ff" stroke-opacity="0.45" stroke-width="1.3" marker-end="url(#ar)"/>
 <circle r="2.6" fill="#e8fdff" filter="url(#gl)"><animateMotion dur="1.8s" begin="0.0s" repeatCount="indefinite" path="M160 179 L188 179"/></circle>
 <path d="M340 179 L368 179" fill="none" stroke="#4dd8ff" stroke-opacity="0.45" stroke-width="1.3" marker-end="url(#ar)"/>
@@ -95,19 +95,19 @@
 <circle r="2.6" fill="#e8fdff" filter="url(#gl)"><animateMotion dur="1.8s" begin="1.5s" repeatCount="indefinite" path="M700 308 L726 308"/></circle>
 <text x="30" y="340" font-size="9.5" letter-spacing="2.5" fill="#f7931a" fill-opacity="0.9">INTEGRITY &amp; PRIVACY</text>
 <rect x="30" y="350" width="196" height="44" rx="8" fill="#f7931a" fill-opacity="0.07" stroke="#f7931a" stroke-opacity="0.7" stroke-width="1.3"/>
-<text x="42" y="370" font-size="11.5" font-weight="700" fill="#e8fdff">Hash-chained logs</text>
-<text x="42" y="386" font-size="9.5" fill="#f7931a">tamper-evident, SHA-256</text>
+<text x="41" y="370" font-size="11.5" fill="#e8fdff" font-weight="700">Hash-chained logs</text>
+<text x="41" y="385" font-size="9.5" fill="#f7931a">tamper-evident, SHA-256</text>
 <rect x="242" y="350" width="196" height="44" rx="8" fill="#b18cff" fill-opacity="0.07" stroke="#b18cff" stroke-opacity="0.7" stroke-width="1.3"/>
-<text x="254" y="370" font-size="11.5" font-weight="700" fill="#e8fdff">Offline evidence vault</text>
-<text x="254" y="386" font-size="9.5" fill="#b18cff">raw evidence kept off-site</text>
+<text x="253" y="370" font-size="11.5" fill="#e8fdff" font-weight="700">Offline evidence vault</text>
+<text x="253" y="385" font-size="9.5" fill="#b18cff">raw evidence kept off-site</text>
 <path d="M228 372 L240 372" stroke="#f7931a" stroke-opacity="0.6" stroke-width="1.3" marker-end="url(#ar)"/>
 <rect x="454" y="350" width="196" height="44" rx="8" fill="#f7931a" fill-opacity="0.07" stroke="#f7931a" stroke-opacity="0.7" stroke-width="1.3"/>
-<text x="466" y="370" font-size="11.5" font-weight="700" fill="#e8fdff">OpenTimestamps</text>
-<text x="466" y="386" font-size="9.5" fill="#f7931a">hashes anchored on Bitcoin</text>
+<text x="465" y="370" font-size="11.5" fill="#e8fdff" font-weight="700">OpenTimestamps</text>
+<text x="465" y="385" font-size="9.5" fill="#f7931a">hashes anchored on Bitcoin</text>
 <path d="M440 372 L452 372" stroke="#f7931a" stroke-opacity="0.6" stroke-width="1.3" marker-end="url(#ar)"/>
 <rect x="666" y="350" width="196" height="44" rx="8" fill="#5ee7a0" fill-opacity="0.07" stroke="#5ee7a0" stroke-opacity="0.7" stroke-width="1.3"/>
-<text x="678" y="370" font-size="11.5" font-weight="700" fill="#e8fdff">Public = aggregates</text>
-<text x="678" y="386" font-size="9.5" fill="#5ee7a0">no sensor IDs · no victims</text>
+<text x="677" y="370" font-size="11.5" fill="#e8fdff" font-weight="700">Public = aggregates</text>
+<text x="677" y="385" font-size="9.5" fill="#5ee7a0">no sensor IDs · no victims</text>
 <path d="M652 372 L664 372" stroke="#f7931a" stroke-opacity="0.6" stroke-width="1.3" marker-end="url(#ar)"/>
 <path d="M440 254 L440 334" stroke="#b18cff" stroke-opacity="0.4" stroke-dasharray="3 4"/>
 <text x="886" y="458" text-anchor="end" font-size="9" letter-spacing="1" fill="#4dd8ff" fill-opacity="0.45">© Teohumble · edgedev-biz.net</text>

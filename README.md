@@ -22,15 +22,15 @@
 
 | | What it does | In plain words | Live number |
 |---|---|---|---|
-| 🪤 | **Bait** | Pretends to be FortiGate VPN, GlobalProtect VPN, VNC, RDP, TLS/HTTPS and IoT gear on 5 sensors | **4,251,942** sessions / 7d |
-| 🧠 | **Score** | Every connection gets a 0–100 threat score from the `teobrain` classifier | **93,524** scored ≥ 80 |
-| 🔗 | **Match** | Cross-checks attackers against C2 servers & blocklists | **138,153** matches |
-| 🕵️ | **Trace** | OSINT investigator profiles where each attacker comes from | **14,873** sources · **131** countries |
+| 🪤 | **Bait** | Pretends to be FortiGate VPN, VNC, RDP, SMB, Telnet, TLS/HTTPS and IoT gear on 5 sensors | **4,261,971** sessions / 7d |
+| 🧠 | **Score** | Every connection gets a 0–100 threat score from the `teobrain` classifier | **93,912** scored ≥ 80 |
+| 🔗 | **Match** | Cross-checks attackers against C2 servers & blocklists | **138,846** matches |
+| 🕵️ | **Trace** | OSINT investigator profiles where each attacker comes from | **14,904** sources · **131** countries |
 | 🔎 | **Investigate domains** | Built-in agent looks up suspicious domains: phishing, scam and malware hosting | on demand |
-| 🚨 | **React** | Spots coordinated campaigns, not just single bots, and raises alerts | **4,681** alerts |
+| 🚨 | **React** | Spots coordinated campaigns, not just single bots, and raises alerts | **4,693** alerts |
 | 🛰️ | **Watch** | Sentinel monitors Vietnamese websites (schools & government first) for compromise | **18,566** sites · **144** flagged |
 
-🔴 **Right now:** detected 39 IPs from the same `147.90.219.0/24` block hitting `http:4443` within 15 minutes.
+🔴 **Right now:** detected 36 IPs from the same `147.90.219.0/24` block hitting `http:4443` within 15 minutes.
 
 <sub>Passive collection only: the honeypot never attacks back. Victim data is never published.</sub>
 <!--CAPS:END-->
@@ -65,16 +65,16 @@ Attackers caught by my sensors don't stay in my logs. They are **reported to glo
 <summary>📋 Numbers as text</summary>
 
 <!--STATS:START-->
-> Updated automatically from the live SOC Wall · last 7 days unless noted · 2026-12-07T12:14 UTC
+> Updated automatically from the live SOC Wall · last 7 days unless noted · 2026-12-07T12:28 UTC
 
 | | |
 |---|---|
-| 🎯 **Sessions captured (7d)** | **4,251,942** |
-| 🌍 **Unique attacker IPs (7d)** | **14,874** from **25** countries |
-| 🔥 **High-threat sessions (7d)** | **93,524** from **2,953** IPs |
-| 🗄️ **All-time sessions** | **53,651,095** from **124,477** IPs |
-| 🧬 **Malware samples / URLs** | **159** samples · **193** URLs · **128** hosts |
-| 🔑 **Credentials attempted** | **179,185** |
+| 🎯 **Sessions captured (7d)** | **4,261,971** |
+| 🌍 **Unique attacker IPs (7d)** | **14,905** from **25** countries |
+| 🔥 **High-threat sessions (7d)** | **93,912** from **2,961** IPs |
+| 🗄️ **All-time sessions** | **53,661,122** from **124,490** IPs |
+| 🧬 **Malware samples / URLs** | **161** samples · **193** URLs · **128** hosts |
+| 🔑 **Credentials attempted** | **179,812** |
 
 **Most targeted services:** VNC :5900 · RDP :3389 · :4443 · Telnet :23 · :10443
 **Top exploit attempts:** webshell-drop · cmd-injection · path-traversal · pipe-to-shell · citrixbleed2
@@ -90,16 +90,16 @@ Attackers caught by my sensors don't stay in my logs. They are **reported to glo
 <img src="catches.svg" width="100%" alt="Exploits caught in the wild"/>
 
 <!--CATCH:START-->
-**36 distinct exploit families** caught in the wild · **30,790** exploit attempts (7d)
+**36 distinct exploit families** caught in the wild · **30,823** exploit attempts (7d)
 
 | Exploit | CVE | Hits (7d) |
 |---|---|---:|
-| Webshell drop | — | 21,549 |
-| Command injection | — | 3,564 |
+| Webshell drop | — | 21,565 |
+| Command injection | — | 3,571 |
 | Path traversal | — | 1,311 |
-| curl-pipe-sh dropper | — | 1,135 |
+| curl-pipe-sh dropper | — | 1,143 |
 | CitrixBleed 2 | `CVE-2025-5777` 🔥KEV | 540 |
-| React2Shell | `CVE-2025-55182` 🔥KEV | 514 |
+| React2Shell | `CVE-2025-55182` 🔥KEV | 515 |
 | PHP RCE | — | 455 |
 | Open-proxy abuse | — | 416 |
 | Next.js middleware bypass | `CVE-2025-29927` | 316 |
@@ -108,12 +108,12 @@ Attackers caught by my sensors don't stay in my logs. They are **reported to glo
 | Exposed Docker API abuse | — | 78 |
 | Confluence template RCE | `CVE-2023-22527` 🔥KEV | 59 |
 | PAN-OS GlobalProtect RCE | `CVE-2024-3400` 🔥KEV | 57 |
-| TBK DVR cmd injection | `CVE-2024-3721` | 54 |
+| TBK DVR cmd injection | `CVE-2024-3721` | 55 |
 
-- 🦠 **Malware collected:** 159 samples · 193 download URLs · 128 C2/loader hosts
-- 🤖 **Botnet / tooling seen:** `mirai-loader` · webshell droppers
-- 🎭 **Decoys attackers fell for:** FortiGate VPN · GlobalProtect VPN · VNC · RDP · TLS/HTTPS
-- 🔑 **179,185 login attempts.** Favourite usernames: `administrator`, `Administrator`, `admin`, `vm_user`, `Admin`, `administrador`
+- 🦠 **Malware collected:** 161 samples · 193 download URLs · 128 C2/loader hosts
+- 🤖 **Botnet / tooling seen:** `mirai-loader`, `telnet-bruteforce` · webshell droppers
+- 🎭 **Decoys attackers fell for:** FortiGate VPN · VNC · RDP · SMB · Telnet · TLS/HTTPS
+- 🔑 **179,812 login attempts.** Favourite usernames: `administrator`, `Administrator`, `admin`, `vm_user`, `Admin`, `administrador`
 - 🕵️ **Attacker OPSEC fails:** brute-force tools leaked their own Windows hostnames (`WIN-77EGMHVZM9I`, `WIN-GH06AHTDEWS`)
 <!--CATCH:END-->
 
@@ -147,6 +147,19 @@ Actively exploited **2026** CVEs (CISA KEV) against the kind of gear my decoys i
 
 ---
 
+## 🔍 Verify it yourself
+
+Don't trust, verify. Everything below is published openly and checkable against third parties:
+
+| File | What it is |
+|---|---|
+| [`blocklist.txt`](blocklist.txt) | Attacker IPs (public sample, threat ≥ 50): look any of them up on AbuseIPDB / GreyNoise |
+| [`latest.json`](latest.json) | Machine-readable snapshot of the numbers on this page |
+| [`history.csv`](history.csv) | One row per refresh; git history shows when each number was published |
+| [`METHODOLOGY.md`](METHODOLOGY.md) | How sessions are collected, scored, labelled and redacted, and the limits |
+
+---
+
 ## 🧰 Projects
 
 | Project | What it does |
@@ -170,6 +183,7 @@ Actively exploited **2026** CVEs (CISA KEV) against the kind of gear my decoys i
 
 **Responsible disclosure / contact:** see [`security.txt`](https://grid.edgedev-biz.net/.well-known/security.txt)
 
-<sub>All honeypot data is collected passively from unsolicited traffic. Victim data is never published.</sub>
+<sub>All honeypot data is collected passively from unsolicited traffic. Victim data is never published.</sub><br/>
+<sub>© 2026 Teohumble · edgedev-biz.net · content &amp; data licensed <a href="LICENSE.md">CC BY-NC 4.0</a>: credit required, no commercial use.</sub>
 
 </div>

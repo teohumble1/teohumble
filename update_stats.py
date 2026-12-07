@@ -84,7 +84,7 @@ def live_svg(d):
         a(f'<g><animate attributeName="opacity" values="0;1" dur="0.6s" begin="{b}"/>'
           f'<rect x="{x}" y="{y}" width="130" height="64" rx="7" fill="{acc}" fill-opacity="0.06" stroke="{acc}" stroke-opacity="0.35"/>'
           f'<rect x="{x}" y="{y + 10}" width="3" height="44" rx="1.5" fill="{acc}" filter="url(#gl)"/>'
-          f'<text x="{x + 14}" y="{y + 22}" font-size="8.5" letter-spacing="1.5" fill="{acc}" fill-opacity="0.85">{label}</text>'
+          f'<text x="{x + 14}" y="{y + 22}" font-size="8.5" letter-spacing="1" fill="{acc}" fill-opacity="0.85"{' textLength="106" lengthAdjust="spacingAndGlyphs"' if len(label) * 8.5 * 0.64 + len(label) > 106 else ''}>{label}</text>'
           f'<text x="{x + 14}" y="{y + 49}" font-size="{19 if len(val) <= 8 else 16}" font-weight="700" fill="{col}">{val}</text></g>')
 
     # 48h sparkline (drop the current, partial hour)
@@ -304,37 +304,8 @@ def catches_svg(d):
 
 
 # ── Rotating Earth ────────────────────────────────────────────────────────────
-# Coarse land mask: 5° latitude bands (key = northern edge) → longitude ranges.
-LAND = {
-    85: [(-90, -20)],
-    80: [(-120, -80), (-70, -18), (10, 30), (45, 65), (95, 105)],
-    75: [(-165, -140), (-125, -75), (-58, -20), (52, 60), (70, 145)],
-    70: [(-165, -60), (-55, -25), (15, 30), (30, 180)],
-    65: [(-165, -95), (-78, -62), (-50, -40), (-24, -14), (5, 180)],
-    60: [(-160, -150), (-135, -95), (-80, -60), (-7, -1), (5, 25), (20, 165)],
-    55: [(-130, -57), (-10, 2), (0, 140), (142, 144), (155, 160)],
-    50: [(-125, -55), (-5, 142), (140, 146)],
-    45: [(-125, -70), (-9, 3), (3, 18), (13, 47), (54, 132), (139, 142)],
-    40: [(-123, -75), (-9, 0), (12, 17), (20, 47), (54, 122), (126, 129), (130, 141)],
-    35: [(-120, -77), (-10, 32), (34, 122), (130, 135)],
-    30: [(-115, -97), (-82, -80), (-15, 35), (35, 57), (62, 122)],
-    25: [(-106, -97), (-85, -75), (-17, 38), (39, 59), (68, 110), (120, 122)],
-    20: [(-105, -88), (-17, 40), (42, 52), (73, 85), (95, 110), (120, 124)],
-    15: [(-92, -83), (-17, 51), (75, 80), (98, 109), (120, 126)],
-    10: [(-83, -60), (-13, 48), (80, 82), (98, 104), (122, 126)],
-    5: [(-80, -50), (-8, 42), (95, 119), (120, 125)],
-    0: [(-81, -35), (9, 41), (100, 117), (120, 123), (131, 151)],
-    -5: [(-80, -35), (12, 40), (105, 115), (138, 150)],
-    -10: [(-77, -37), (13, 41), (48, 50), (130, 143)],
-    -15: [(-75, -39), (12, 38), (44, 50), (122, 146)],
-    -20: [(-70, -40), (14, 35), (43, 48), (114, 152)],
-    -25: [(-71, -48), (15, 32), (113, 153)],
-    -30: [(-72, -52), (18, 30), (115, 124), (135, 152)],
-    -35: [(-73, -57), (140, 150), (173, 178)],
-    -40: [(-74, -63), (145, 148), (168, 176)],
-    -45: [(-75, -66), (166, 170)],
-    -50: [(-75, -67)],
-}
+# Land mask: 3° dot grid (latitude → longitudes of land dots), rasterised from the SOC Wall's own world outline.
+LAND_DOTS = json.loads('{"81": [-88.5, -85.5, -82.5, -79.5, -76.5, -73.5, -70.5, -67.5, -64.5, -61.5, -58.5, -55.5, -52.5, -49.5, -46.5, -43.5, -40.5, -37.5, -34.5, -31.5, -28.5, -25.5, -22.5, -19.5, -16.5, 94.5], "78.0": [-112.5, -100.5, -97.5, -85.5, -82.5, -79.5, -70.5, -67.5, -64.5, -61.5, -58.5, -55.5, -52.5, -49.5, -46.5, -43.5, -40.5, -37.5, -34.5, -31.5, -28.5, -25.5, -22.5, 13.5, 16.5, 22.5, 100.5], "75.0": [-109.5, -106.5, -100.5, -94.5, -91.5, -88.5, -85.5, -82.5, -55.5, -52.5, -49.5, -46.5, -43.5, -40.5, -37.5, -34.5, -31.5, -28.5, -25.5, -22.5, 58.5, 88.5, 91.5, 94.5, 97.5, 100.5, 103.5, 106.5, 109.5, 112.5, 139.5, 142.5, 148.5], "72.0": [-124.5, -121.5, -118.5, -115.5, -112.5, -109.5, -106.5, -100.5, -97.5, -88.5, -85.5, -82.5, -79.5, -76.5, -52.5, -49.5, -46.5, -43.5, -40.5, -37.5, -34.5, -31.5, -28.5, -25.5, 52.5, 70.5, 79.5, 82.5, 85.5, 88.5, 91.5, 94.5, 97.5, 100.5, 103.5, 106.5, 109.5, 112.5, 115.5, 118.5, 121.5, 124.5, 127.5, 139.5, 142.5, 145.5, 148.5], "69.0": [-163.5, -160.5, -157.5, -154.5, -151.5, -148.5, -145.5, -142.5, -136.5, -115.5, -106.5, -100.5, -97.5, -94.5, -88.5, -79.5, -67.5, -64.5, -61.5, -58.5, -55.5, -52.5, -25.5, -22.5, -19.5, -16.5, -13.5, -10.5, -7.5, -4.5, -1.5, 1.5, 4.5, 7.5, 10.5, 13.5, 16.5, 37.5, 40.5, 43.5, 46.5, 49.5, 52.5, 55.5, 58.5, 67.5, 73.5, 169.5], "66.0": [-169.5, -85.5, -82.5, -79.5, -76.5, -67.5, -61.5, -58.5, -55.5, -34.5, -31.5, -28.5, -25.5, -13.5, -10.5, -7.5, -4.5, -1.5, 1.5, 4.5, 7.5, 10.5, 37.5, 40.5], "63.0": [-163.5, -160.5, -157.5, -154.5, -151.5, -148.5, -145.5, -142.5, -139.5, -136.5, -133.5, -130.5, -127.5, -124.5, -121.5, -118.5, -115.5, -112.5, -109.5, -106.5, -103.5, -100.5, -97.5, -94.5, -91.5, -70.5, -49.5, -46.5, -43.5, 7.5, 10.5, 13.5, 16.5, 22.5, 25.5, 28.5, 31.5, 34.5, 37.5, 40.5, 43.5, 46.5, 49.5, 52.5, 55.5, 58.5, 61.5, 64.5, 67.5, 70.5, 73.5, 76.5, 79.5, 82.5, 85.5, 88.5, 91.5, 94.5, 97.5, 100.5, 103.5, 106.5, 109.5, 112.5, 115.5, 118.5, 121.5, 124.5, 127.5, 130.5, 133.5, 136.5, 139.5, 142.5, 145.5, 148.5, 151.5, 154.5, 157.5, 160.5, 163.5, 166.5, 169.5, 172.5, 175.5, 178.5], "60.0": [-166.5, -163.5, -160.5, -157.5, -154.5, -151.5, -148.5, -139.5, -136.5, -133.5, -130.5, -127.5, -124.5, -121.5, -118.5, -115.5, -112.5, -109.5, -106.5, -103.5, -100.5, -97.5, -76.5, -73.5, -70.5, -64.5, 7.5, 10.5, 13.5, 16.5, 31.5, 34.5, 37.5, 40.5, 43.5, 46.5, 49.5, 52.5, 55.5, 58.5, 61.5, 64.5, 67.5, 70.5, 73.5, 76.5, 79.5, 82.5, 85.5, 88.5, 91.5, 94.5, 97.5, 100.5, 103.5, 106.5, 109.5, 112.5, 115.5, 118.5, 121.5, 124.5, 127.5, 130.5, 133.5, 136.5, 139.5, 142.5, 145.5, 148.5, 151.5, 154.5, 163.5, 166.5], "57.0": [-157.5, -154.5, -130.5, -127.5, -124.5, -121.5, -118.5, -115.5, -112.5, -109.5, -106.5, -103.5, -100.5, -97.5, -94.5, -91.5, -76.5, -73.5, -70.5, -67.5, -64.5, -61.5, -4.5, 13.5, 22.5, 25.5, 28.5, 31.5, 34.5, 37.5, 40.5, 43.5, 46.5, 49.5, 52.5, 55.5, 58.5, 61.5, 64.5, 67.5, 70.5, 73.5, 76.5, 79.5, 82.5, 85.5, 88.5, 91.5, 94.5, 97.5, 100.5, 103.5, 106.5, 109.5, 112.5, 115.5, 118.5, 121.5, 124.5, 127.5, 130.5, 133.5, 136.5, 157.5, 160.5], "54.0": [-127.5, -124.5, -121.5, -118.5, -115.5, -112.5, -109.5, -106.5, -103.5, -100.5, -97.5, -94.5, -91.5, -88.5, -85.5, -82.5, -76.5, -73.5, -70.5, -67.5, -64.5, -61.5, -58.5, -7.5, -1.5, 10.5, 13.5, 16.5, 19.5, 22.5, 25.5, 28.5, 31.5, 34.5, 37.5, 40.5, 43.5, 46.5, 49.5, 52.5, 55.5, 58.5, 61.5, 64.5, 67.5, 70.5, 73.5, 76.5, 79.5, 82.5, 85.5, 88.5, 91.5, 94.5, 97.5, 100.5, 103.5, 106.5, 109.5, 112.5, 115.5, 118.5, 121.5, 124.5, 127.5, 130.5, 133.5, 136.5, 139.5, 142.5, 157.5], "51.0": [-127.5, -124.5, -121.5, -118.5, -115.5, -112.5, -109.5, -106.5, -103.5, -100.5, -97.5, -94.5, -91.5, -88.5, -85.5, -82.5, -79.5, -76.5, -73.5, -70.5, -67.5, -64.5, -61.5, -4.5, -1.5, 4.5, 7.5, 10.5, 13.5, 16.5, 19.5, 22.5, 25.5, 28.5, 31.5, 34.5, 37.5, 40.5, 43.5, 46.5, 49.5, 52.5, 55.5, 58.5, 61.5, 64.5, 67.5, 70.5, 73.5, 76.5, 79.5, 82.5, 85.5, 88.5, 91.5, 94.5, 97.5, 100.5, 103.5, 106.5, 109.5, 112.5, 115.5, 118.5, 121.5, 124.5, 127.5, 130.5, 133.5, 136.5, 139.5, 142.5], "48.0": [-124.5, -121.5, -118.5, -115.5, -112.5, -109.5, -106.5, -103.5, -100.5, -97.5, -94.5, -91.5, -88.5, -85.5, -82.5, -79.5, -76.5, -73.5, -70.5, -67.5, -58.5, -55.5, -4.5, -1.5, 1.5, 4.5, 7.5, 10.5, 13.5, 16.5, 19.5, 22.5, 25.5, 28.5, 31.5, 34.5, 37.5, 40.5, 43.5, 46.5, 49.5, 52.5, 55.5, 58.5, 61.5, 64.5, 67.5, 70.5, 73.5, 76.5, 79.5, 82.5, 85.5, 88.5, 91.5, 94.5, 97.5, 100.5, 103.5, 106.5, 109.5, 112.5, 115.5, 118.5, 121.5, 124.5, 127.5, 130.5, 133.5, 136.5, 139.5, 142.5], "45.0": [-121.5, -118.5, -115.5, -112.5, -109.5, -106.5, -103.5, -100.5, -97.5, -94.5, -91.5, -88.5, -85.5, -82.5, -79.5, -76.5, -73.5, -70.5, -67.5, -64.5, 1.5, 4.5, 7.5, 10.5, 16.5, 19.5, 22.5, 25.5, 28.5, 34.5, 37.5, 40.5, 43.5, 46.5, 52.5, 55.5, 58.5, 61.5, 64.5, 67.5, 70.5, 73.5, 76.5, 79.5, 82.5, 85.5, 88.5, 91.5, 94.5, 97.5, 100.5, 103.5, 106.5, 109.5, 112.5, 115.5, 118.5, 121.5, 124.5, 127.5, 130.5, 133.5, 136.5, 142.5], "42.0": [-121.5, -118.5, -115.5, -112.5, -109.5, -106.5, -103.5, -100.5, -97.5, -94.5, -91.5, -88.5, -85.5, -82.5, -79.5, -76.5, -73.5, -7.5, -4.5, -1.5, 1.5, 13.5, 19.5, 22.5, 25.5, 34.5, 43.5, 46.5, 52.5, 55.5, 58.5, 61.5, 64.5, 67.5, 70.5, 73.5, 76.5, 79.5, 82.5, 85.5, 88.5, 91.5, 94.5, 97.5, 100.5, 103.5, 106.5, 109.5, 112.5, 115.5, 118.5, 121.5, 124.5, 127.5], "39.0": [-121.5, -118.5, -115.5, -112.5, -109.5, -106.5, -103.5, -100.5, -97.5, -94.5, -91.5, -88.5, -85.5, -82.5, -79.5, -76.5, -7.5, -4.5, -1.5, 16.5, 22.5, 28.5, 31.5, 34.5, 37.5, 40.5, 43.5, 46.5, 55.5, 58.5, 61.5, 64.5, 67.5, 70.5, 73.5, 76.5, 79.5, 82.5, 85.5, 88.5, 91.5, 94.5, 97.5, 100.5, 103.5, 106.5, 109.5, 112.5, 115.5, 127.5], "36.0": [-121.5, -118.5, -115.5, -112.5, -109.5, -106.5, -103.5, -100.5, -97.5, -94.5, -91.5, -88.5, -85.5, -82.5, -79.5, -76.5, 1.5, 4.5, 7.5, 10.5, 37.5, 40.5, 43.5, 46.5, 49.5, 52.5, 55.5, 58.5, 61.5, 64.5, 67.5, 70.5, 73.5, 76.5, 79.5, 82.5, 85.5, 88.5, 91.5, 94.5, 97.5, 100.5, 103.5, 106.5, 109.5, 112.5, 115.5, 118.5, 127.5, 136.5, 139.5], "33.0": [-115.5, -112.5, -109.5, -106.5, -103.5, -100.5, -97.5, -94.5, -91.5, -88.5, -85.5, -82.5, -79.5, -7.5, -4.5, -1.5, 1.5, 4.5, 7.5, 10.5, 37.5, 40.5, 43.5, 46.5, 49.5, 52.5, 55.5, 58.5, 61.5, 64.5, 67.5, 70.5, 73.5, 76.5, 79.5, 82.5, 85.5, 88.5, 91.5, 94.5, 97.5, 100.5, 103.5, 106.5, 109.5, 112.5, 115.5, 118.5, 130.5], "30.0": [-115.5, -112.5, -109.5, -106.5, -103.5, -100.5, -97.5, -94.5, -91.5, -85.5, -82.5, -7.5, -4.5, -1.5, 1.5, 4.5, 7.5, 10.5, 13.5, 16.5, 19.5, 22.5, 25.5, 28.5, 31.5, 34.5, 37.5, 40.5, 43.5, 46.5, 52.5, 55.5, 58.5, 61.5, 64.5, 67.5, 70.5, 73.5, 76.5, 79.5, 82.5, 85.5, 88.5, 91.5, 94.5, 97.5, 100.5, 103.5, 106.5, 109.5, 112.5, 115.5, 118.5, 121.5], "27.0": [-112.5, -109.5, -106.5, -103.5, -100.5, -97.5, -13.5, -10.5, -7.5, -4.5, -1.5, 1.5, 4.5, 7.5, 10.5, 13.5, 16.5, 19.5, 22.5, 25.5, 28.5, 31.5, 37.5, 40.5, 43.5, 46.5, 49.5, 55.5, 58.5, 61.5, 64.5, 67.5, 70.5, 73.5, 76.5, 79.5, 82.5, 85.5, 88.5, 91.5, 94.5, 97.5, 100.5, 103.5, 106.5, 109.5, 112.5, 115.5, 118.5], "24.0": [-106.5, -103.5, -100.5, -13.5, -10.5, -7.5, -4.5, -1.5, 1.5, 4.5, 7.5, 10.5, 13.5, 16.5, 19.5, 22.5, 25.5, 28.5, 31.5, 34.5, 40.5, 43.5, 46.5, 49.5, 52.5, 55.5, 67.5, 70.5, 73.5, 76.5, 79.5, 82.5, 85.5, 88.5, 91.5, 94.5, 97.5, 100.5, 103.5, 106.5, 109.5, 112.5, 115.5, 121.5], "21.0": [-103.5, -100.5, -97.5, -88.5, -76.5, -16.5, -13.5, -10.5, -7.5, -4.5, -1.5, 1.5, 4.5, 7.5, 10.5, 13.5, 16.5, 19.5, 22.5, 25.5, 28.5, 31.5, 34.5, 40.5, 43.5, 46.5, 49.5, 52.5, 55.5, 58.5, 70.5, 73.5, 76.5, 79.5, 82.5, 85.5, 94.5, 97.5, 100.5, 103.5, 106.5], "18.0": [-100.5, -97.5, -94.5, -91.5, -88.5, -76.5, -13.5, -10.5, -7.5, -4.5, -1.5, 1.5, 4.5, 7.5, 10.5, 13.5, 16.5, 19.5, 22.5, 25.5, 28.5, 31.5, 34.5, 37.5, 43.5, 46.5, 49.5, 52.5, 55.5, 73.5, 76.5, 79.5, 82.5, 94.5, 97.5, 100.5, 103.5, 121.5], "15.0": [-91.5, -88.5, -85.5, -16.5, -13.5, -10.5, -7.5, -4.5, -1.5, 1.5, 4.5, 7.5, 10.5, 13.5, 16.5, 19.5, 22.5, 25.5, 28.5, 31.5, 34.5, 37.5, 43.5, 46.5, 49.5, 76.5, 79.5, 100.5, 103.5, 106.5, 121.5], "12.0": [-85.5, -13.5, -10.5, -7.5, -4.5, -1.5, 1.5, 4.5, 7.5, 10.5, 13.5, 16.5, 19.5, 22.5, 25.5, 28.5, 31.5, 34.5, 37.5, 40.5, 76.5, 79.5, 103.5, 106.5], "9.0": [-82.5, -79.5, -73.5, -70.5, -67.5, -64.5, -61.5, -10.5, -7.5, -4.5, -1.5, 1.5, 4.5, 7.5, 10.5, 13.5, 16.5, 19.5, 22.5, 25.5, 28.5, 31.5, 34.5, 37.5, 40.5, 43.5, 46.5, 49.5], "6.0": [-76.5, -73.5, -70.5, -67.5, -64.5, -61.5, -58.5, -10.5, -7.5, -4.5, -1.5, 7.5, 10.5, 13.5, 16.5, 19.5, 22.5, 25.5, 28.5, 31.5, 34.5, 37.5, 40.5, 43.5, 46.5, 100.5], "3.0": [-76.5, -73.5, -70.5, -67.5, -64.5, -61.5, -58.5, -55.5, -52.5, 10.5, 13.5, 16.5, 19.5, 22.5, 25.5, 28.5, 31.5, 34.5, 37.5, 40.5, 43.5, 46.5, 97.5, 112.5, 115.5], "0.0": [-79.5, -76.5, -73.5, -70.5, -67.5, -64.5, -61.5, -58.5, -55.5, -52.5, 10.5, 13.5, 16.5, 19.5, 22.5, 25.5, 28.5, 31.5, 34.5, 37.5, 40.5, 100.5, 103.5, 109.5, 112.5, 115.5], "-3.0": [-79.5, -76.5, -73.5, -70.5, -67.5, -64.5, -61.5, -58.5, -55.5, -52.5, -49.5, -46.5, -43.5, -40.5, 10.5, 13.5, 16.5, 19.5, 22.5, 25.5, 28.5, 31.5, 34.5, 37.5, 103.5, 112.5, 115.5, 121.5, 133.5, 136.5, 139.5, 151.5], "-6.0": [-79.5, -76.5, -73.5, -70.5, -67.5, -64.5, -61.5, -58.5, -55.5, -52.5, -49.5, -46.5, -43.5, -40.5, -37.5, 13.5, 16.5, 19.5, 22.5, 25.5, 28.5, 31.5, 34.5, 37.5, 106.5, 139.5, 142.5, 145.5], "-9.0": [-76.5, -73.5, -70.5, -67.5, -64.5, -61.5, -58.5, -55.5, -52.5, -49.5, -46.5, -43.5, -40.5, -37.5, 13.5, 16.5, 19.5, 22.5, 25.5, 28.5, 31.5, 34.5, 37.5, 142.5, 148.5], "-12.0": [-76.5, -73.5, -70.5, -67.5, -64.5, -61.5, -58.5, -55.5, -52.5, -49.5, -46.5, -43.5, -40.5, 16.5, 19.5, 22.5, 25.5, 28.5, 31.5, 34.5, 37.5, 133.5, 136.5, 142.5], "-15.0": [-73.5, -70.5, -67.5, -64.5, -61.5, -58.5, -55.5, -52.5, -49.5, -46.5, -43.5, -40.5, 13.5, 16.5, 19.5, 22.5, 25.5, 28.5, 31.5, 34.5, 37.5, 40.5, 49.5, 127.5, 130.5, 133.5, 142.5], "-18.0": [-70.5, -67.5, -64.5, -61.5, -58.5, -55.5, -52.5, -49.5, -46.5, -43.5, -40.5, 13.5, 16.5, 19.5, 22.5, 25.5, 28.5, 31.5, 34.5, 46.5, 124.5, 127.5, 130.5, 133.5, 136.5, 139.5, 142.5, 145.5, 178.5], "-21.0": [-67.5, -64.5, -61.5, -58.5, -55.5, -52.5, -49.5, -46.5, -43.5, 13.5, 16.5, 19.5, 22.5, 25.5, 28.5, 31.5, 34.5, 46.5, 118.5, 121.5, 124.5, 127.5, 130.5, 133.5, 136.5, 139.5, 142.5, 145.5, 148.5], "-24.0": [-67.5, -64.5, -61.5, -58.5, -55.5, -52.5, -49.5, -46.5, 16.5, 19.5, 22.5, 25.5, 28.5, 31.5, 34.5, 46.5, 115.5, 118.5, 121.5, 124.5, 127.5, 130.5, 133.5, 136.5, 139.5, 142.5, 145.5, 148.5], "-27.0": [-70.5, -67.5, -64.5, -61.5, -58.5, -55.5, -52.5, -49.5, 16.5, 19.5, 22.5, 25.5, 28.5, 31.5, 115.5, 118.5, 121.5, 124.5, 127.5, 130.5, 133.5, 136.5, 139.5, 142.5, 145.5, 148.5, 151.5], "-30.0": [-70.5, -67.5, -64.5, -61.5, -58.5, -55.5, -52.5, 19.5, 22.5, 25.5, 28.5, 115.5, 118.5, 121.5, 124.5, 127.5, 130.5, 133.5, 136.5, 139.5, 142.5, 145.5, 148.5, 151.5], "-33.0": [-70.5, -67.5, -64.5, -61.5, -58.5, -55.5, 19.5, 22.5, 25.5, 118.5, 121.5, 136.5, 139.5, 142.5, 145.5, 148.5, 151.5], "-36.0": [-70.5, -67.5, -64.5, -61.5, -58.5, 139.5, 142.5, 145.5, 148.5], "-39.0": [-70.5, -67.5, -64.5, 175.5], "-42.0": [-73.5, -70.5, -67.5, 145.5, 172.5], "-45.0": [-73.5, -70.5, -67.5, 169.5], "-48.0": [-73.5, -70.5, -67.5], "-51.0": [-73.5, -70.5], "-54.0": [-70.5, -67.5]}')
 CENTROID = {  # country → (lat, lon); unknown codes are simply not drawn
     "US": (39, -98), "CA": (56, -106), "MX": (23, -102), "BR": (-10, -52), "AR": (-34, -64), "CL": (-30, -71),
     "CO": (4, -73), "PE": (-9, -75), "VE": (7, -66), "EC": (-2, -78), "HN": (15, -86), "GT": (15, -90),
@@ -354,84 +325,126 @@ CENTROID = {  # country → (lat, lon); unknown codes are simply not drawn
 }
 
 
-def _land(lat, lon):
-    band = 5 * math.ceil(lat / 5)
-    return any(a <= lon <= b for a, b in LAND.get(band, []))
+def globe_svg(d, frames=72, dur=40, tilt=20):
+    """Tilted orthographic Earth spinning west→east, pure SVG/SMIL.
+    Each 3° meridian column is one group; its projection is the affine map
+    x = sin(A)·u, y = sin(φ)cos(A)·u − cos(φ)·v  (u = cos lat, v = sin lat, A = lon + θ),
+    written as scale(sin A, 1)·skewY(atan(sin φ cos A)). Dots are zero-length round-capped
+    strokes with vector-effect=non-scaling-stroke, so they stay round while the column squashes."""
+    CX, CY, R = 215, 200, 158
+    ph = math.radians(tilt)
+    sp, cp = math.sin(ph), math.cos(ph)
+    ks = range(frames + 1)
 
-
-def globe_svg(d, frames=36, dur=36):
-    """Orthographic Earth spinning west→east. Each meridian column is one group scaled by
-    sin(lon+θ) (= exact orthographic x for a non-tilted globe), fading out on the far side."""
-    CX, CY, R = 210, 190, 150
-
-    def spin(lon):
-        sc, op = [], []
-        for k in range(frames + 1):
-            a = math.radians(lon + 360 * k / frames)
-            sc.append(f"{math.sin(a):.3f} 1")
-            z = math.cos(a)
-            op.append(f"{0.25 + 0.75 * z:.2f}" if z > 0 else "0")
+    def col_anim(lon):
+        sc, sk, op = [], [], []
+        for k in ks:
+            A = math.radians(lon + 360 * k / frames)
+            sc.append(f"{math.sin(A):.3f} 1")
+            sk.append(f"{math.degrees(math.atan(sp * math.cos(A))):.2f}")
+            z = math.cos(A)
+            op.append(f"{min(1, 0.15 + 0.85 * z):.2f}" if z > -0.05 else "0")
         return (f'<animateTransform attributeName="transform" type="scale" values="{";".join(sc)}" dur="{dur}s" repeatCount="indefinite"/>'
+                f'<animateTransform attributeName="transform" type="skewY" additive="sum" values="{";".join(sk)}" dur="{dur}s" repeatCount="indefinite"/>'
                 f'<animate attributeName="opacity" values="{";".join(op)}" dur="{dur}s" repeatCount="indefinite"/>')
 
-    cols = []
-    for lon in range(-178, 180, 4):
-        dots = [f'<circle cx="{R * math.cos(math.radians(lat)):.1f}" cy="{-R * math.sin(math.radians(lat)):.1f}" r="2.1"/>'
-                for lat in range(78, -60, -4) if _land(lat, lon)]
-        if dots:
-            cols.append(f'<g>{spin(lon)}{"".join(dots)}</g>')
+    cols = {}
+    for lat_s, lons in LAND_DOTS.items():
+        lat = math.radians(float(lat_s))
+        u, v = R * math.cos(lat), -R * cp * math.sin(lat)
+        for lon in lons:
+            cols.setdefault(lon, []).append(f"M{u:.1f} {v:.1f}h0")
+    land = "".join(f'<g>{col_anim(lon)}<path d="{"".join(p)}"/></g>' for lon, p in sorted(cols.items()))
+
+    def proj(lat, lon, k):
+        A = math.radians(lon + 360 * k / frames)
+        la = math.radians(lat)
+        x = R * math.cos(la) * math.sin(A)
+        y = R * (sp * math.cos(la) * math.cos(A) - cp * math.sin(la))
+        z = math.cos(la) * math.cos(A) * cp + math.sin(la) * sp
+        return x, y, z
 
     countries = [(clean(c)[:2], v) for c, v in d["countries"] if clean(c)[:2] in CENTROID]
     top = max((v for _, v in countries), default=1) or 1
     hits = []
     for k, (c, v) in enumerate(countries[:12]):
         lat, lon = CENTROID[c]
-        x, y = R * math.cos(math.radians(lat)), -R * math.sin(math.radians(lat))
-        s = 3 + 7 * math.sqrt(v / top)
+        P = [proj(lat, lon, f) for f in ks]
+        xs = ";".join(f"{x:.1f}" for x, _, _ in P)
+        ys = ";".join(f"{y:.1f}" for _, y, _ in P)
+        op = ";".join(("1" if z > 0.05 else "0") for _, _, z in P)
+        s = 2.5 + 5.5 * math.sqrt(v / top)
         b = f"{(k * 0.37) % 2:.2f}s"
+        mv = (f'<animate attributeName="cx" values="{xs}" dur="{dur}s" repeatCount="indefinite"/>'
+              f'<animate attributeName="cy" values="{ys}" dur="{dur}s" repeatCount="indefinite"/>')
         hits.append(
-            f'<g>{spin(lon)}'
-            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{s:.1f}" fill="#ff5f7a" fill-opacity="0.9" filter="url(#gl)"/>'
-            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{s:.1f}" fill="none" stroke="#ff5f7a" stroke-width="2">'
-            f'<animate attributeName="r" values="{s:.1f};{s * 3.2:.1f}" dur="2s" begin="{b}" repeatCount="indefinite"/>'
-            f'<animate attributeName="stroke-opacity" values="1;0" dur="2s" begin="{b}" repeatCount="indefinite"/></circle></g>')
+            f'<g opacity="0"><animate attributeName="opacity" values="{op}" dur="{dur}s" repeatCount="indefinite" calcMode="discrete"/>'
+            f'<circle r="{s:.1f}" fill="#ff5f7a" filter="url(#gl)">{mv}</circle>'
+            f'<circle r="{s:.1f}" fill="none" stroke="#ff8fa3" stroke-width="1.6">{mv}'
+            f'<animate attributeName="r" values="{s:.1f};{s * 3.4:.1f}" dur="2s" begin="{b}" repeatCount="indefinite"/>'
+            f'<animate attributeName="stroke-opacity" values="0.9;0" dur="2s" begin="{b}" repeatCount="indefinite"/></circle></g>')
+
+    # static graticule: latitude circles are fixed ellipses under rotation about the polar axis
+    grat = []
+    for lat in (-60, -30, 0, 30, 60):
+        la = math.radians(lat)
+        grat.append(f'<ellipse cx="0" cy="{-R * cp * math.sin(la):.1f}" rx="{R * math.cos(la):.1f}" ry="{R * sp * math.cos(la):.1f}"/>')
+    pole = f'<line x1="0" y1="{-R * cp - 22:.1f}" x2="0" y2="{R * cp + 22:.1f}"/>'
 
     legend = []
     for k, (c, v) in enumerate(countries[:6]):
-        y = 112 + k * 36
-        w = max(6, int(300 * v / top))
+        y = 118 + k * 38
+        w = max(6, int(290 * v / top))
         legend.append(
-            f'<text x="440" y="{y + 12}" font-size="14" font-weight="700" fill="#e8fdff">{esc(c)}</text>'
-            f'<rect x="480" y="{y}" height="16" rx="3" width="0" fill="#ff5f7a" fill-opacity="{0.9 - 0.1 * k:.2f}">'
-            f'<animate attributeName="width" from="0" to="{w}" dur="1.2s" begin="{0.2 + 0.15 * k:.2f}s" fill="freeze"/></rect>'
-            f'<text x="{488 + w}" y="{y + 13}" font-size="12" fill="#9beeff">{n(v)}</text>')
+            f'<text x="452" y="{y + 13}" font-size="11" fill="#4dd8ff" fill-opacity="0.5">{k + 1:02d}</text>'
+            f'<text x="480" y="{y + 13}" font-size="14" font-weight="700" fill="#e8fdff">{esc(c)}</text>'
+            f'<rect x="516" y="{y + 1}" width="290" height="14" rx="3" fill="#ff5f7a" fill-opacity="0.08"/>'
+            f'<rect x="516" y="{y + 1}" height="14" rx="3" width="{w}" fill="url(#hb)" fill-opacity="{1 - 0.1 * k:.2f}" filter="url(#gl)">'
+            f'<animate attributeName="width" values="0;{w}" dur="1.2s" begin="{0.2 + 0.15 * k:.2f}s"/></rect>'
+            f'<text x="866" y="{y + 13}" font-size="12" text-anchor="end" fill="#9beeff">{n(v)}</text>')
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="900" height="380" viewBox="0 0 900 380" font-family="{MONO}" role="img" aria-label="Rotating Earth with attack sources">
+    W, H = 900, 400
+    stars = "".join(f'<circle cx="{(37 * k * k + 91 * k) % 420 + 10}" cy="{(53 * k + 17 * k * k) % 380 + 10}" r="{0.6 + (k % 3) * 0.35:.2f}">'
+                    f'<animate attributeName="opacity" values="0.2;0.9;0.2" dur="{3 + k % 4}s" begin="{k % 5 * 0.6:.1f}s" repeatCount="indefinite"/></circle>'
+                    for k in range(1, 40))
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{MONO}" role="img" aria-label="Rotating Earth with attack sources">
 <defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#030812"/><stop offset="1" stop-color="#06182c"/></linearGradient>
-  <radialGradient id="sea" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#14558c"/><stop offset="0.6" stop-color="#0a2d52"/><stop offset="1" stop-color="#030d1c"/></radialGradient>
-  <radialGradient id="atm" cx="0.5" cy="0.5" r="0.5"><stop offset="0.86" stop-color="#4dd8ff" stop-opacity="0.5"/><stop offset="1" stop-color="#4dd8ff" stop-opacity="0"/></radialGradient>
-  <radialGradient id="shine" cx="0.33" cy="0.28" r="0.45"><stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
-  <radialGradient id="shade" cx="0.5" cy="0.5" r="0.5"><stop offset="0.7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient>
-  <filter id="gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  <clipPath id="disk"><circle cx="{CX}" cy="{CY}" r="{R}"/></clipPath>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#030812"/><stop offset="1" stop-color="#071c33"/></linearGradient>
+  <radialGradient id="sea" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#0f4a7d"/><stop offset="0.55" stop-color="#082a4d"/><stop offset="1" stop-color="#020a16"/></radialGradient>
+  <radialGradient id="atm" cx="0.5" cy="0.5" r="0.5"><stop offset="0.80" stop-color="#4dd8ff" stop-opacity="0.45"/><stop offset="0.88" stop-color="#4dd8ff" stop-opacity="0.15"/><stop offset="1" stop-color="#4dd8ff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="shine" cx="0.32" cy="0.25" r="0.5"><stop offset="0" stop-color="#bff4ff" stop-opacity="0.22"/><stop offset="1" stop-color="#bff4ff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="night" cx="0.78" cy="0.72" r="0.75"><stop offset="0.35" stop-color="#000" stop-opacity="0.6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  <radialGradient id="rim" cx="0.5" cy="0.5" r="0.5"><stop offset="0.82" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient>
+  <linearGradient id="hb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff2e63"/><stop offset="1" stop-color="#ff8fa3"/></linearGradient>
+  <filter id="gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <clipPath id="card"><rect width="{W}" height="{H}" rx="14"/></clipPath>
 </defs>
-<rect width="900" height="380" rx="14" fill="url(#bg)"/>
-<rect x="1" y="1" width="898" height="378" rx="13" fill="none" stroke="#4dd8ff" stroke-opacity="0.35"/>
-<g fill="#9beeff"><circle cx="60" cy="40" r="1"/><circle cx="380" cy="330" r="1"/><circle cx="40" cy="300" r="1.2"/><circle cx="390" cy="60" r="1"/><circle cx="850" cy="350" r="1"/></g>
-<circle cx="{CX}" cy="{CY}" r="{R + 22}" fill="url(#atm)"><animate attributeName="r" values="{R + 18};{R + 26};{R + 18}" dur="5s" repeatCount="indefinite"/></circle>
-<circle cx="{CX}" cy="{CY}" r="{R}" fill="url(#sea)"/>
-<g clip-path="url(#disk)" stroke="#4dd8ff" stroke-opacity="0.12">
-  {"".join(f'<line x1="{CX - R}" x2="{CX + R}" y1="{CY - R * math.sin(math.radians(a)):.1f}" y2="{CY - R * math.sin(math.radians(a)):.1f}"/>' for a in (-60, -30, 0, 30, 60))}
+<g clip-path="url(#card)">
+<rect width="{W}" height="{H}" fill="url(#bg)"/>
+<g stroke="#4dd8ff" stroke-opacity="0.04">{"".join(f'<line x1="0" y1="{y}" x2="{W}" y2="{y}"/>' for y in range(0, H, 6))}</g>
+<g fill="#cfefff">{stars}</g>
 </g>
-<g transform="translate({CX} {CY})" fill="#4dd8ff" filter="url(#gl)">{"".join(cols)}</g>
-<g transform="translate({CX} {CY})">{"".join(hits)}</g>
-<circle cx="{CX}" cy="{CY}" r="{R}" fill="url(#shade)"/>
-<circle cx="{CX}" cy="{CY}" r="{R}" fill="url(#shine)"/>
-<circle cx="{CX}" cy="{CY}" r="{R}" fill="none" stroke="#9beeff" stroke-opacity="0.7" stroke-width="1.4"/>
-<circle cx="440" cy="52" r="5" fill="#ff5f7a"><animate attributeName="opacity" values="1;0.2;1" dur="1s" repeatCount="indefinite"/></circle>
-<text x="454" y="57" font-size="14" letter-spacing="3" fill="#ff8fa3">WHERE ATTACKS COME FROM · 7D</text>
-<text x="440" y="84" font-size="11" letter-spacing="2" fill="#4dd8ff" fill-opacity="0.7">{n(d["totals"]["sessions"])} SESSIONS · {nctry(d)} COUNTRIES</text>
+<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="13" fill="none" stroke="#4dd8ff" stroke-opacity="0.45"/>
+<g stroke="#4dd8ff" stroke-width="3" fill="none" filter="url(#gl)"><path d="M10 30 V10 H30"/><path d="M{W - 30} 10 H{W - 10} V30"/><path d="M{W - 10} {H - 30} V{H - 10} H{W - 30}"/><path d="M30 {H - 10} H10 V{H - 30}"/></g>
+<g transform="translate({CX} {CY})">
+  <circle r="{R + 30}" fill="url(#atm)"><animate attributeName="r" values="{R + 26};{R + 34};{R + 26}" dur="6s" repeatCount="indefinite"/></circle>
+  <g transform="rotate(-16)" fill="none" stroke="#4dd8ff" stroke-opacity="0.35">
+    <ellipse rx="{R + 42}" ry="{(R + 42) * 0.22:.0f}" stroke-dasharray="2 6"/>
+    <circle r="3" fill="#9beeff" stroke="none" filter="url(#gl)"><animateMotion dur="9s" repeatCount="indefinite" path="M{R + 42} 0 A{R + 42} {(R + 42) * 0.22:.0f} 0 1 1 -{R + 42} 0 A{R + 42} {(R + 42) * 0.22:.0f} 0 1 1 {R + 42} 0"/></circle>
+  </g>
+  <circle r="{R}" fill="url(#sea)"/>
+  <g fill="none" stroke="#4dd8ff" stroke-opacity="0.13">{"".join(grat)}{pole}</g>
+  <g stroke="#4dd8ff" stroke-width="2.6" stroke-linecap="round" vector-effect="non-scaling-stroke" filter="url(#gl)">{land.replace('<path d=', '<path vector-effect="non-scaling-stroke" d=')}</g>
+  <circle r="{R}" fill="url(#night)"/>
+  <circle r="{R}" fill="url(#rim)"/>
+  {"".join(hits)}
+  <circle r="{R}" fill="url(#shine)"/>
+  <circle r="{R}" fill="none" stroke="#9beeff" stroke-opacity="0.6" stroke-width="1.2"/>
+</g>
+<circle cx="452" cy="52" r="5" fill="#ff5f7a" filter="url(#gl)"><animate attributeName="opacity" values="1;0.25;1" dur="1s" repeatCount="indefinite"/></circle>
+<text x="466" y="57" font-size="13" letter-spacing="3" fill="#ff8fa3">WHERE ATTACKS COME FROM · 7D</text>
+<text x="452" y="84" font-size="10.5" letter-spacing="2" fill="#4dd8ff" fill-opacity="0.7">{n(d["totals"]["sessions"])} SESSIONS · {nctry(d)} COUNTRIES</text>
+<line x1="452" y1="98" x2="866" y2="98" stroke="#4dd8ff" stroke-opacity="0.15"/>
 {"".join(legend)}
 </svg>
 '''

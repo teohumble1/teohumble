@@ -37,6 +37,29 @@
 
 ---
 
+## 🤖 Teohumble Agent — check before you click
+
+<div align="center">
+
+[![Open the agent](https://img.shields.io/badge/CHECK%20A%20LINK-grid.edgedev--biz.net%2Fagent-5ee7a0?style=for-the-badge&labelColor=040a16)](https://grid.edgedev-biz.net/agent)
+
+</div>
+
+Paste a **link, domain, IP or file hash** and get a verdict in Vietnamese and English, built from:
+
+| Signal | Source |
+|---|---|
+| 🌍 Global blocklists | URLhaus · OpenPhish · Phishing Army · **ChongLuaDao (VN)** |
+| 🪤 First-hand evidence | Has **my honeypot** seen this IP or domain attack? When, how often, which CVEs? |
+| 🏷️ Domain profile | Registrar, domain age, hosting country and network, name servers, mail setup |
+| 🧭 Plain advice | "Do not open it, download from it or type anything into it.", for non-experts |
+
+**Operator console** (passkey / WebAuthn login, owner only): shared-infrastructure mapping · bait realism · label timeline · versions vs CVE · abuse-mail drafting · operator profiling · world threats · Vietnam focus · reported IPs · system health.
+
+<sub>Passive only: the agent looks things up, it never touches the target.</sub>
+
+---
+
 ## 🌐 Recognized by global threat-intel platforms
 
 <!--INTEL:START-->

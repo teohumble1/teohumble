@@ -385,6 +385,137 @@ def globe_svg(d, frames=36, dur=36):
 '''
 
 
+# ── Capabilities: plain-language "what it does" + animated pipeline ─────────
+def _agent(d, prefix):
+    for a in d.get("agents", []):
+        if str(a.get("name", "")).lower().startswith(prefix) and a.get("state") == "active":
+            return [int(x.replace(",", "")) for x in re.findall(r"\d[\d,]*", str(a.get("detail", "")))]
+    return None
+
+
+def _campaign(d):
+    m = re.search(r"(\d+) IP cùng dải (\d+\.\d+\.\d+\.\d+/\d+) đang đánh ([a-z]+:\d+) trong (\d+) phút",
+                  str(d.get("biokernel", {}).get("reason", "")))
+    if not m:
+        return None
+    ips, net, svc, mins = m.groups()
+    return f"{ips} IPs from the same `{net}` block hitting `{svc}` within {mins} minutes"
+
+
+def render_caps(d):
+    t = d["totals"]
+    intel, osint, sent = _agent(d, "threat-intel"), _agent(d, "osint"), _agent(d, "sentinel")
+    labels = {l for l, _ in d["labels"]} | {l for r in d["recent"] for l in r["labels"]}
+    persona = ", ".join(v for k, v in PERSONAS.items() if k in labels)
+    out = ["<!--CAPS:START-->",
+           "> **In one sentence:** it pretends to be a juicy, vulnerable server, lets the internet's bots attack it, "
+           "and turns every attack into intelligence that can be blocked, traced and shared.", "",
+           "| | What it does | In plain words | Live number |", "|---|---|---|---|",
+           f"| 🪤 | **Bait** | Pretends to be {persona or 'vulnerable services'} and IoT gear on {len(d['nodes'])} sensors | "
+           f"**{n(t['sessions'])}** sessions / 7d |",
+           f"| 🧠 | **Score** | Every connection gets a 0–100 threat score from the `teobrain` classifier | "
+           f"**{n(t['high'])}** scored ≥ 80 |"]
+    if intel:
+        out.append(f"| 🔗 | **Match** | Cross-checks attackers against C2 servers & blocklists | **{n(intel[0])}** matches |")
+    if osint:
+        out.append(f"| 🕵️ | **Trace** | OSINT investigator profiles where each attacker comes from | "
+                   f"**{n(osint[0])}** sources · **{osint[1] if len(osint) > 1 else '?'}** countries |")
+    out.append(f"| 🚨 | **React** | Spots coordinated campaigns, not just single bots, and raises alerts | "
+               f"**{n(d.get('alerts', 0))}** alerts |")
+    if sent and len(sent) >= 2:
+        out.append(f"| 🛰️ | **Watch** | Sentinel monitors Vietnamese websites (schools & government first) for compromise | "
+                   f"**{n(sent[0])}** sites · **{n(sent[1])}** flagged |")
+    camp = _campaign(d)
+    if camp:
+        out += ["", f"🔴 **Right now:** detected {camp}."]
+    out += ["", "<sub>Passive collection only: the honeypot never attacks back. Victim data is never published.</sub>",
+            "<!--CAPS:END-->"]
+    return "\n".join(out)
+
+
+def pipeline_svg(d):
+    t = d["totals"]
+    intel, osint = _agent(d, "threat-intel") or [0], _agent(d, "osint") or [0]
+    stages = [("CAPTURE", "bots hit the bait", n(t["sessions"]), "#4dd8ff"),
+              ("SCORE", "teobrain 0-100", n(t["high"]) + " high", "#ffcd64"),
+              ("MATCH", "C2 &amp; blocklists", n(intel[0]), "#9beeff"),
+              ("TRACE", "OSINT profile", n(osint[0]), "#9beeff"),
+              ("REACT", "alert &amp; block", n(d.get("alerts", 0)), "#ff5f7a")]
+    W, BW, Y = 900, 150, 92
+    gap = (W - 40 - BW * 5) / 4
+    xs = [20 + k * (BW + gap) for k in range(5)]
+    parts = []
+    for k, (title, sub, num, col) in enumerate(stages):
+        x = xs[k]
+        parts.append(
+            f'<g><rect x="{x:.0f}" y="{Y}" width="{BW}" height="92" rx="8" fill="{col}" fill-opacity="0.07" stroke="{col}" stroke-opacity="0.6">'
+            f'<animate attributeName="fill-opacity" values="0.07;0.28;0.07" dur="3s" begin="{0.6 * k:.1f}s" repeatCount="indefinite"/></rect>'
+            f'<text x="{x + BW / 2:.0f}" y="{Y + 28}" text-anchor="middle" font-size="14" font-weight="700" letter-spacing="3" fill="{col}">{title}</text>'
+            f'<text x="{x + BW / 2:.0f}" y="{Y + 48}" text-anchor="middle" font-size="11" fill="#e8fdff" fill-opacity="0.75">{sub}</text>'
+            f'<text x="{x + BW / 2:.0f}" y="{Y + 74}" text-anchor="middle" font-size="15" font-weight="700" fill="#e8fdff">{esc(num)}</text></g>')
+        if k < 4:
+            x1, x2, yy = x + BW, xs[k + 1], Y + 46
+            parts.append(f'<line x1="{x1:.0f}" y1="{yy}" x2="{x2:.0f}" y2="{yy}" stroke="#4dd8ff" stroke-opacity="0.35" stroke-dasharray="4 4"/>')
+            for j in range(3):
+                parts.append(f'<circle r="3.5" fill="#ff5f7a" filter="url(#gl)"><animateMotion path="M{x1:.0f} {yy} L{x2:.0f} {yy}" '
+                             f'dur="1.5s" begin="{0.5 * j + 0.3 * k:.1f}s" repeatCount="indefinite"/></circle>')
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="900" height="230" viewBox="0 0 900 230" font-family="{MONO}" role="img" aria-label="How an attack flows through the honeypot">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#030812"/><stop offset="1" stop-color="#06182c"/></linearGradient>
+<filter id="gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="900" height="230" rx="14" fill="url(#bg)"/>
+<rect x="1" y="1" width="898" height="228" rx="13" fill="none" stroke="#4dd8ff" stroke-opacity="0.35"/>
+<text x="30" y="44" font-size="14" letter-spacing="3" fill="#9beeff">HOW AN ATTACK FLOWS THROUGH THE TRAP · 7D</text>
+<text x="30" y="66" font-size="11" fill="#4dd8ff" fill-opacity="0.6">every red dot = an attacker's packet moving down the pipeline</text>
+{"".join(parts)}
+<text x="450" y="212" text-anchor="middle" font-size="11" fill="#5ee7a0">● passive collection · never attacks back</text>
+</svg>
+'''
+
+
+# ── Global threat-intel recognition (verified from the platforms themselves) ─
+ABUSEIPDB_ID = "336362"
+THREATFOX_TAG = "Teohumble"
+
+
+def threatfox_tag():
+    url = f"https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 teohumble-profile-updater"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            t = r.read().decode("utf-8", "replace")
+    except Exception as e:
+        print("ThreatFox unavailable:", type(e).__name__)
+        return None
+    txt = re.sub(r"<[^>]+>", " ", t)
+    m = re.search(r"Sightings:\s*([\d,]+)", txt)
+    f = re.search(r"First seen:\s*(\d{4}-\d{2}-\d{2})", txt)
+    l = re.search(r"Last seen:\s*(\d{4}-\d{2}-\d{2})", txt)
+    if not m:
+        return None
+    return {"iocs": int(m.group(1).replace(",", "")), "first": f.group(1) if f else "", "last": l.group(1) if l else ""}
+
+
+def render_intel():
+    tf = threatfox_tag()
+    out = ["<!--INTEL:START-->", '<div align="center">', "",
+           f'<a href="https://www.abuseipdb.com/user/{ABUSEIPDB_ID}" title="AbuseIPDB is an IP address blacklist for webmasters and sysadmins to report IP addresses engaging in abusive behavior on their networks">'
+           f'<img src="https://www.abuseipdb.com/contributor/{ABUSEIPDB_ID}.svg" alt="AbuseIPDB Contributor Badge" height="60"></a>']
+    if tf:
+        out.append(f'&nbsp;&nbsp;<a href="https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/">'
+                   f'<img src="https://img.shields.io/badge/ThreatFox%20(abuse.ch)-{tf["iocs"]}%20IOCs%20shared-ff5f7a?style=for-the-badge&labelColor=040a16" alt="ThreatFox IOCs" height="40"></a>')
+    out += ["", "</div>", "",
+            "Attackers caught by my sensors don't stay in my logs. They are **reported to global platforms** "
+            "that SOC teams, firewalls and researchers worldwide use to block threats:", ""]
+    out.append(f"- 🛡️ **AbuseIPDB:** official contributor. Attacker IPs reported for everyone's blocklists "
+               f"([profile](https://www.abuseipdb.com/user/{ABUSEIPDB_ID})).")
+    if tf:
+        span = f" ({tf['first']} → {tf['last']})" if tf["first"] else ""
+        out.append(f"- 🦊 **ThreatFox by abuse.ch:** **{n(tf['iocs'])}** indicators of compromise shared under tag "
+                   f"[`{THREATFOX_TAG}`](https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/){span}.")
+    out += ["<!--INTEL:END-->"]
+    return "\n".join(out)
+
+
 def main():
     req = urllib.request.Request(URL, headers={"User-Agent": "teohumble-profile-updater", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=60) as r:
@@ -393,9 +524,12 @@ def main():
     open("live.svg", "w", encoding="utf-8").write(live_svg(data))
     open("catches.svg", "w", encoding="utf-8").write(catches_svg(data))
     open("globe.svg", "w", encoding="utf-8").write(globe_svg(data))
+    open("pipeline.svg", "w", encoding="utf-8").write(pipeline_svg(data))
     text = open(README, encoding="utf-8").read()
     new = re.sub(r"<!--STATS:START-->.*?<!--STATS:END-->", lambda _: render(data), text, flags=re.S)
     new = re.sub(r"<!--CATCH:START-->.*?<!--CATCH:END-->", lambda _: render_catches(data), new, flags=re.S)
+    new = re.sub(r"<!--INTEL:START-->.*?<!--INTEL:END-->", lambda _: render_intel(), new, flags=re.S)
+    new = re.sub(r"<!--CAPS:START-->.*?<!--CAPS:END-->", lambda _: render_caps(data), new, flags=re.S)
     new = re.sub(r"<!--WATCH:START-->.*?<!--WATCH:END-->", lambda _: render_watch(data), new, flags=re.S)
     if new == text:
         print("no change")

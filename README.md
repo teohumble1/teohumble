@@ -22,13 +22,15 @@
 
 | | What it does | In plain words | Live number |
 |---|---|---|---|
-| 🪤 | **Bait** | Pretends to be FortiGate VPN, GlobalProtect VPN, VNC, RDP, SMB, Telnet, TLS/HTTPS and IoT gear on 5 sensors | **2,666,965** sessions / 7d |
-| 🧠 | **Score** | Every connection gets a 0–100 threat score from the `teobrain` classifier | **69,751** scored ≥ 80 |
-| 🔗 | **Match** | Cross-checks attackers against C2 servers & blocklists | **102,740** matches |
-| 🕵️ | **Trace** | OSINT investigator profiles where each attacker comes from | **12,829** sources · **129** countries |
+| 🪤 | **Bait** | Pretends to be FortiGate VPN, VNC, RDP, SMB, TLS/HTTPS and IoT gear on 5 sensors | **2,765,801** sessions / 7d |
+| 🧠 | **Score** | Every connection gets a 0–100 threat score from the `teobrain` classifier | **72,032** scored ≥ 80 |
+| 🔗 | **Match** | Cross-checks attackers against C2 servers & blocklists | **107,823** matches |
+| 🕵️ | **Trace** | OSINT investigator profiles where each attacker comes from | **13,161** sources · **131** countries |
 | 🔎 | **Investigate domains** | Built-in agent looks up suspicious domains: phishing, scam and malware hosting | on demand |
-| 🚨 | **React** | Spots coordinated campaigns, not just single bots, and raises alerts | **3,772** alerts |
-| 🛰️ | **Watch** | Sentinel monitors Vietnamese websites (schools & government first) for compromise | **18,566** sites · **142** flagged |
+| 🚨 | **React** | Spots coordinated campaigns, not just single bots, and raises alerts | **3,904** alerts |
+| 🛰️ | **Watch** | Sentinel monitors Vietnamese websites (schools & government first) for compromise | **18,571** sites · **143** flagged |
+
+🔴 **Right now:** detected 39 IPs from the same `147.90.219.0/24` block hitting `http:4443` within 15 minutes.
 
 <sub>Passive collection only: the honeypot never attacks back. Victim data is never published.</sub>
 <!--CAPS:END-->
@@ -77,6 +79,16 @@ Attackers caught by my sensors don't stay in my logs. They are **reported to glo
 
 ---
 
+## ⛓️ Evidence timestamped on Bitcoin
+
+<a href="PROOF.md"><img src="bitcoin-proof.svg" width="100%" alt="3 evidence manifests timestamped on Bitcoin via OpenTimestamps, blocks 970766-970772"></a>
+
+Honeypot evidence manifests are hashed (SHA-256) and anchored to the **Bitcoin blockchain** with [OpenTimestamps](https://opentimestamps.org): proof that the evidence existed on **2026-10-10** and hasn't been altered since, **without publishing any of it**. Only the hashes are public. Verified with a self-written, stdlib-only verifier.
+
+<sub>Check it yourself: <a href="PROOF.md">PROOF.md</a> lists every hash and merkle root, with links to blocks <a href="https://mempool.space/block/000000000000000000002214b528760fb88c0fdf08558cdc7d9970d1404c37d1">970766</a> · <a href="https://mempool.space/block/0000000000000000000189e85080bb3bf7ec54b568cdb877c1a134aac243d8d3">970769</a> · <a href="https://mempool.space/block/000000000000000000018f79555821f756c4ebf78c40a0874ec62170acd4579e">970771</a> · <a href="https://mempool.space/block/000000000000000000006cdc13961de49fbf65cd86d7dda1cf7dafd5b42677d3">970772</a> on mempool.space.</sub>
+
+---
+
 ## 📡 Honeypot network — live
 
 <img src="globe.svg" width="100%" alt="Rotating Earth: where attacks come from"/>
@@ -87,16 +99,16 @@ Attackers caught by my sensors don't stay in my logs. They are **reported to glo
 <summary>📋 Numbers as text</summary>
 
 <!--STATS:START-->
-> Updated automatically from the live SOC Wall · last 7 days unless noted · 2026-12-07T13:53 UTC
+> Updated automatically from the live SOC Wall · last 7 days unless noted · 2026-12-07T16:10 UTC
 
 | | |
 |---|---|
-| 🎯 **Sessions captured (7d)** | **2,666,965** |
-| 🌍 **Unique attacker IPs (7d)** | **12,831** from **25** countries |
-| 🔥 **High-threat sessions (7d)** | **69,751** from **2,543** IPs |
-| 🗄️ **All-time sessions** | **53,726,025** from **124,576** IPs |
-| 🧬 **Malware samples / URLs** | **126** samples · **149** URLs · **101** hosts |
-| 🔑 **Credentials attempted** | **139,933** |
+| 🎯 **Sessions captured (7d)** | **2,765,801** |
+| 🌍 **Unique attacker IPs (7d)** | **13,163** from **25** countries |
+| 🔥 **High-threat sessions (7d)** | **72,032** from **2,628** IPs |
+| 🗄️ **All-time sessions** | **53,824,945** from **124,713** IPs |
+| 🧬 **Malware samples / URLs** | **130** samples · **151** URLs · **103** hosts |
+| 🔑 **Credentials attempted** | **146,239** |
 
 **Most targeted services:** VNC :5900 · RDP :3389 · :4443 · Telnet :23 · :10443
 **Top exploit attempts:** webshell-drop · cmd-injection · pipe-to-shell · citrixbleed2 · path-traversal
@@ -112,30 +124,30 @@ Attackers caught by my sensors don't stay in my logs. They are **reported to glo
 <img src="catches.svg" width="100%" alt="Exploits caught in the wild"/>
 
 <!--CATCH:START-->
-**35 distinct exploit families** caught in the wild · **18,815** exploit attempts (7d)
+**35 distinct exploit families** caught in the wild · **19,287** exploit attempts (7d)
 
 | Exploit | CVE | Hits (7d) |
 |---|---|---:|
-| Webshell drop | — | 11,922 |
-| Command injection | — | 2,583 |
-| curl-pipe-sh dropper | — | 1,143 |
+| Webshell drop | — | 12,237 |
+| Command injection | — | 2,663 |
+| curl-pipe-sh dropper | — | 1,146 |
 | CitrixBleed 2 | `CVE-2025-5777` 🔥KEV | 538 |
-| Path traversal | — | 520 |
-| PHP RCE | — | 439 |
-| React2Shell | `CVE-2025-55182` 🔥KEV | 382 |
-| Open-proxy abuse | — | 325 |
-| Next.js middleware bypass | `CVE-2025-29927` | 208 |
+| Path traversal | — | 527 |
+| PHP RCE | — | 460 |
+| React2Shell | `CVE-2025-55182` 🔥KEV | 397 |
+| Open-proxy abuse | — | 335 |
+| Next.js middleware bypass | `CVE-2025-29927` | 212 |
 | Realtek SDK miniigd RCE | `CVE-2014-8361` 🔥KEV | 198 |
 | Shellshock | `CVE-2014-6271` 🔥KEV | 174 |
-| TBK DVR cmd injection | `CVE-2024-3721` | 57 |
-| Exposed Docker API abuse | — | 56 |
-| PAN-OS GlobalProtect RCE | `CVE-2024-3400` 🔥KEV | 53 |
-| Confluence template RCE | `CVE-2023-22527` 🔥KEV | 44 |
+| TBK DVR cmd injection | `CVE-2024-3721` | 60 |
+| Exposed Docker API abuse | — | 58 |
+| PAN-OS GlobalProtect RCE | `CVE-2024-3400` 🔥KEV | 56 |
+| Confluence template RCE | `CVE-2023-22527` 🔥KEV | 46 |
 
-- 🦠 **Malware collected:** 126 samples · 149 download URLs · 101 C2/loader hosts
-- 🤖 **Botnet / tooling seen:** `mirai-loader`, `telnet-bruteforce` · webshell droppers
-- 🎭 **Decoys attackers fell for:** FortiGate VPN · GlobalProtect VPN · VNC · RDP · SMB · Telnet · TLS/HTTPS
-- 🔑 **139,933 login attempts.** Favourite usernames: `administrator`, `Administrator`, `admin`, `vm_user`, `Admin`, `root`
+- 🦠 **Malware collected:** 130 samples · 151 download URLs · 103 C2/loader hosts
+- 🤖 **Botnet / tooling seen:** `mirai-loader` · webshell droppers
+- 🎭 **Decoys attackers fell for:** FortiGate VPN · VNC · RDP · SMB · TLS/HTTPS
+- 🔑 **146,239 login attempts.** Favourite usernames: `administrator`, `Administrator`, `admin`, `vm_user`, `Admin`, `root`
 - 🕵️ **Attacker OPSEC fails:** brute-force tools leaked their own Windows hostnames (`WIN-77EGMHVZM9I`, `WIN-GH06AHTDEWS`)
 <!--CATCH:END-->
 
@@ -179,6 +191,7 @@ Don't trust, verify. Everything below is published openly and checkable against 
 | [`latest.json`](latest.json) | Machine-readable snapshot of the numbers on this page |
 | [`history.csv`](history.csv) | One row per refresh; git history shows when each number was published |
 | [`METHODOLOGY.md`](METHODOLOGY.md) | How sessions are collected, scored, labelled and redacted, and the limits |
+| [`PROOF.md`](PROOF.md) + `*.manifest.ots` | Evidence manifests timestamped on Bitcoin via OpenTimestamps (blocks 970766–970772, Oct 2026): hashes only, check the merkle roots on mempool.space |
 
 ---
 

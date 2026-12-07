@@ -1,173 +1,173 @@
 {
- "generated_utc": "2026-12-07T13:53:05",
+ "generated_utc": "2026-12-07T16:10:55",
  "window_hours": 168,
  "totals": {
-  "sessions": 2666965,
-  "attack_sessions": 2616669,
-  "ips": 12831,
-  "high": 69751,
-  "high_ips": 2543,
-  "all_time_sessions": 53726025,
-  "all_time_ips": 124576
+  "sessions": 2765801,
+  "attack_sessions": 2715177,
+  "ips": 13163,
+  "high": 72032,
+  "high_ips": 2628,
+  "all_time_sessions": 53824945,
+  "all_time_ips": 124713
  },
  "iocs": {
-  "samples": 126,
-  "urls": 149,
-  "hosts": 101,
-  "creds": 139933,
-  "ips": 12831
+  "samples": 130,
+  "urls": 151,
+  "hosts": 103,
+  "creds": 146239,
+  "ips": 13163
  },
- "alerts": 3772,
+ "alerts": 3904,
  "countries": [
   [
    "US",
-   795708
+   814346
   ],
   [
    "DE",
-   584331
+   600396
   ],
   [
    "VN",
-   425958
+   441701
   ],
   [
    "SE",
-   172150
+   180992
   ],
   [
    "RU",
-   161484
+   168618
   ],
   [
    "IN",
-   49902
+   54029
   ],
   [
    "CN",
-   48115
+   51445
   ],
   [
    "NL",
-   42413
+   44444
   ],
   [
    "PA",
-   33625
+   35245
   ],
   [
    "UA",
-   29009
+   32302
   ],
   [
    "BG",
-   24716
+   24946
   ],
   [
    "HN",
-   23761
+   24806
   ],
   [
    "SG",
-   20635
+   22255
   ],
   [
    "ID",
-   19440
-  ],
-  [
-   "KR",
-   12794
-  ],
-  [
-   "HK",
-   11435
+   19614
   ],
   [
    "SC",
-   11319
+   13710
+  ],
+  [
+   "KR",
+   13562
+  ],
+  [
+   "HK",
+   12189
   ],
   [
    "TW",
-   10190
+   10653
   ],
   [
    "GB",
-   9444
+   10058
   ],
   [
    "BO",
-   9298
+   9828
   ],
   [
    "FR",
-   9070
+   9516
   ],
   [
    "ZA",
-   8647
+   9212
   ],
   [
    "BZ",
-   7837
+   8165
   ],
   [
    "PH",
-   7337
+   7566
   ],
   [
    "CA",
-   6668
+   7052
   ]
  ],
  "ports": [
   [
    5900,
-   1558906
+   1599650
   ],
   [
    3389,
-   393624
+   419454
   ],
   [
    4443,
-   304758
+   320462
   ],
   [
    23,
-   112025
+   118093
   ],
   [
    10443,
-   43745
+   45188
   ],
   [
    445,
-   34977
+   36423
   ],
   [
    80,
-   20225
+   20897
   ],
   [
    443,
-   17977
+   18727
   ],
   [
    8080,
-   13024
+   13574
   ],
   [
    22,
-   12693
+   12944
   ],
   [
    1433,
-   11875
+   11900
   ],
   [
    8443,
-   10082
+   10258
   ]
  ],
  "exploits": [
@@ -176,21 +176,21 @@
    "name": "Webshell drop",
    "cve": null,
    "in_cisa_kev": false,
-   "hits": 11922
+   "hits": 12237
   },
   {
    "label": "cve-exploit:cmd-injection",
    "name": "Command injection",
    "cve": null,
    "in_cisa_kev": false,
-   "hits": 2583
+   "hits": 2663
   },
   {
    "label": "cve-exploit:pipe-to-shell",
    "name": "curl-pipe-sh dropper",
    "cve": null,
    "in_cisa_kev": false,
-   "hits": 1143
+   "hits": 1146
   },
   {
    "label": "cve-exploit:citrixbleed2",
@@ -204,35 +204,35 @@
    "name": "Path traversal",
    "cve": null,
    "in_cisa_kev": false,
-   "hits": 520
+   "hits": 527
   },
   {
    "label": "cve-exploit:php-rce",
    "name": "PHP RCE",
    "cve": null,
    "in_cisa_kev": false,
-   "hits": 439
+   "hits": 460
   },
   {
    "label": "cve-exploit:react2shell",
    "name": "React2Shell",
    "cve": "CVE-2025-55182",
    "in_cisa_kev": true,
-   "hits": 382
+   "hits": 397
   },
   {
    "label": "cve-exploit:open-proxy-abuse",
    "name": "Open-proxy abuse",
    "cve": null,
    "in_cisa_kev": false,
-   "hits": 325
+   "hits": 335
   },
   {
    "label": "cve-exploit:nextjs-middleware-bypass",
    "name": "Next.js middleware bypass",
    "cve": "CVE-2025-29927",
    "in_cisa_kev": false,
-   "hits": 208
+   "hits": 212
   },
   {
    "label": "cve-exploit:realtek-sdk-miniigd-rce",
@@ -253,35 +253,35 @@
    "name": "TBK DVR cmd injection",
    "cve": "CVE-2024-3721",
    "in_cisa_kev": false,
-   "hits": 57
+   "hits": 60
   },
   {
    "label": "cve-exploit:docker-api-abuse",
    "name": "Exposed Docker API abuse",
    "cve": null,
    "in_cisa_kev": false,
-   "hits": 56
+   "hits": 58
   },
   {
    "label": "cve-exploit:panos-globalprotect",
    "name": "PAN-OS GlobalProtect RCE",
    "cve": "CVE-2024-3400",
    "in_cisa_kev": true,
-   "hits": 53
+   "hits": 56
   },
   {
    "label": "cve-exploit:confluence-velocity-rce",
    "name": "Confluence template RCE",
    "cve": "CVE-2023-22527",
    "in_cisa_kev": true,
-   "hits": 44
+   "hits": 46
   },
   {
    "label": "cve-exploit:struts-ognl",
    "name": "Apache Struts OGNL",
    "cve": null,
    "in_cisa_kev": false,
-   "hits": 31
+   "hits": 33
   },
   {
    "label": "cve-exploit:jenkins-cli-file-read",
@@ -302,7 +302,14 @@
    "name": "FortiOS path traversal",
    "cve": "CVE-2018-13379",
    "in_cisa_kev": true,
-   "hits": 16
+   "hits": 17
+  },
+  {
+   "label": "cve-exploit:citrix-adc-traversal",
+   "name": "Citrix ADC traversal",
+   "cve": "CVE-2019-19781",
+   "in_cisa_kev": true,
+   "hits": 11
   },
   {
    "label": "cve-exploit:confluence-setup-bypass",
@@ -312,25 +319,18 @@
    "hits": 11
   },
   {
-   "label": "cve-exploit:citrix-adc-traversal",
-   "name": "Citrix ADC traversal",
-   "cve": "CVE-2019-19781",
-   "in_cisa_kev": true,
-   "hits": 10
-  },
-  {
    "label": "cve-exploit:container-escape",
    "name": "Container escape",
    "cve": null,
    "in_cisa_kev": false,
-   "hits": 9
+   "hits": 10
   },
   {
    "label": "cve-exploit:tr064-ntp-injection",
    "name": "TR-064 NTP injection (Mirai)",
    "cve": null,
    "in_cisa_kev": false,
-   "hits": 9
+   "hits": 10
   },
   {
    "label": "cve-exploit:citrixbleed",
@@ -389,6 +389,13 @@
    "hits": 3
   },
   {
+   "label": "cve-exploit:sqli",
+   "name": "SQL injection",
+   "cve": null,
+   "in_cisa_kev": false,
+   "hits": 2
+  },
+  {
    "label": "cve-exploit:hikvision-cmd-injection",
    "name": "Hikvision cmd injection",
    "cve": "CVE-2021-36260",
@@ -403,13 +410,6 @@
    "hits": 2
   },
   {
-   "label": "cve-exploit:sqli",
-   "name": "SQL injection",
-   "cve": null,
-   "in_cisa_kev": false,
-   "hits": 1
-  },
-  {
    "label": "cve-exploit:spring4shell",
    "name": "Spring4Shell",
    "cve": "CVE-2022-22965",
@@ -420,101 +420,101 @@
  "labels": [
   [
    "recon-banner-grab",
-   2036076
+   2106873
   ],
   [
    "cred-capture",
-   1921323
+   1986873
   ],
   [
    "proto-vnc",
-   1558906
+   1599650
   ],
   [
    "vnc",
-   1558906
+   1599650
   ],
   [
    "vnc-handshake",
-   1551886
+   1592299
   ],
   [
    "vnc-auth",
-   1542772
+   1582661
   ],
   [
    "proto-rdp",
-   393624
+   419454
   ],
   [
    "rdp",
-   393624
+   419454
   ],
   [
    "rdp-tls",
-   385417
-  ],
-  [
-   "tls",
-   378990
+   410925
   ],
   [
    "rdp-nla",
-   378729
+   403722
   ],
   [
    "rdp-ntlm-auth",
-   376349
+   401197
+  ],
+  [
+   "tls",
+   397025
   ]
  ],
  "usernames_tried": [
   [
    "administrator",
-   139166
+   146117
   ],
   [
    "Administrator",
-   102258
+   112056
   ],
   [
    "admin",
-   26621
+   27782
   ],
   [
    "vm_user",
-   20879
+   21573
   ],
   [
    "Administrator",
-   11396
+   12647
   ],
   [
    "Admin",
-   11327
+   12586
   ],
   [
    "Administrator",
-   10272
+   10530
   ],
   [
    "admin",
-   8155
+   8348
   ],
   [
    "administrator",
-   7280
+   8144
   ],
   [
    "root",
-   6493
+   7211
   ],
   [
    "administrator",
-   5336
+   5742
   ],
   [
    "Admin",
-   3835
+   4232
   ]
  ],
  "note": "Aggregates only. Sensor names/locations, operator activity and victim data are intentionally excluded.",

@@ -1,4 +1,4 @@
-# Teohumble honeypot blocklist (PARTIAL public sample), generated 2026-12-07T16:10:55 UTC
+# Teohumble honeypot blocklist (PARTIAL public sample), generated 2026-12-07T16:39:43 UTC
 # Source: public aggregate feed only (top attackers + recent sessions), threat score >= 50.
 # Verify any entry yourself on AbuseIPDB / GreyNoise. Format: ip  # threat label country
 # License: CC BY-NC 4.0 (attribution 'Teohumble' required, non-commercial).
@@ -26,8 +26,8 @@
 77.216.181.219  # 90 cve-exploit:webshell-drop SE
 77.216.181.221  # 90 cve-exploit:webshell-drop SE
 5.253.235.153  # 90 cve-exploit:webshell-drop DE
-5.183.32.194  # 90 cve-exploit:webshell-drop DE
 5.253.235.102  # 90 cve-exploit:webshell-drop DE
+5.183.32.194  # 90 cve-exploit:webshell-drop DE
 77.216.181.254  # 90 cve-exploit:webshell-drop SE
 77.216.181.248  # 90 cve-exploit:webshell-drop SE
 5.253.235.148  # 90 cve-exploit:webshell-drop DE
@@ -53,9 +53,8 @@
 64.227.46.21  # 90 cve-exploit:cmd-injection US
 92.205.109.198  # 90 cve-exploit:webshell-drop DE
 77.91.71.21  # 90 cve-exploit:webshell-drop RU
-5.253.235.155  # 90 cve-exploit:webshell-drop DE
 103.153.68.126  # 80 mirai-loader VN
-147.90.219.41  # 60 tls NL
-124.198.132.43  # 60 tls NL
-168.167.228.123  # 60 tls BW
+124.198.132.220  # 60 tls NL
+147.90.219.31  # 60 tls NL
+124.198.132.42  # 60 tls NL
 192.0.2.147  # watermark teohumble

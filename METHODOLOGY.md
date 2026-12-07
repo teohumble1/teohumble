@@ -39,10 +39,15 @@
 - Indicators of compromise are submitted to **ThreatFox (abuse.ch)** under the tag `Teohumble`.
 - Scam and phishing domains are reported to **ChongLuaDao.vn**.
 
+## 6b. Integrity (Bitcoin timestamps)
+- Evidence manifests are hashed (SHA-256) and timestamped on Bitcoin with **OpenTimestamps**. Only hashes leave the system, never the evidence.
+- Proofs, hashes and merkle roots: [`PROOF.md`](PROOF.md). 3 of 43 manifests are confirmed so far (blocks 970766–970772); the rest are pending and not claimed.
+
 ## 7. Verify it yourself
 1. Take any IP from [`blocklist.txt`](blocklist.txt) and look it up on AbuseIPDB or GreyNoise. Independent sensors should know it as a scanner or attacker.
 2. Open the [ThreatFox tag `Teohumble`](https://threatfox.abuse.ch/browse/tag/Teohumble/) to see submitted IOCs on abuse.ch's own site.
-3. [`history.csv`](history.csv) and [`latest.json`](latest.json) are committed on every refresh. Git history shows when each number was published.
+3. Check the Bitcoin anchors in [`PROOF.md`](PROOF.md) against any block explorer.
+4. [`history.csv`](history.csv) and [`latest.json`](latest.json) are committed on every refresh. Git history shows when each number was published.
 
 ## 8. Limitations
 - `blocklist.txt` is a **partial public sample** (top attackers plus recent high-threat sessions), not the full feed.

@@ -420,6 +420,8 @@ def render_caps(d):
     if osint:
         out.append(f"| 🕵️ | **Trace** | OSINT investigator profiles where each attacker comes from | "
                    f"**{n(osint[0])}** sources · **{osint[1] if len(osint) > 1 else '?'}** countries |")
+    out.append("| 🔎 | **Investigate domains** | Built-in agent looks up suspicious domains: phishing, scam and malware "
+               "hosting | on demand |")
     out.append(f"| 🚨 | **React** | Spots coordinated campaigns, not just single bots, and raises alerts | "
                f"**{n(d.get('alerts', 0))}** alerts |")
     if sent and len(sent) >= 2:
@@ -474,7 +476,13 @@ def pipeline_svg(d):
 
 # ── Global threat-intel recognition (verified from the platforms themselves) ─
 ABUSEIPDB_ID = "336362"
+# ChongLuaDao.vn (Vietnam anti-scam community). Fill CLD_REPORTS only with a count you can prove
+# (leaderboard page / account stats). None → card shows "VALID" (proven by CLD confirmation emails).
+CLD_REPORTS = 5198  # Gmail count of ChongLuaDao "report recorded" emails (1 email = 1 report), 2026-12-07
+CLD_URL = "https://chongluadao.vn"  # teo did not join the Scam Fighter contest → no leaderboard link
 THREATFOX_TAG = "Teohumble"
+# Credits awarded by abuse.ch for accepted IOCs. Fill only with the number shown in your ThreatFox account.
+THREATFOX_CREDITS = None
 
 
 def threatfox_tag():
@@ -495,24 +503,98 @@ def threatfox_tag():
     return {"iocs": int(m.group(1).replace(",", "")), "first": f.group(1) if f else "", "last": l.group(1) if l else ""}
 
 
+def abuseipdb_count():
+    """Read the reported-IP count from AbuseIPDB's own public badge (the profile page is behind a JS challenge)."""
+    try:
+        req = urllib.request.Request(f"https://www.abuseipdb.com/contributor/{ABUSEIPDB_ID}.svg",
+                                     headers={"User-Agent": "Mozilla/5.0 teohumble-profile-updater"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            t = r.read().decode("utf-8", "replace")
+        m = re.search(r"(\d[\d,]*)\s*IPs", re.sub(r"<[^>]+>", " ", t))
+        return int(m.group(1).replace(",", "")) if m else None
+    except Exception as e:
+        print("AbuseIPDB badge unavailable:", type(e).__name__)
+        return None
+
+
+ICONS = {  # simple original glyphs (not the platforms' logos)
+    "shield": "M0 -30 L26 -19 V2 C26 19 13 28 0 33 C-13 28 -26 19 -26 2 V-19 Z",
+    "target": "M0 -28 A28 28 0 1 1 -0.1 -28 Z M0 -16 A16 16 0 1 0 0.1 -16 Z",
+}
+
+
+def intel_card(platform, number, unit, sub, color, icon):
+    num = n(number) if isinstance(number, int) else esc(number)
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="440" height="170" viewBox="0 0 440 170" font-family="{MONO}" role="img" aria-label="{esc(platform)}: {num} {esc(unit)}">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#030812"/><stop offset="1" stop-color="#071c33"/></linearGradient>
+  <linearGradient id="sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.13"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <radialGradient id="core" cx="0.5" cy="0.4" r="0.7"><stop offset="0" stop-color="{color}" stop-opacity="0.55"/><stop offset="1" stop-color="{color}" stop-opacity="0.05"/></radialGradient>
+  <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <clipPath id="card"><rect width="440" height="170" rx="14"/></clipPath>
+</defs>
+<g clip-path="url(#card)">
+<rect width="440" height="170" fill="url(#bg)"/>
+<g stroke="{color}" stroke-opacity="0.07">{"".join(f'<line x1="0" y1="{y}" x2="440" y2="{y}"/>' for y in range(0, 170, 6))}</g>
+<rect x="-160" y="0" width="120" height="170" fill="url(#sh)" transform="skewX(-20)">
+  <animate attributeName="x" values="-160;600" dur="4s" repeatCount="indefinite"/></rect>
+</g>
+<rect x="1" y="1" width="438" height="168" rx="13" fill="none" stroke="{color}" stroke-opacity="0.5"/>
+<g stroke="{color}" stroke-width="3" fill="none" filter="url(#gl)">
+  <path d="M10 30 V10 H30"/><path d="M410 10 H430 V30"/><path d="M430 140 V160 H410"/><path d="M30 160 H10 V140"/></g>
+
+<g transform="translate(85 85)">
+  <circle r="54" fill="none" stroke="{color}" stroke-opacity="0.25" stroke-width="1"/>
+  <circle r="47" fill="none" stroke="{color}" stroke-width="2.5" stroke-dasharray="12 8" filter="url(#gl)">
+    <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="10s" repeatCount="indefinite"/></circle>
+  <circle r="39" fill="none" stroke="{color}" stroke-opacity="0.6" stroke-dasharray="2 5">
+    <animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="6s" repeatCount="indefinite"/></circle>
+  <path d="{ICONS[icon]}" fill="url(#core)" fill-rule="evenodd" stroke="{color}" stroke-width="2" filter="url(#gl)">
+    <animate attributeName="stroke-opacity" values="1;0.4;1" dur="2.4s" repeatCount="indefinite"/></path>
+  <path d="M-9 1 L-2 8 L11 -7" fill="none" stroke="#e8fdff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+
+<text x="165" y="40" font-size="12" letter-spacing="3" fill="{color}">{esc(platform).upper()}</text>
+<text x="163" y="94" font-size="46" font-weight="700" fill="#e8fdff" filter="url(#gl)">{num}
+  <animate attributeName="fill-opacity" values="0;1" dur="0.8s" fill="freeze"/></text>
+<text x="165" y="117" font-size="13" letter-spacing="4" fill="#9beeff">{esc(unit).upper()}</text>
+<circle cx="171" cy="142" r="4" fill="#5ee7a0"><animate attributeName="opacity" values="1;0.25;1" dur="1.4s" repeatCount="indefinite"/></circle>
+<text x="182" y="146" font-size="11" letter-spacing="1" fill="#5ee7a0">VERIFIED · {esc(sub)}</text>
+</svg>
+'''
+
+
 def render_intel():
-    tf = threatfox_tag()
-    out = ["<!--INTEL:START-->", '<div align="center">', "",
+    tf, ab = threatfox_tag(), abuseipdb_count()
+    cards = []
+    if ab is not None:
+        open("intel-abuseipdb.svg", "w", encoding="utf-8").write(
+            intel_card("AbuseIPDB Contributor", ab, "attacker IPs reported", "live from abuseipdb.com", "#4dd8ff", "shield"))
+        cards.append(f'<a href="https://www.abuseipdb.com/user/{ABUSEIPDB_ID}"><img src="intel-abuseipdb.svg" width="49%" alt="AbuseIPDB: {ab} IPs reported"></a>')
+    if tf:
+        open("intel-threatfox.svg", "w", encoding="utf-8").write(
+            intel_card("ThreatFox · abuse.ch", tf["iocs"], "IOCs accepted",
+                       (f"{n(THREATFOX_CREDITS)} credits awarded" if isinstance(THREATFOX_CREDITS, int)
+                        else "credits awarded by abuse.ch"), "#ff5f7a", "target"))
+        cards.append(f'<a href="https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/"><img src="intel-threatfox.svg" width="49%" alt="ThreatFox: {tf["iocs"]} IOCs accepted into the abuse.ch database"></a>')
+    cld = CLD_REPORTS if isinstance(CLD_REPORTS, int) else "VALID"
+    open("intel-chongluadao.svg", "w", encoding="utf-8").write(
+        intel_card("ChongLuaDao.vn · Anti-scam", cld,
+                   "scam reports recorded" if isinstance(CLD_REPORTS, int) else "scam reports confirmed",
+                   "recorded by ChongLuaDao team", "#5ee7a0", "shield"))
+    cards.append(f'<a href="{CLD_URL}"><img src="intel-chongluadao.svg" width="49%" alt="ChongLuaDao.vn: {n(CLD_REPORTS) if isinstance(CLD_REPORTS, int) else 'many'} scam reports recorded"></a>')
+    out = ["<!--INTEL:START-->", '<div align="center">', "", " ".join(cards), "", "</div>", "",
+           "Attackers caught by my sensors don't stay in my logs. They are **reported to global platforms** "
+           "that SOC teams, firewalls and researchers worldwide use to block threats. "
+           f"My indicators are live in the **abuse.ch ThreatFox** database (tag [`{THREATFOX_TAG}`](https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/)).", "",
+           "🎣 **Anti-phishing for Vietnam:** I hunt scam, phishing and fake-cheat domains and report them to "
+           "[ChongLuaDao.vn](https://chongluadao.vn), Vietnam's community anti-scam project: "
+           + (f"**{n(CLD_REPORTS)} reports** recorded and credited by their team so far." if isinstance(CLD_REPORTS, int)
+              else "every valid report is confirmed by their team."), "",
+           '<p align="right"><sub>official badge:</sub> '
            f'<a href="https://www.abuseipdb.com/user/{ABUSEIPDB_ID}" title="AbuseIPDB is an IP address blacklist for webmasters and sysadmins to report IP addresses engaging in abusive behavior on their networks">'
-           f'<img src="https://www.abuseipdb.com/contributor/{ABUSEIPDB_ID}.svg" alt="AbuseIPDB Contributor Badge" height="60"></a>']
-    if tf:
-        out.append(f'&nbsp;&nbsp;<a href="https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/">'
-                   f'<img src="https://img.shields.io/badge/ThreatFox%20(abuse.ch)-{tf["iocs"]}%20IOCs%20shared-ff5f7a?style=for-the-badge&labelColor=040a16" alt="ThreatFox IOCs" height="40"></a>')
-    out += ["", "</div>", "",
-            "Attackers caught by my sensors don't stay in my logs. They are **reported to global platforms** "
-            "that SOC teams, firewalls and researchers worldwide use to block threats:", ""]
-    out.append(f"- 🛡️ **AbuseIPDB:** official contributor. Attacker IPs reported for everyone's blocklists "
-               f"([profile](https://www.abuseipdb.com/user/{ABUSEIPDB_ID})).")
-    if tf:
-        span = f" ({tf['first']} → {tf['last']})" if tf["first"] else ""
-        out.append(f"- 🦊 **ThreatFox by abuse.ch:** **{n(tf['iocs'])}** indicators of compromise shared under tag "
-                   f"[`{THREATFOX_TAG}`](https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/){span}.")
-    out += ["<!--INTEL:END-->"]
+           f'<img src="https://www.abuseipdb.com/contributor/{ABUSEIPDB_ID}.svg" alt="AbuseIPDB Contributor Badge" height="34"></a></p>',
+           "<!--INTEL:END-->"]
     return "\n".join(out)
 
 

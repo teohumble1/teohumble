@@ -6,6 +6,7 @@ totals and never writes node names, IPs or sentinel data into the README.
 """
 import json
 import math
+import os
 import re
 import sys
 import urllib.request
@@ -568,17 +569,17 @@ def render_intel():
     tf, ab = threatfox_tag(), abuseipdb_count()
     cards = []
     if ab is not None:
-        open("intel-abuseipdb.svg", "w", encoding="utf-8").write(
+        save_svg("intel-abuseipdb.svg", 
             intel_card("AbuseIPDB Contributor", ab, "attacker IPs reported", "live from abuseipdb.com", "#4dd8ff", "shield"))
         cards.append(f'<a href="https://www.abuseipdb.com/user/{ABUSEIPDB_ID}"><img src="intel-abuseipdb.svg" width="49%" alt="AbuseIPDB: {ab} IPs reported"></a>')
     if tf:
-        open("intel-threatfox.svg", "w", encoding="utf-8").write(
+        save_svg("intel-threatfox.svg", 
             intel_card("ThreatFox · abuse.ch", tf["iocs"], "IOCs accepted",
                        (f"{n(THREATFOX_CREDITS)} credits awarded" if isinstance(THREATFOX_CREDITS, int)
                         else "credits awarded by abuse.ch"), "#ff5f7a", "target"))
         cards.append(f'<a href="https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/"><img src="intel-threatfox.svg" width="49%" alt="ThreatFox: {tf["iocs"]} IOCs accepted into the abuse.ch database"></a>')
     cld = CLD_REPORTS if isinstance(CLD_REPORTS, int) else "VALID"
-    open("intel-chongluadao.svg", "w", encoding="utf-8").write(
+    save_svg("intel-chongluadao.svg", 
         intel_card("ChongLuaDao.vn · Anti-scam", cld,
                    "scam reports recorded" if isinstance(CLD_REPORTS, int) else "scam reports confirmed",
                    "recorded by ChongLuaDao team", "#5ee7a0", "shield"))
@@ -598,15 +599,113 @@ def render_intel():
     return "\n".join(out)
 
 
+# ── Open data: verifiable snapshots built only from the public /api/stats ────
+import csv
+import ipaddress
+
+
+def _public_ip(s):
+    try:
+        ip = ipaddress.ip_address(str(s).strip())
+        return str(ip) if ip.is_global else None
+    except ValueError:
+        return None
+
+
+def write_open_data(d):
+    gen = clean(d.get("generated", ""))[:19]
+    day = gen[:10]
+    t, i = d["totals"], d["iocs"]
+    snap = {
+        "generated_utc": gen, "window_hours": d.get("window_hours"),
+        "totals": {k: t[k] for k in ("sessions", "attack_sessions", "ips", "high", "high_ips", "all_time_sessions", "all_time_ips") if k in t},
+        "iocs": {k: i[k] for k in ("samples", "urls", "hosts", "creds", "ips") if k in i},
+        "alerts": d.get("alerts"),
+        "countries": [[clean(c)[:2], int(v)] for c, v in d["countries"]],
+        "ports": [[int(p), int(v)] for p, v in d["ports"]],
+        "exploits": [{"label": clean(l), "name": exploit_name(l)[0], "cve": exploit_name(l)[1] or None,
+                      "in_cisa_kev": exploit_name(l)[1] in KEV, "hits": int(v)} for l, v in d["exploits"]],
+        "labels": [[clean(l), int(v)] for l, v in d["labels"]],
+        "usernames_tried": [[clean(c.split(":", 1)[0].split("\\")[-1]), int(v)] for c, v in d["creds"]],
+        "note": "Aggregates only. Sensor names/locations, operator activity and victim data are intentionally excluded.",
+        "source": "Teohumble honeypot network (edgedev-biz.net)", "license": "CC BY-NC 4.0, attribution 'Teohumble' required",
+    }
+    with open("latest.json", "w", encoding="utf-8") as f:
+        json.dump(snap, f, ensure_ascii=False, indent=1)
+
+    cols = ["date", "sessions_7d", "attacker_ips_7d", "high_threat_7d", "all_time_sessions", "all_time_ips",
+            "malware_samples", "malware_urls", "creds_attempted", "exploit_families", "alerts"]
+    row = [day, t["sessions"], t["ips"], t["high"], t["all_time_sessions"], t["all_time_ips"],
+           i["samples"], i["urls"], i["creds"], len(d["exploits"]), d.get("alerts", "")]
+    rows = []
+    if os.path.exists("history.csv"):
+        with open("history.csv", encoding="utf-8") as f:
+            rows = [r for r in csv.reader(f)][1:]
+    rows = [r for r in rows if r and r[0] != day] + [[str(x) for x in row]]
+    rows.sort(key=lambda r: r[0])
+    with open("history.csv", "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f); w.writerow(cols); w.writerows(rows)
+
+    seen = {}
+    def add(ip, threat, label, cc):
+        ip = _public_ip(ip)
+        if not ip or (threat is not None and int(threat) < 50):
+            return
+        cur = seen.get(ip)
+        if not cur or int(threat or 0) > cur[0]:
+            seen[ip] = (int(threat or 0), clean(label)[:40], clean(cc)[:2])
+    for a in d.get("attackers", []):
+        add(a.get("ip"), a.get("threat"), a.get("label", ""), a.get("cc", ""))
+    for node in d.get("nodes", []):
+        for a in node.get("attackers", []):
+            add(a.get("ip"), a.get("threat"), a.get("label", ""), a.get("cc", a.get("country", "")))
+    for r in d.get("recent", []):
+        lab = next((l for l in r.get("labels", []) if l.startswith(("cve-exploit", "mirai", "telnet-brute"))), (r.get("labels") or [""])[0])
+        add(r.get("ip"), r.get("threat"), lab, r.get("country", ""))
+    with open("blocklist.txt", "w", encoding="utf-8") as f:
+        f.write(f"# Teohumble honeypot blocklist (PARTIAL public sample), generated {gen} UTC\n"
+                f"# Source: public aggregate feed only (top attackers + recent sessions), threat score >= 50.\n"
+                f"# Verify any entry yourself on AbuseIPDB / GreyNoise. Format: ip  # threat label country\n"
+                f"# License: CC BY-NC 4.0 (attribution 'Teohumble' required, non-commercial).\n"
+                f"# Contains one harmless watermark entry from TEST-NET-1 (192.0.2.0/24, RFC 5737).\n")
+        for ip, (th, lab, cc) in sorted(seen.items(), key=lambda kv: -kv[1][0]):
+            f.write(f"{ip}  # {th} {lab} {cc}\n")
+        f.write("192.0.2.147  # watermark teohumble\n")
+    return len(seen)
+
+
+
+# ── Ownership watermark on every generated SVG ───────────────────────────────
+OWNER = "Teohumble"
+OWNER_URL = "edgedev-biz.net"
+LICENSE_NAME = "CC BY-NC 4.0"
+
+
+def stamp(svg):
+    m = re.search(r'viewBox="0 0 (\d+) (\d+)"', svg)
+    w, h = (int(m.group(1)), int(m.group(2))) if m else (900, 260)
+    meta = (f'<title>© {OWNER} · {OWNER_URL}</title><desc>Copyright {OWNER} ({OWNER_URL}). '
+            f'Licensed {LICENSE_NAME}: attribution required, non-commercial.</desc>')
+    mark = (f'<text x="{w - 14}" y="{h - 9}" text-anchor="end" font-family="{MONO}" font-size="9" '
+            f'letter-spacing="1" fill="#4dd8ff" fill-opacity="0.45">© {OWNER} · {OWNER_URL}</text>')
+    svg = re.sub(r"(<svg[^>]*>)", lambda m_: m_.group(1) + meta, svg, count=1)
+    return svg.replace("</svg>", mark + "</svg>", 1) if "</svg>" in svg else svg
+
+
+def save_svg(name, svg):
+    open(name, "w", encoding="utf-8").write(stamp(svg))
+
 def main():
     req = urllib.request.Request(URL, headers={"User-Agent": "teohumble-profile-updater", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=60) as r:
         data = json.load(r)
     load_kev()
-    open("live.svg", "w", encoding="utf-8").write(live_svg(data))
-    open("catches.svg", "w", encoding="utf-8").write(catches_svg(data))
-    open("globe.svg", "w", encoding="utf-8").write(globe_svg(data))
-    open("pipeline.svg", "w", encoding="utf-8").write(pipeline_svg(data))
+    nblock = write_open_data(data)
+    print("blocklist entries:", nblock)
+    save_svg("live.svg", live_svg(data))
+    save_svg("catches.svg", catches_svg(data))
+    save_svg("globe.svg", globe_svg(data))
+    save_svg("pipeline.svg", pipeline_svg(data))
     text = open(README, encoding="utf-8").read()
     new = re.sub(r"<!--STATS:START-->.*?<!--STATS:END-->", lambda _: render(data), text, flags=re.S)
     new = re.sub(r"<!--CATCH:START-->.*?<!--CATCH:END-->", lambda _: render_catches(data), new, flags=re.S)

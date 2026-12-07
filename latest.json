@@ -1,0 +1,530 @@
+{
+ "generated_utc": "2026-12-07T12:28:27",
+ "window_hours": 168,
+ "totals": {
+  "sessions": 4261971,
+  "attack_sessions": 4184978,
+  "ips": 14905,
+  "high": 93912,
+  "high_ips": 2961,
+  "all_time_sessions": 53661122,
+  "all_time_ips": 124490
+ },
+ "iocs": {
+  "samples": 161,
+  "urls": 193,
+  "hosts": 128,
+  "creds": 179812,
+  "ips": 14905
+ },
+ "alerts": 4693,
+ "countries": [
+  [
+   "US",
+   1845136
+  ],
+  [
+   "DE",
+   802383
+  ],
+  [
+   "VN",
+   524709
+  ],
+  [
+   "SE",
+   226997
+  ],
+  [
+   "RU",
+   211754
+  ],
+  [
+   "NL",
+   56963
+  ],
+  [
+   "CN",
+   53872
+  ],
+  [
+   "IN",
+   48431
+  ],
+  [
+   "PA",
+   32651
+  ],
+  [
+   "BG",
+   32427
+  ],
+  [
+   "HN",
+   32346
+  ],
+  [
+   "UA",
+   27879
+  ],
+  [
+   "ID",
+   21226
+  ],
+  [
+   "SG",
+   20950
+  ],
+  [
+   "SC",
+   17213
+  ],
+  [
+   "KR",
+   16502
+  ],
+  [
+   "TW",
+   14158
+  ],
+  [
+   "HK",
+   12216
+  ],
+  [
+   "GB",
+   12108
+  ],
+  [
+   "FR",
+   11896
+  ],
+  [
+   "ZA",
+   11849
+  ],
+  [
+   "BZ",
+   11006
+  ],
+  [
+   "PH",
+   9705
+  ],
+  [
+   "BO",
+   9043
+  ],
+  [
+   "CA",
+   7351
+  ]
+ ],
+ "ports": [
+  [
+   5900,
+   2836362
+  ],
+  [
+   3389,
+   469710
+  ],
+  [
+   4443,
+   392137
+  ],
+  [
+   23,
+   142392
+  ],
+  [
+   10443,
+   63191
+  ],
+  [
+   445,
+   51377
+  ],
+  [
+   80,
+   26975
+  ],
+  [
+   443,
+   23520
+  ],
+  [
+   8080,
+   17172
+  ],
+  [
+   22,
+   15878
+  ],
+  [
+   1433,
+   15783
+  ],
+  [
+   8443,
+   12211
+  ]
+ ],
+ "exploits": [
+  {
+   "label": "cve-exploit:webshell-drop",
+   "name": "Webshell drop",
+   "cve": null,
+   "in_cisa_kev": false,
+   "hits": 21565
+  },
+  {
+   "label": "cve-exploit:cmd-injection",
+   "name": "Command injection",
+   "cve": null,
+   "in_cisa_kev": false,
+   "hits": 3571
+  },
+  {
+   "label": "cve-exploit:path-traversal",
+   "name": "Path traversal",
+   "cve": null,
+   "in_cisa_kev": false,
+   "hits": 1311
+  },
+  {
+   "label": "cve-exploit:pipe-to-shell",
+   "name": "curl-pipe-sh dropper",
+   "cve": null,
+   "in_cisa_kev": false,
+   "hits": 1143
+  },
+  {
+   "label": "cve-exploit:citrixbleed2",
+   "name": "CitrixBleed 2",
+   "cve": "CVE-2025-5777",
+   "in_cisa_kev": true,
+   "hits": 540
+  },
+  {
+   "label": "cve-exploit:react2shell",
+   "name": "React2Shell",
+   "cve": "CVE-2025-55182",
+   "in_cisa_kev": true,
+   "hits": 515
+  },
+  {
+   "label": "cve-exploit:php-rce",
+   "name": "PHP RCE",
+   "cve": null,
+   "in_cisa_kev": false,
+   "hits": 455
+  },
+  {
+   "label": "cve-exploit:open-proxy-abuse",
+   "name": "Open-proxy abuse",
+   "cve": null,
+   "in_cisa_kev": false,
+   "hits": 416
+  },
+  {
+   "label": "cve-exploit:nextjs-middleware-bypass",
+   "name": "Next.js middleware bypass",
+   "cve": "CVE-2025-29927",
+   "in_cisa_kev": false,
+   "hits": 316
+  },
+  {
+   "label": "cve-exploit:realtek-sdk-miniigd-rce",
+   "name": "Realtek SDK miniigd RCE",
+   "cve": "CVE-2014-8361",
+   "in_cisa_kev": true,
+   "hits": 313
+  },
+  {
+   "label": "cve-exploit:shellshock",
+   "name": "Shellshock",
+   "cve": "CVE-2014-6271",
+   "in_cisa_kev": true,
+   "hits": 174
+  },
+  {
+   "label": "cve-exploit:docker-api-abuse",
+   "name": "Exposed Docker API abuse",
+   "cve": null,
+   "in_cisa_kev": false,
+   "hits": 78
+  },
+  {
+   "label": "cve-exploit:confluence-velocity-rce",
+   "name": "Confluence template RCE",
+   "cve": "CVE-2023-22527",
+   "in_cisa_kev": true,
+   "hits": 59
+  },
+  {
+   "label": "cve-exploit:panos-globalprotect",
+   "name": "PAN-OS GlobalProtect RCE",
+   "cve": "CVE-2024-3400",
+   "in_cisa_kev": true,
+   "hits": 57
+  },
+  {
+   "label": "cve-exploit:tbk-dvr-cmd-injection",
+   "name": "TBK DVR cmd injection",
+   "cve": "CVE-2024-3721",
+   "in_cisa_kev": false,
+   "hits": 55
+  },
+  {
+   "label": "cve-exploit:struts-ognl",
+   "name": "Apache Struts OGNL",
+   "cve": null,
+   "in_cisa_kev": false,
+   "hits": 42
+  },
+  {
+   "label": "cve-exploit:jenkins-cli-file-read",
+   "name": "Jenkins CLI file read",
+   "cve": "CVE-2024-23897",
+   "in_cisa_kev": true,
+   "hits": 38
+  },
+  {
+   "label": "cve-exploit:ivanti-cs-authbypass",
+   "name": "Ivanti Connect Secure auth bypass",
+   "cve": "CVE-2023-46805",
+   "in_cisa_kev": true,
+   "hits": 30
+  },
+  {
+   "label": "cve-exploit:fortios-path-traversal",
+   "name": "FortiOS path traversal",
+   "cve": "CVE-2018-13379",
+   "in_cisa_kev": true,
+   "hits": 22
+  },
+  {
+   "label": "cve-exploit:log4shell",
+   "name": "Log4Shell",
+   "cve": "CVE-2021-44228",
+   "in_cisa_kev": true,
+   "hits": 17
+  },
+  {
+   "label": "cve-exploit:container-escape",
+   "name": "Container escape",
+   "cve": null,
+   "in_cisa_kev": false,
+   "hits": 13
+  },
+  {
+   "label": "cve-exploit:tr064-ntp-injection",
+   "name": "TR-064 NTP injection (Mirai)",
+   "cve": null,
+   "in_cisa_kev": false,
+   "hits": 13
+  },
+  {
+   "label": "cve-exploit:citrix-adc-traversal",
+   "name": "Citrix ADC traversal",
+   "cve": "CVE-2019-19781",
+   "in_cisa_kev": true,
+   "hits": 12
+  },
+  {
+   "label": "cve-exploit:confluence-setup-bypass",
+   "name": "Confluence setup bypass",
+   "cve": "CVE-2023-22515",
+   "in_cisa_kev": true,
+   "hits": 12
+  },
+  {
+   "label": "cve-exploit:citrixbleed",
+   "name": "CitrixBleed",
+   "cve": "CVE-2023-4966",
+   "in_cisa_kev": true,
+   "hits": 11
+  },
+  {
+   "label": "cve-exploit:ivanti-cs-saml-ssrf",
+   "name": "Ivanti SAML SSRF",
+   "cve": "CVE-2024-21893",
+   "in_cisa_kev": true,
+   "hits": 9
+  },
+  {
+   "label": "cve-exploit:jaws-dvr-shell",
+   "name": "JAWS DVR shell",
+   "cve": null,
+   "in_cisa_kev": false,
+   "hits": 8
+  },
+  {
+   "label": "cve-exploit:gpon-rce",
+   "name": "GPON router RCE",
+   "cve": "CVE-2018-10561",
+   "in_cisa_kev": true,
+   "hits": 7
+  },
+  {
+   "label": "cve-exploit:hikvision-cmd-injection",
+   "name": "Hikvision cmd injection",
+   "cve": "CVE-2021-36260",
+   "in_cisa_kev": true,
+   "hits": 4
+  },
+  {
+   "label": "cve-exploit:exchange-proxyshell",
+   "name": "Exchange ProxyShell",
+   "cve": "CVE-2021-34473",
+   "in_cisa_kev": true,
+   "hits": 4
+  },
+  {
+   "label": "cve-exploit:huawei-hg532-rce",
+   "name": "Huawei HG532 RCE",
+   "cve": "CVE-2017-17215",
+   "in_cisa_kev": false,
+   "hits": 3
+  },
+  {
+   "label": "cve-exploit:dahua-auth-bypass",
+   "name": "Dahua auth bypass",
+   "cve": "CVE-2021-33044",
+   "in_cisa_kev": true,
+   "hits": 3
+  },
+  {
+   "label": "cve-exploit:fortios-authbypass",
+   "name": "FortiOS auth bypass",
+   "cve": "CVE-2022-40684",
+   "in_cisa_kev": true,
+   "hits": 3
+  },
+  {
+   "label": "cve-exploit:apache-cve-2021-41773",
+   "name": "Apache HTTP Server Path Traversal Vulner",
+   "cve": "CVE-2021-41773",
+   "in_cisa_kev": true,
+   "hits": 2
+  },
+  {
+   "label": "cve-exploit:sqli",
+   "name": "SQL injection",
+   "cve": null,
+   "in_cisa_kev": false,
+   "hits": 1
+  },
+  {
+   "label": "cve-exploit:spring4shell",
+   "name": "Spring4Shell",
+   "cve": "CVE-2022-22965",
+   "in_cisa_kev": true,
+   "hits": 1
+  }
+ ],
+ "labels": [
+  [
+   "recon-banner-grab",
+   3423983
+  ],
+  [
+   "cred-capture",
+   3272768
+  ],
+  [
+   "proto-vnc",
+   2836362
+  ],
+  [
+   "vnc",
+   2836362
+  ],
+  [
+   "vnc-handshake",
+   2827514
+  ],
+  [
+   "vnc-auth",
+   2817605
+  ],
+  [
+   "tls",
+   493478
+  ],
+  [
+   "proto-rdp",
+   469710
+  ],
+  [
+   "rdp",
+   469710
+  ],
+  [
+   "rdp-tls",
+   461000
+  ],
+  [
+   "rdp-nla",
+   453530
+  ],
+  [
+   "rdp-ntlm-auth",
+   450793
+  ]
+ ],
+ "usernames_tried": [
+  [
+   "administrator",
+   181060
+  ],
+  [
+   "Administrator",
+   104563
+  ],
+  [
+   "admin",
+   34894
+  ],
+  [
+   "vm_user",
+   28242
+  ],
+  [
+   "Administrator",
+   13780
+  ],
+  [
+   "Administrator",
+   13581
+  ],
+  [
+   "Admin",
+   10512
+  ],
+  [
+   "admin",
+   10142
+  ],
+  [
+   "administrador",
+   7036
+  ],
+  [
+   "administrator",
+   6809
+  ],
+  [
+   "administrator",
+   6680
+  ],
+  [
+   "root",
+   6337
+  ]
+ ],
+ "note": "Aggregates only. Sensor names/locations, operator activity and victim data are intentionally excluded.",
+ "source": "Teohumble honeypot network (edgedev-biz.net)",
+ "license": "CC BY-NC 4.0, attribution 'Teohumble' required"
+}

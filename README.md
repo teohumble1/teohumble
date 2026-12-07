@@ -181,6 +181,20 @@ Actively exploited **2026** CVEs (CISA KEV) against the kind of gear my decoys i
 
 ---
 
+## 🗺️ Roadmap — where this is going
+
+| Direction | Already live | Next |
+|---|---|---|
+| 🧩 **Threat Intelligence Platform** | Link / IP / hash checker ([agent](https://grid.edgedev-biz.net/agent)) · public [`blocklist.txt`](blocklist.txt) · [`latest.json`](latest.json) | Authenticated IOC API for SOC, SIEM and firewalls (STIX 2.1 / TAXII, plain-text feeds) |
+| 🧠 **AI Detection Engine** | `teobrain` 0–100 threat score on every session | Public benchmark, per-verdict explainability, measured false-positive rate |
+| 🕸️ **Attack Campaign Correlation** | Coordinated-burst alerts (many IPs, one block, minutes apart) · shared-infrastructure mapping | Group IPs, ASNs, domains and IOCs into named, tracked campaigns |
+| 🇻🇳 **Vietnam Cyber Threat Map** | Sentinel watching Vietnamese sites · anti-scam reports to ChongLuaDao | A Vietnam-focused threat map: who targets VN, with what, from where |
+| 🤖 **Automated SOC** | Alerts · abuse-mail drafting · automatic reporting to AbuseIPDB / ThreatFox | Incident workflow: alert → investigation → response playbooks |
+
+<sub>Status is honest: "Already live" is running today; "Next" is planned, not shipped.</sub>
+
+---
+
 ## 🔍 Verify it yourself
 
 Don't trust, verify. Everything below is published openly and checkable against third parties:

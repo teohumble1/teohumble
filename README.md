@@ -22,15 +22,13 @@
 
 | | What it does | In plain words | Live number |
 |---|---|---|---|
-| 🪤 | **Bait** | Pretends to be FortiGate VPN, GlobalProtect VPN, VNC, RDP, SMB, Redis, Telnet, TLS/HTTPS and IoT gear on 5 sensors | **4,271,534** sessions / 7d |
-| 🧠 | **Score** | Every connection gets a 0–100 threat score from the `teobrain` classifier | **94,271** scored ≥ 80 |
-| 🔗 | **Match** | Cross-checks attackers against C2 servers & blocklists | **139,279** matches |
-| 🕵️ | **Trace** | OSINT investigator profiles where each attacker comes from | **14,931** sources · **131** countries |
+| 🪤 | **Bait** | Pretends to be FortiGate VPN, GlobalProtect VPN, VNC, RDP, SMB, Telnet, TLS/HTTPS and IoT gear on 5 sensors | **2,666,965** sessions / 7d |
+| 🧠 | **Score** | Every connection gets a 0–100 threat score from the `teobrain` classifier | **69,751** scored ≥ 80 |
+| 🔗 | **Match** | Cross-checks attackers against C2 servers & blocklists | **102,740** matches |
+| 🕵️ | **Trace** | OSINT investigator profiles where each attacker comes from | **12,829** sources · **129** countries |
 | 🔎 | **Investigate domains** | Built-in agent looks up suspicious domains: phishing, scam and malware hosting | on demand |
-| 🚨 | **React** | Spots coordinated campaigns, not just single bots, and raises alerts | **4,719** alerts |
-| 🛰️ | **Watch** | Sentinel monitors Vietnamese websites (schools & government first) for compromise | **18,566** sites · **144** flagged |
-
-🔴 **Right now:** detected 36 IPs from the same `147.90.219.0/24` block hitting `http:4443` within 15 minutes.
+| 🚨 | **React** | Spots coordinated campaigns, not just single bots, and raises alerts | **3,772** alerts |
+| 🛰️ | **Watch** | Sentinel monitors Vietnamese websites (schools & government first) for compromise | **18,566** sites · **142** flagged |
 
 <sub>Passive collection only: the honeypot never attacks back. Victim data is never published.</sub>
 <!--CAPS:END-->
@@ -65,11 +63,12 @@ Paste a **link, domain, IP or file hash** and get a verdict in Vietnamese and En
 <!--INTEL:START-->
 <div align="center">
 
-<a href="https://www.abuseipdb.com/user/336362"><img src="intel-abuseipdb.svg" width="49%" alt="AbuseIPDB: 141 IPs reported"></a> <a href="https://threatfox.abuse.ch/browse/tag/Teohumble/"><img src="intel-threatfox.svg" width="49%" alt="ThreatFox: 263 IOCs accepted into the abuse.ch database"></a> <a href="https://chongluadao.vn"><img src="intel-chongluadao.svg" width="49%" alt="ChongLuaDao.vn: 5,198 scam reports recorded"></a>
+<a href="https://www.abuseipdb.com/user/336362"><img src="intel-abuseipdb.svg" width="49%" alt="AbuseIPDB: 2139 IPs reported"></a> <a href="https://threatfox.abuse.ch/browse/tag/Teohumble/"><img src="intel-threatfox.svg" width="49%" alt="ThreatFox: 324 IOCs accepted into the abuse.ch database"></a> <a href="https://chongluadao.vn"><img src="intel-chongluadao.svg" width="49%" alt="ChongLuaDao.vn: 5,198 scam reports recorded"></a>
 
 </div>
 
-Attackers caught by my sensors don't stay in my logs. They are **reported to global platforms** that SOC teams, firewalls and researchers worldwide use to block threats. My indicators are live in the **abuse.ch ThreatFox** database (tag [`Teohumble`](https://threatfox.abuse.ch/browse/tag/Teohumble/)).
+Attackers caught by my sensors don't stay in my logs. They are **reported to global platforms** that SOC teams, firewalls and researchers worldwide use to block threats. So far: **14,016 reports** on **2,139 attacker IPs** to AbuseIPDB and **324 malware IoCs** (loader / C2 URLs caught by my own sensors) to **abuse.ch ThreatFox** (tag [`Teohumble`](https://threatfox.abuse.ch/browse/tag/Teohumble/)).
+<sub>Counts from my submission logs as of 2026-12-07 (one entry per submission the platform accepted). The public badge counts differently.</sub>
 
 🎣 **Anti-phishing for Vietnam:** I hunt scam, phishing and fake-cheat domains and report them to [ChongLuaDao.vn](https://chongluadao.vn), Vietnam's community anti-scam project: **5,198 reports** recorded and credited by their team so far.
 
@@ -88,19 +87,19 @@ Attackers caught by my sensors don't stay in my logs. They are **reported to glo
 <summary>📋 Numbers as text</summary>
 
 <!--STATS:START-->
-> Updated automatically from the live SOC Wall · last 7 days unless noted · 2026-12-07T12:42 UTC
+> Updated automatically from the live SOC Wall · last 7 days unless noted · 2026-12-07T13:53 UTC
 
 | | |
 |---|---|
-| 🎯 **Sessions captured (7d)** | **4,271,534** |
-| 🌍 **Unique attacker IPs (7d)** | **14,932** from **25** countries |
-| 🔥 **High-threat sessions (7d)** | **94,271** from **2,975** IPs |
-| 🗄️ **All-time sessions** | **53,670,670** from **124,506** IPs |
-| 🧬 **Malware samples / URLs** | **161** samples · **193** URLs · **128** hosts |
-| 🔑 **Credentials attempted** | **180,441** |
+| 🎯 **Sessions captured (7d)** | **2,666,965** |
+| 🌍 **Unique attacker IPs (7d)** | **12,831** from **25** countries |
+| 🔥 **High-threat sessions (7d)** | **69,751** from **2,543** IPs |
+| 🗄️ **All-time sessions** | **53,726,025** from **124,576** IPs |
+| 🧬 **Malware samples / URLs** | **126** samples · **149** URLs · **101** hosts |
+| 🔑 **Credentials attempted** | **139,933** |
 
 **Most targeted services:** VNC :5900 · RDP :3389 · :4443 · Telnet :23 · :10443
-**Top exploit attempts:** webshell-drop · cmd-injection · path-traversal · pipe-to-shell · citrixbleed2
+**Top exploit attempts:** webshell-drop · cmd-injection · pipe-to-shell · citrixbleed2 · path-traversal
 **Top source countries:** 🇺🇸 US · 🇩🇪 DE · 🇻🇳 VN · 🇸🇪 SE · 🇷🇺 RU
 <!--STATS:END-->
 
@@ -113,30 +112,30 @@ Attackers caught by my sensors don't stay in my logs. They are **reported to glo
 <img src="catches.svg" width="100%" alt="Exploits caught in the wild"/>
 
 <!--CATCH:START-->
-**36 distinct exploit families** caught in the wild · **30,866** exploit attempts (7d)
+**35 distinct exploit families** caught in the wild · **18,815** exploit attempts (7d)
 
 | Exploit | CVE | Hits (7d) |
 |---|---|---:|
-| Webshell drop | — | 21,591 |
-| Command injection | — | 3,579 |
-| Path traversal | — | 1,311 |
-| curl-pipe-sh dropper | — | 1,147 |
-| CitrixBleed 2 | `CVE-2025-5777` 🔥KEV | 540 |
-| React2Shell | `CVE-2025-55182` 🔥KEV | 518 |
-| PHP RCE | — | 455 |
-| Open-proxy abuse | — | 416 |
-| Next.js middleware bypass | `CVE-2025-29927` | 318 |
-| Realtek SDK miniigd RCE | `CVE-2014-8361` 🔥KEV | 313 |
+| Webshell drop | — | 11,922 |
+| Command injection | — | 2,583 |
+| curl-pipe-sh dropper | — | 1,143 |
+| CitrixBleed 2 | `CVE-2025-5777` 🔥KEV | 538 |
+| Path traversal | — | 520 |
+| PHP RCE | — | 439 |
+| React2Shell | `CVE-2025-55182` 🔥KEV | 382 |
+| Open-proxy abuse | — | 325 |
+| Next.js middleware bypass | `CVE-2025-29927` | 208 |
+| Realtek SDK miniigd RCE | `CVE-2014-8361` 🔥KEV | 198 |
 | Shellshock | `CVE-2014-6271` 🔥KEV | 174 |
-| Exposed Docker API abuse | — | 78 |
-| Confluence template RCE | `CVE-2023-22527` 🔥KEV | 59 |
-| PAN-OS GlobalProtect RCE | `CVE-2024-3400` 🔥KEV | 57 |
-| TBK DVR cmd injection | `CVE-2024-3721` | 55 |
+| TBK DVR cmd injection | `CVE-2024-3721` | 57 |
+| Exposed Docker API abuse | — | 56 |
+| PAN-OS GlobalProtect RCE | `CVE-2024-3400` 🔥KEV | 53 |
+| Confluence template RCE | `CVE-2023-22527` 🔥KEV | 44 |
 
-- 🦠 **Malware collected:** 161 samples · 193 download URLs · 128 C2/loader hosts
+- 🦠 **Malware collected:** 126 samples · 149 download URLs · 101 C2/loader hosts
 - 🤖 **Botnet / tooling seen:** `mirai-loader`, `telnet-bruteforce` · webshell droppers
-- 🎭 **Decoys attackers fell for:** FortiGate VPN · GlobalProtect VPN · VNC · RDP · SMB · Redis · Telnet · TLS/HTTPS
-- 🔑 **180,441 login attempts.** Favourite usernames: `administrator`, `Administrator`, `admin`, `vm_user`, `Admin`, `administrador`
+- 🎭 **Decoys attackers fell for:** FortiGate VPN · GlobalProtect VPN · VNC · RDP · SMB · Telnet · TLS/HTTPS
+- 🔑 **139,933 login attempts.** Favourite usernames: `administrator`, `Administrator`, `admin`, `vm_user`, `Admin`, `root`
 - 🕵️ **Attacker OPSEC fails:** brute-force tools leaked their own Windows hostnames (`WIN-77EGMHVZM9I`, `WIN-GH06AHTDEWS`)
 <!--CATCH:END-->
 

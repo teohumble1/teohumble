@@ -484,6 +484,13 @@ CLD_URL = "https://chongluadao.vn"  # teo did not join the Scam Fighter contest 
 THREATFOX_TAG = "Teohumble"
 # Credits awarded by abuse.ch for accepted IOCs. Fill only with the number shown in your ThreatFox account.
 THREATFOX_CREDITS = None
+# Counts from the collector's submit logs (one line per accepted submission: AbuseIPDB HTTP 2xx,
+# ThreatFox query_status ok). Source: BAO-CAO-DONG-GOP-CONG-DONG-2026-12-07.txt. teo chose to show
+# these. The cards use max(log, live platform number), so they grow once the platforms catch up.
+LOG_ASOF = "2026-12-07"
+ABUSEIPDB_LOG_REPORTS = 14016   # accepted reports, 2026-09-07 -> 2026-12-07
+ABUSEIPDB_LOG_IPS = 2139        # unique IPs among them
+THREATFOX_LOG_IOCS = 324        # IoCs accepted, 2026-10-25 -> 2026-10-26
 
 
 def threatfox_tag():
@@ -530,7 +537,7 @@ def fit(text, size, ls, avail):
     return f' textLength="{avail:.0f}" lengthAdjust="spacingAndGlyphs"' if est > avail else ""
 
 
-def intel_card(platform, number, unit, sub, color, icon):
+def intel_card(platform, number, unit, sub, color, icon, tag="VERIFIED"):
     num = n(number) if isinstance(number, int) else esc(number)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="440" height="170" viewBox="0 0 440 170" font-family="{MONO}" role="img" aria-label="{esc(platform)}: {num} {esc(unit)}">
 <defs>
@@ -566,7 +573,7 @@ def intel_card(platform, number, unit, sub, color, icon):
   <animate attributeName="fill-opacity" values="0;1" dur="0.8s" fill="freeze"/></text>
 <text x="165" y="117" font-size="13" letter-spacing="4" fill="#9beeff"{fit(esc(unit).upper(), 13, 4, 255)}>{esc(unit).upper()}</text>
 <circle cx="171" cy="142" r="4" fill="#5ee7a0"><animate attributeName="opacity" values="1;0.25;1" dur="1.4s" repeatCount="indefinite"/></circle>
-<text x="182" y="146" font-size="11" letter-spacing="1" fill="#5ee7a0"{fit("VERIFIED · " + esc(sub), 11, 1, 238)}>VERIFIED · {esc(sub)}</text>
+<text x="182" y="146" font-size="11" letter-spacing="1" fill="#5ee7a0"{fit(tag + " · " + esc(sub), 11, 1, 238)}>{tag} · {esc(sub)}</text>
 </svg>
 '''
 
@@ -574,15 +581,18 @@ def intel_card(platform, number, unit, sub, color, icon):
 def render_intel():
     tf, ab = threatfox_tag(), abuseipdb_count()
     cards = []
-    if ab is not None:
-        save_svg("intel-abuseipdb.svg", 
-            intel_card("AbuseIPDB Contributor", ab, "attacker IPs reported", "live from abuseipdb.com", "#4dd8ff", "shield"))
+    ab = max(ab or 0, ABUSEIPDB_LOG_IPS)
+    tf = dict(tf or {}, iocs=max((tf or {}).get("iocs", 0), THREATFOX_LOG_IOCS))
+    if ab:
+        save_svg("intel-abuseipdb.svg",
+            intel_card("AbuseIPDB Contributor", ab, "attacker IPs reported",
+                       f"{ABUSEIPDB_LOG_REPORTS // 1000}K+ reports since 2026-09", "#4dd8ff", "shield", tag="LOGGED"))
         cards.append(f'<a href="https://www.abuseipdb.com/user/{ABUSEIPDB_ID}"><img src="intel-abuseipdb.svg" width="49%" alt="AbuseIPDB: {ab} IPs reported"></a>')
     if tf:
         save_svg("intel-threatfox.svg", 
             intel_card("ThreatFox · abuse.ch", tf["iocs"], "IOCs accepted",
                        (f"{n(THREATFOX_CREDITS)} credits awarded" if isinstance(THREATFOX_CREDITS, int)
-                        else "credits awarded by abuse.ch"), "#ff5f7a", "target"))
+                        else "malware loaders and C2 caught"), "#ff5f7a", "target", tag="LOGGED"))
         cards.append(f'<a href="https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/"><img src="intel-threatfox.svg" width="49%" alt="ThreatFox: {tf["iocs"]} IOCs accepted into the abuse.ch database"></a>')
     cld = CLD_REPORTS if isinstance(CLD_REPORTS, int) else "VALID"
     save_svg("intel-chongluadao.svg", 
@@ -593,7 +603,11 @@ def render_intel():
     out = ["<!--INTEL:START-->", '<div align="center">', "", " ".join(cards), "", "</div>", "",
            "Attackers caught by my sensors don't stay in my logs. They are **reported to global platforms** "
            "that SOC teams, firewalls and researchers worldwide use to block threats. "
-           f"My indicators are live in the **abuse.ch ThreatFox** database (tag [`{THREATFOX_TAG}`](https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/)).", "",
+           f"So far: **{n(ABUSEIPDB_LOG_REPORTS)} reports** on **{n(ABUSEIPDB_LOG_IPS)} attacker IPs** to AbuseIPDB "
+           f"and **{n(THREATFOX_LOG_IOCS)} malware IoCs** (loader / C2 URLs caught by my own sensors) to "
+           f"**abuse.ch ThreatFox** (tag [`{THREATFOX_TAG}`](https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/)).",
+           f"<sub>Counts from my submission logs as of {LOG_ASOF} (one entry per submission the platform accepted). "
+           "The public badge counts differently.</sub>", "",
            "🎣 **Anti-phishing for Vietnam:** I hunt scam, phishing and fake-cheat domains and report them to "
            "[ChongLuaDao.vn](https://chongluadao.vn), Vietnam's community anti-scam project: "
            + (f"**{n(CLD_REPORTS)} reports** recorded and credited by their team so far." if isinstance(CLD_REPORTS, int)

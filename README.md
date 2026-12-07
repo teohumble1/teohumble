@@ -22,12 +22,12 @@
 
 | | What it does | In plain words | Live number |
 |---|---|---|---|
-| 🪤 | **Bait** | Pretends to be FortiGate VPN, VNC, RDP, SMB, Telnet, TLS/HTTPS and IoT gear on 5 sensors | **4,261,971** sessions / 7d |
-| 🧠 | **Score** | Every connection gets a 0–100 threat score from the `teobrain` classifier | **93,912** scored ≥ 80 |
-| 🔗 | **Match** | Cross-checks attackers against C2 servers & blocklists | **138,846** matches |
-| 🕵️ | **Trace** | OSINT investigator profiles where each attacker comes from | **14,904** sources · **131** countries |
+| 🪤 | **Bait** | Pretends to be FortiGate VPN, GlobalProtect VPN, VNC, RDP, SMB, Redis, Telnet, TLS/HTTPS and IoT gear on 5 sensors | **4,271,534** sessions / 7d |
+| 🧠 | **Score** | Every connection gets a 0–100 threat score from the `teobrain` classifier | **94,271** scored ≥ 80 |
+| 🔗 | **Match** | Cross-checks attackers against C2 servers & blocklists | **139,279** matches |
+| 🕵️ | **Trace** | OSINT investigator profiles where each attacker comes from | **14,931** sources · **131** countries |
 | 🔎 | **Investigate domains** | Built-in agent looks up suspicious domains: phishing, scam and malware hosting | on demand |
-| 🚨 | **React** | Spots coordinated campaigns, not just single bots, and raises alerts | **4,693** alerts |
+| 🚨 | **React** | Spots coordinated campaigns, not just single bots, and raises alerts | **4,719** alerts |
 | 🛰️ | **Watch** | Sentinel monitors Vietnamese websites (schools & government first) for compromise | **18,566** sites · **144** flagged |
 
 🔴 **Right now:** detected 36 IPs from the same `147.90.219.0/24` block hitting `http:4443` within 15 minutes.
@@ -65,16 +65,16 @@ Attackers caught by my sensors don't stay in my logs. They are **reported to glo
 <summary>📋 Numbers as text</summary>
 
 <!--STATS:START-->
-> Updated automatically from the live SOC Wall · last 7 days unless noted · 2026-12-07T12:28 UTC
+> Updated automatically from the live SOC Wall · last 7 days unless noted · 2026-12-07T12:42 UTC
 
 | | |
 |---|---|
-| 🎯 **Sessions captured (7d)** | **4,261,971** |
-| 🌍 **Unique attacker IPs (7d)** | **14,905** from **25** countries |
-| 🔥 **High-threat sessions (7d)** | **93,912** from **2,961** IPs |
-| 🗄️ **All-time sessions** | **53,661,122** from **124,490** IPs |
+| 🎯 **Sessions captured (7d)** | **4,271,534** |
+| 🌍 **Unique attacker IPs (7d)** | **14,932** from **25** countries |
+| 🔥 **High-threat sessions (7d)** | **94,271** from **2,975** IPs |
+| 🗄️ **All-time sessions** | **53,670,670** from **124,506** IPs |
 | 🧬 **Malware samples / URLs** | **161** samples · **193** URLs · **128** hosts |
-| 🔑 **Credentials attempted** | **179,812** |
+| 🔑 **Credentials attempted** | **180,441** |
 
 **Most targeted services:** VNC :5900 · RDP :3389 · :4443 · Telnet :23 · :10443
 **Top exploit attempts:** webshell-drop · cmd-injection · path-traversal · pipe-to-shell · citrixbleed2
@@ -90,19 +90,19 @@ Attackers caught by my sensors don't stay in my logs. They are **reported to glo
 <img src="catches.svg" width="100%" alt="Exploits caught in the wild"/>
 
 <!--CATCH:START-->
-**36 distinct exploit families** caught in the wild · **30,823** exploit attempts (7d)
+**36 distinct exploit families** caught in the wild · **30,866** exploit attempts (7d)
 
 | Exploit | CVE | Hits (7d) |
 |---|---|---:|
-| Webshell drop | — | 21,565 |
-| Command injection | — | 3,571 |
+| Webshell drop | — | 21,591 |
+| Command injection | — | 3,579 |
 | Path traversal | — | 1,311 |
-| curl-pipe-sh dropper | — | 1,143 |
+| curl-pipe-sh dropper | — | 1,147 |
 | CitrixBleed 2 | `CVE-2025-5777` 🔥KEV | 540 |
-| React2Shell | `CVE-2025-55182` 🔥KEV | 515 |
+| React2Shell | `CVE-2025-55182` 🔥KEV | 518 |
 | PHP RCE | — | 455 |
 | Open-proxy abuse | — | 416 |
-| Next.js middleware bypass | `CVE-2025-29927` | 316 |
+| Next.js middleware bypass | `CVE-2025-29927` | 318 |
 | Realtek SDK miniigd RCE | `CVE-2014-8361` 🔥KEV | 313 |
 | Shellshock | `CVE-2014-6271` 🔥KEV | 174 |
 | Exposed Docker API abuse | — | 78 |
@@ -112,8 +112,8 @@ Attackers caught by my sensors don't stay in my logs. They are **reported to glo
 
 - 🦠 **Malware collected:** 161 samples · 193 download URLs · 128 C2/loader hosts
 - 🤖 **Botnet / tooling seen:** `mirai-loader`, `telnet-bruteforce` · webshell droppers
-- 🎭 **Decoys attackers fell for:** FortiGate VPN · VNC · RDP · SMB · Telnet · TLS/HTTPS
-- 🔑 **179,812 login attempts.** Favourite usernames: `administrator`, `Administrator`, `admin`, `vm_user`, `Admin`, `administrador`
+- 🎭 **Decoys attackers fell for:** FortiGate VPN · GlobalProtect VPN · VNC · RDP · SMB · Redis · Telnet · TLS/HTTPS
+- 🔑 **180,441 login attempts.** Favourite usernames: `administrator`, `Administrator`, `admin`, `vm_user`, `Admin`, `administrador`
 - 🕵️ **Attacker OPSEC fails:** brute-force tools leaked their own Windows hostnames (`WIN-77EGMHVZM9I`, `WIN-GH06AHTDEWS`)
 <!--CATCH:END-->
 

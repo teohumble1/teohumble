@@ -78,7 +78,7 @@ def live_svg(d):
     top = max((c for _, c in ports), default=1) or 1
     for k, (p, c) in enumerate(ports):
         y = 70 + k * 30
-        w = max(4, int(260 * c / top))
+        w = max(4, int(200 * c / top))
         name = esc(f"{PORTS.get(p, '')} :{p}".strip())
         out.append(f'<text x="470" y="{y + 13}" font-size="12" fill="#9beeff">{name}</text>'
                    f'<rect x="580" y="{y}" height="16" rx="3" width="0" fill="#4dd8ff" fill-opacity="0.75">'
@@ -524,6 +524,12 @@ ICONS = {  # simple original glyphs (not the platforms' logos)
 }
 
 
+def fit(text, size, ls, avail):
+    """Return textLength attrs if mono text (≈0.62em + letter-spacing per char) would exceed avail px."""
+    est = len(text) * (size * 0.62 + ls)
+    return f' textLength="{avail:.0f}" lengthAdjust="spacingAndGlyphs"' if est > avail else ""
+
+
 def intel_card(platform, number, unit, sub, color, icon):
     num = n(number) if isinstance(number, int) else esc(number)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="440" height="170" viewBox="0 0 440 170" font-family="{MONO}" role="img" aria-label="{esc(platform)}: {num} {esc(unit)}">
@@ -555,12 +561,12 @@ def intel_card(platform, number, unit, sub, color, icon):
   <path d="M-9 1 L-2 8 L11 -7" fill="none" stroke="#e8fdff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 
-<text x="165" y="40" font-size="12" letter-spacing="3" fill="{color}">{esc(platform).upper()}</text>
+<text x="165" y="40" font-size="12" letter-spacing="3" fill="{color}"{fit(esc(platform).upper(), 12, 3, 255)}>{esc(platform).upper()}</text>
 <text x="163" y="94" font-size="46" font-weight="700" fill="#e8fdff" filter="url(#gl)">{num}
   <animate attributeName="fill-opacity" values="0;1" dur="0.8s" fill="freeze"/></text>
-<text x="165" y="117" font-size="13" letter-spacing="4" fill="#9beeff">{esc(unit).upper()}</text>
+<text x="165" y="117" font-size="13" letter-spacing="4" fill="#9beeff"{fit(esc(unit).upper(), 13, 4, 255)}>{esc(unit).upper()}</text>
 <circle cx="171" cy="142" r="4" fill="#5ee7a0"><animate attributeName="opacity" values="1;0.25;1" dur="1.4s" repeatCount="indefinite"/></circle>
-<text x="182" y="146" font-size="11" letter-spacing="1" fill="#5ee7a0">VERIFIED · {esc(sub)}</text>
+<text x="182" y="146" font-size="11" letter-spacing="1" fill="#5ee7a0"{fit("VERIFIED · " + esc(sub), 11, 1, 238)}>VERIFIED · {esc(sub)}</text>
 </svg>
 '''
 

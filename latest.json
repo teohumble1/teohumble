@@ -1,173 +1,173 @@
 {
- "generated_utc": "2026-12-07T17:17:16",
+ "generated_utc": "2026-12-07T17:43:44",
  "window_hours": 168,
  "totals": {
-  "sessions": 2812751,
-  "attack_sessions": 2761952,
-  "ips": 13348,
-  "high": 72922,
-  "high_ips": 2665,
-  "all_time_sessions": 53871882,
-  "all_time_ips": 124789
+  "sessions": 2832679,
+  "attack_sessions": 2781880,
+  "ips": 13421,
+  "high": 73756,
+  "high_ips": 2683,
+  "all_time_sessions": 53891841,
+  "all_time_ips": 124813
  },
  "iocs": {
   "samples": 134,
   "urls": 178,
   "hosts": 128,
-  "creds": 149369,
-  "ips": 13348
+  "creds": 150619,
+  "ips": 13421
  },
- "alerts": 3958,
+ "alerts": 3983,
  "countries": [
   [
    "US",
-   823208
+   827882
   ],
   [
    "DE",
-   608414
+   611542
   ],
   [
    "VN",
-   448306
+   450964
   ],
   [
    "SE",
-   184575
+   185804
   ],
   [
    "RU",
-   172531
+   174368
   ],
   [
    "IN",
-   55988
+   56796
   ],
   [
    "CN",
-   53675
+   54631
   ],
   [
    "NL",
-   45425
+   45820
   ],
   [
    "PA",
-   36018
+   36312
   ],
   [
    "UA",
-   33789
+   34217
   ],
   [
    "HN",
-   25251
+   25441
   ],
   [
    "BG",
-   25031
+   25173
   ],
   [
    "SG",
-   23085
+   23423
   ],
   [
    "ID",
-   19701
+   19739
   ],
   [
    "KR",
-   14044
+   14218
   ],
   [
    "SC",
-   14033
+   14174
   ],
   [
    "HK",
-   12513
+   12643
   ],
   [
    "GB",
-   11476
+   12094
   ],
   [
    "TW",
-   10970
+   11099
   ],
   [
    "BO",
-   10028
+   10134
   ],
   [
    "FR",
-   9752
+   9836
   ],
   [
    "ZA",
-   9481
+   9594
   ],
   [
    "BZ",
-   8435
+   8525
   ],
   [
    "PH",
-   7721
+   7799
   ],
   [
    "CA",
-   7304
+   7389
   ]
  ],
  "ports": [
   [
    5900,
-   1619279
+   1627175
   ],
   [
    3389,
-   432339
+   437532
   ],
   [
    4443,
-   328651
+   332371
   ],
   [
    23,
-   121026
+   122212
   ],
   [
    10443,
-   45933
+   46214
   ],
   [
    445,
-   37041
+   37273
   ],
   [
    80,
-   20946
+   20965
   ],
   [
    443,
-   18787
+   19250
   ],
   [
    8080,
-   13671
+   13785
   ],
   [
    22,
-   13070
+   13104
   ],
   [
    1433,
-   11944
+   11968
   ],
   [
    8443,
-   10314
+   10796
   ]
  ],
  "exploits": [
@@ -176,14 +176,14 @@
    "name": "Webshell drop",
    "cve": null,
    "in_cisa_kev": false,
-   "hits": 12397
+   "hits": 12453
   },
   {
    "label": "cve-exploit:cmd-injection",
    "name": "Command injection",
    "cve": null,
    "in_cisa_kev": false,
-   "hits": 2723
+   "hits": 2739
   },
   {
    "label": "cve-exploit:pipe-to-shell",
@@ -197,7 +197,7 @@
    "name": "Path traversal",
    "cve": null,
    "in_cisa_kev": false,
-   "hits": 541
+   "hits": 542
   },
   {
    "label": "cve-exploit:citrixbleed2",
@@ -211,7 +211,7 @@
    "name": "PHP RCE",
    "cve": null,
    "in_cisa_kev": false,
-   "hits": 499
+   "hits": 508
   },
   {
    "label": "cve-exploit:react2shell",
@@ -256,18 +256,18 @@
    "hits": 63
   },
   {
+   "label": "cve-exploit:tbk-dvr-cmd-injection",
+   "name": "TBK DVR cmd injection",
+   "cve": "CVE-2024-3721",
+   "in_cisa_kev": false,
+   "hits": 62
+  },
+  {
    "label": "cve-exploit:docker-api-abuse",
    "name": "Exposed Docker API abuse",
    "cve": null,
    "in_cisa_kev": false,
    "hits": 62
-  },
-  {
-   "label": "cve-exploit:tbk-dvr-cmd-injection",
-   "name": "TBK DVR cmd injection",
-   "cve": "CVE-2024-3721",
-   "in_cisa_kev": false,
-   "hits": 61
   },
   {
    "label": "cve-exploit:huawei-hg532-rce",
@@ -309,7 +309,7 @@
    "name": "FortiOS path traversal",
    "cve": "CVE-2018-13379",
    "in_cisa_kev": true,
-   "hits": 19
+   "hits": 20
   },
   {
    "label": "cve-exploit:container-escape",
@@ -420,65 +420,65 @@
  "labels": [
   [
    "recon-banner-grab",
-   2140738
+   2154226
   ],
   [
    "cred-capture",
-   2018423
+   2031159
   ],
   [
    "proto-vnc",
-   1619279
+   1627175
   ],
   [
    "vnc",
-   1619279
+   1627175
   ],
   [
    "vnc-handshake",
-   1611767
+   1619590
   ],
   [
    "vnc-auth",
-   1601763
+   1609439
   ],
   [
    "proto-rdp",
-   432339
+   437532
   ],
   [
    "rdp",
-   432339
+   437532
   ],
   [
    "rdp-tls",
-   423658
+   428809
   ],
   [
    "rdp-nla",
-   416216
+   421293
   ],
   [
    "rdp-ntlm-auth",
-   413606
+   418666
   ],
   [
    "tls",
-   406047
+   410964
   ]
  ],
  "usernames_tried": [
   [
    "administrator",
-   149116
+   150337
   ],
   [
    "Administrator",
-   117138
+   119255
   ],
   [
    "admin",
-   28065
+   28157
   ],
   [
    "vm_user",
@@ -486,35 +486,35 @@
   ],
   [
    "Administrator",
-   13255
+   13426
   ],
   [
    "Admin",
-   13197
+   13368
   ],
   [
    "Administrator",
-   10582
+   10594
   ],
   [
    "administrator",
-   8609
+   8768
   ],
   [
    "admin",
-   8395
+   8415
   ],
   [
    "root",
-   7645
+   7770
   ],
   [
    "administrator",
-   5933
+   6010
   ],
   [
    "Admin",
-   4432
+   4510
   ]
  ],
  "note": "Aggregates only. Sensor names/locations, operator activity and victim data are intentionally excluded.",

@@ -53,7 +53,7 @@ class T1_Metrics(unittest.TestCase):
     def test_about_matches(self):
         about = json.loads(rd("metrics.json"))["about_suggested"]
         self.assertIn(f"{V['abuseipdb_ips_reported']} IPs", about)
-        self.assertIn(f"{V['threatfox_sightings']} sightings", about)
+        self.assertIn(f"{V['threatfox_iocs']} malware IOCs", about)
         self.assertIn(f"{V['exploit_families_7d']} exploit families", about)
 
 
@@ -85,6 +85,7 @@ class T2_ReadmeMatchesMetrics(unittest.TestCase):
         s = self.section("INTEL")
         self.assertIn(n(V["abuseipdb_ips_reported"]), s)
         self.assertIn(n(V["threatfox_sightings"]), s)
+        self.assertIn(n(V["threatfox_iocs"]), s)
         if "chongluadao_reports" in V:
             self.assertIn(n(V["chongluadao_reports"]), s)
             self.assertIn("SELF-REPORTED", s)
@@ -106,7 +107,8 @@ class T3_SvgMatchesMetrics(unittest.TestCase):
 
     def test_intel_cards(self):
         self.assertIn(f"{n(V['abuseipdb_ips_reported'])} attacker IPs", rd("intel-abuseipdb.svg"))
-        self.assertIn(f"{n(V['threatfox_sightings'])} sightings", rd("intel-threatfox.svg"))
+        self.assertIn(f"{n(V['threatfox_iocs'])} malware IOCs", rd("intel-threatfox.svg"))
+        self.assertLessEqual(V["threatfox_iocs"], V["threatfox_sightings"])
         for f in ("intel-abuseipdb.svg", "intel-threatfox.svg"):
             self.assertIn(">PUBLIC · ", rd(f), f)
             self.assertNotIn("LOGGED", rd(f), f)
@@ -212,7 +214,8 @@ class T5_NoLeaks(unittest.TestCase):
 
 class T6_Claims(unittest.TestCase):
     def test_no_unverified_ai_claims(self):
-        docs = [f for f in FILES if f.endswith((".md", ".svg", ".json"))]
+        # CHANGELOG.md is excluded: it quotes the removed wording to document the removal.
+        docs = [f for f in FILES if f.endswith((".md", ".svg", ".json")) and f != "CHANGELOG.md"]
         bad = []
         for f in docs:
             for m in re.finditer(r"(?i)ai-driven|ai-powered|neural|machine[- ]learning|deep learning|self-learning", rd(f)):

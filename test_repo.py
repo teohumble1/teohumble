@@ -55,6 +55,9 @@ class T1_Metrics(unittest.TestCase):
         self.assertIn(f"{V['abuseipdb_ips_reported']} IPs", about)
         self.assertIn(f"{V['threatfox_iocs']} malware IOCs", about)
         self.assertIn(f"{V['exploit_families_7d']} exploit families", about)
+        self.assertLessEqual(len(about), 350)  # GitHub About limit
+        self.assertIn("teosec", about)
+        self.assertEqual(about, about.strip())
 
 
 class T2_ReadmeMatchesMetrics(unittest.TestCase):

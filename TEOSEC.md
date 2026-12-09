@@ -2,7 +2,9 @@
 
 teosec is my personal hardened Linux workstation: a Gentoo base built from verified upstream source, with a custom kernel and a custom signed boot chain.
 
-teosec is also the **operations hub**: the honeypot network, the SOC wall, the agent and the threat-intel reporting are all run and administered from it. Admin access is only as strong as the machine it comes from.
+teosec is also the **operations hub**: the honeypot network, the SOC wall, the agent and the threat-intel reporting are all run and administered from it, and every admin session goes over post-quantum-protected SSH. Admin access is only as strong as the machine it comes from.
+
+<img src="teosec-ops.svg" width="100%" alt="teosec is the operations hub: every system is administered from it over post-quantum SSH"/>
 
 This page is a **self-assessment**. A read-only script checks the live machine against a **30-level scale I defined myself**, which runs from "default desktop" up to "nation-state assurance". It is **not** an external audit, and it is **not** a formal CIS or STIG scoring run.
 
@@ -76,6 +78,7 @@ A large enough quantum computer would break RSA and elliptic-curve crypto, which
 | Area | Today | Plan |
 |---|---|---|
 | TLS / SSH key exchange | ✅ Hybrid PQ (ML-KEM + X25519) on channels I manage | Refuse classical-only fallback |
+| SSH keys (admin login) | Session protected by hybrid post-quantum key exchange | Post-quantum login keys once standard tools support them |
 | VPN | ✅ The old non-PQ VPN was removed | If a VPN comes back: PQ pre-shared key from day one |
 | Disk encryption | ✅ Symmetric (AES-256); quantum attacks only halve its strength, so it stays safe | Keep 256-bit keys everywhere |
 | Backups & file encryption | Classical | Hybrid ML-KEM + X25519 encryption for anything stored long-term |

@@ -255,7 +255,9 @@ Don't trust, verify. Everything below is published openly and checkable against 
 
 *Hệ điều hành tự build, tự siết, tự tấn công rồi tự vá: máy mình dùng để làm bảo mật.*
 
-🛰️ **It is also my operations hub:** every system on this page, including the honeypot network, the SOC wall, the agent and the threat-intel reporting, is run and administered from teosec. If my own admin machine is weak, everything it manages is weak, so the hardening starts here.
+🛰️ **It is also my operations hub:** every system on this page, including the honeypot network, the SOC wall, the agent and the threat-intel reporting, is run and administered from teosec, and every admin session goes over post-quantum-protected SSH. If my own admin machine is weak, everything it manages is weak, so the hardening starts here.
+
+<img src="teosec-ops.svg" width="100%" alt="teosec is the operations hub: every system is administered from it over post-quantum SSH"/>
 
 | Layer | What it enforces |
 |---|---|
@@ -279,6 +281,7 @@ A large quantum computer would break RSA and elliptic-curve crypto. The real thr
 | Area | ✅ Done | 🎯 Goal |
 |---|---|---|
 | TLS / SSH key exchange | Hybrid post-quantum (ML-KEM + X25519) | Refuse classical-only fallback |
+| SSH keys (admin login) | Session protected by hybrid post-quantum key exchange | Post-quantum login keys once standard tools support them |
 | Disk encryption | AES-256 (quantum attacks only halve its strength) | Keep 256-bit keys everywhere |
 | VPN | Old non-PQ VPN removed | PQ pre-shared key if a VPN returns |
 | Backups & files | — | Hybrid ML-KEM + X25519 for everything stored long-term |

@@ -283,6 +283,7 @@ class T7_Teosec(unittest.TestCase):
         for must in ("not** an external audit", "PK is still held by the OEM", "not formally scored", "OPEN"):
             self.assertIn(must, t)
         self.assertIn("no external audit yet", README)
+        self.assertIn('"Plan" is not shipped yet', t)  # PQ roadmap must stay labelled as plans
 
 
 if __name__ == "__main__":

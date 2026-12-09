@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-09: teosec section (second half of the showcase)
+- New README section "🛡️ teosec — my hardened workstation" (before Projects), `teosec-stack.svg` (static,
+  generator kept private), `TEOSEC.md` (31-check self-scorecard, sanitized) and `THREAT-MODEL.md`.
+- Toned down versus the draft: no "Exceeds CIS/STIG/Essential Eight" (never formally scored), no "ahead of Qubes",
+  no "on par with Whonix/Tails for anonymity", Secure Boot stated as KEK/db-only (the OEM still holds the PK),
+  asserted and duplicate checks footnoted, unproven fuzzing claim dropped.
+- Scoring script not published: it maps internal users, services, paths and hardware IDs.
+- `test_repo.py`: teosec tests (scorecard arithmetic, no internal identifiers, no overclaims).
+
 ## 2026-12-08 (later): ThreatFox shows verified IOC count
 - ThreatFox card and README now show **212 malware IOCs** (Mirai, Mozi, Hajime, Bashlite) as listed on the public
   tag page (all reported by account `teohumble`), plus 263 sightings. The count is read from the same public

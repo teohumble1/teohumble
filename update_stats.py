@@ -829,11 +829,11 @@ def write_metrics(d, it, nblock):
                   "definition": "ChongLuaDao per-report confirmation emails received", "source": "self-reported",
                   "verification": "SELF-REPORTED", "as_of": "2026-12-07", "link": None})
     v = {x["id"]: x["value"] for x in m}
-    about = ("🛡️ Teohumble: honeypot network & threat intelligence. "
-             f"{v['all_time_sessions'] // 1_000_000}M+ sessions captured, {v['exploit_families_7d']} exploit families in the last 7 days, "
-             "malware & botnets caught in the wild. Free link/IP/domain checker. "
-             f"Reporting to AbuseIPDB ({v['abuseipdb_ips_reported']} IPs) and ThreatFox ({v['threatfox_iocs']} malware IOCs)"
-             + (f", ChongLuaDao.vn: {v['chongluadao_reports']:,} scam reports" if "chongluadao_reports" in v else "")
+    about = ("🛡️ Teohumble: honeypot network & threat intel, run from teosec, my hardened Linux workstation (PQ-hybrid crypto). "
+             f"{v['all_time_sessions'] // 1_000_000}M+ sessions captured, {v['exploit_families_7d']} exploit families in 7 days. "
+             "Free link/IP checker. "
+             f"Reporting to AbuseIPDB ({v['abuseipdb_ips_reported']} IPs), ThreatFox ({v['threatfox_iocs']} malware IOCs)"
+             + (f", ChongLuaDao.vn ({v['chongluadao_reports']:,} scam reports)" if "chongluadao_reports" in v else "")
              + ". Open data, CC BY-NC.")
     with open("metrics.json", "w", encoding="utf-8") as f:
         json.dump({"generated_utc": gen, "metrics": m, "about_suggested": about,

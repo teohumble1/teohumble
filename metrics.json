@@ -195,6 +195,6 @@
    "link": null
   }
  ],
- "about_suggested": "🛡️ Teohumble: honeypot network & threat intelligence. 53M+ sessions captured, 35 exploit families in the last 7 days, malware & botnets caught in the wild. Free link/IP/domain checker. Reporting to AbuseIPDB (141 IPs) and ThreatFox (212 malware IOCs), ChongLuaDao.vn: 5,198 scam reports. Open data, CC BY-NC.",
+ "about_suggested": "🛡️ Teohumble: honeypot network & threat intel, run from teosec, my hardened Linux workstation (PQ-hybrid crypto). 53M+ sessions captured, 35 exploit families in 7 days. Free link/IP checker. Reporting to AbuseIPDB (141 IPs), ThreatFox (212 malware IOCs), ChongLuaDao.vn (5,198 scam reports). Open data, CC BY-NC.",
  "rules": "Public numbers come only from this file. PUBLIC = shown by the platform itself; AGGREGATE = computed from the honeypot's public aggregate feed; SELF-REPORTED = owner's count without a public page."
 }

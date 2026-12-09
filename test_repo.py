@@ -234,7 +234,7 @@ class T6_Claims(unittest.TestCase):
 
 class T7_Teosec(unittest.TestCase):
     """teosec section: scorecard arithmetic, no internals, no overclaims."""
-    DOCS = ("TEOSEC.md", "THREAT-MODEL.md", "teosec-stack.svg", "README.md")
+    DOCS = ("TEOSEC.md", "THREAT-MODEL.md", "teosec-stack.svg", "teosec-ops.svg", "README.md")
 
     @staticmethod
     def text(f):

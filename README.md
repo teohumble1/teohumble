@@ -253,8 +253,9 @@ Don't trust, verify. Everything below is published openly and checkable against 
 
 **The other half of my work: the machine I do security work from.** teosec is a Gentoo-based Linux built from verified upstream source, with a custom kernel config and a custom signed UEFI boot stub. I designed it, attacked it myself in 3 red-team rounds (Nov 2026), and fixed the findings (reports kept private).
 
-🛰️ **It is also my operations hub:** every system on this page, including the honeypot network, the SOC wall, the agent and the threat-intel reporting, is run and administered from teosec. If my own admin machine is weak, everything it manages is weak, so the hardening starts here.
 *Hệ điều hành tự build, tự siết, tự tấn công rồi tự vá: máy mình dùng để làm bảo mật.*
+
+🛰️ **It is also my operations hub:** every system on this page, including the honeypot network, the SOC wall, the agent and the threat-intel reporting, is run and administered from teosec. If my own admin machine is weak, everything it manages is weak, so the hardening starts here.
 
 | Layer | What it enforces |
 |---|---|

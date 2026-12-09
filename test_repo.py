@@ -229,5 +229,61 @@ class T6_Claims(unittest.TestCase):
             self.assertTrue(rd(f, "rb").startswith(b"\x00OpenTimestamps\x00\x00Proof\x00"), f)
 
 
+class T7_Teosec(unittest.TestCase):
+    """teosec section: scorecard arithmetic, no internals, no overclaims."""
+    DOCS = ("TEOSEC.md", "THREAT-MODEL.md", "teosec-stack.svg", "README.md")
+
+    @staticmethod
+    def text(f):
+        # README: only the teosec section (the honeypot part legitimately names vendors in CVE titles)
+        if f == "README.md":
+            return README.split("## 🛡️ teosec", 1)[1].split("## 🧰 Projects", 1)[0]
+        return rd(f)
+
+    def rows(self):
+        return re.findall(r"^\| (\d+|ME) \| [^|]+ \| \**(PASS|MANUAL|OPEN|PARTIAL)\**[¹²³]* \|", rd("TEOSEC.md"), re.M)
+
+    def test_scorecard_arithmetic(self):
+        r = self.rows()
+        ids = [i for i, _ in r]
+        self.assertEqual(ids, [str(i) for i in range(1, 31)] + ["ME"])
+        cnt = {k: sum(1 for _, v in r if v == k) for k in ("PASS", "MANUAL", "OPEN", "PARTIAL")}
+        total = len(r)
+        self.assertIn(f"**{cnt['PASS']} PASS · {cnt['PARTIAL']} PARTIAL · {cnt['OPEN']} OPEN · {cnt['MANUAL']} MANUAL ({total} checks)**", rd("TEOSEC.md"))
+        self.assertIn(f"{cnt['PASS']} PASS · {cnt['MANUAL']} MANUAL · {cnt['OPEN']} OPEN of {total} checks", README)
+        svg = rd("teosec-stack.svg")
+        self.assertIn(f"{cnt['PASS']} pass, {cnt['MANUAL']} manual, {cnt['OPEN']} open of {total}", svg)
+
+    def test_no_internal_identifiers(self):
+        pats = {"internal user": r"teoclaude|uid ?1000|skuid",
+                "service/unit name": r"teosec-(lyrebird|mac-xoay|gio|spi|ram|vm-tao|vm-job|uki)\b|teosec_fw",
+                "local path": r"/etc/teosec|/usr/local/(s?bin|libexec)|/sys/bus/pci|efivars",
+                "hardware id": r"(?i)\bHM\d{3}\b|insyde|realtek|0000:00:|00:1f\.\d",
+                "kernel version": r"\b\d+\.\d+\.\d+-teosec\b",
+                "bridge type": r"(?i)lyrebird|obfs4|snowflake|webtunnel"}
+        bad = []
+        for f in self.DOCS:
+            for name, rx in pats.items():
+                if re.search(rx, self.text(f)):
+                    bad.append(f"{f}: {name}")
+        self.assertEqual(bad, [])
+
+    def test_no_overclaims(self):
+        pats = {"exceeds unscored standard": r"(?i)exceeds?\b[^\n|]{0,40}(CIS|STIG|Essential)",
+                "ahead of qubes": r"(?i)ahead of qubes",
+                "anonymity parity": r"(?i)on par with (whonix|tails)",
+                "only my keys": r"(?i)only my (own )?keys",
+                "unproven fuzzing": r"(?i)fuzz",
+                "every finding": r"(?i)every finding"}
+        bad = [f"{f}: {n}" for f in self.DOCS for n, rx in pats.items() if re.search(rx, self.text(f))]
+        self.assertEqual(bad, [])
+
+    def test_limits_stated(self):
+        t = rd("TEOSEC.md")
+        for must in ("not** an external audit", "PK is still held by the OEM", "not formally scored", "OPEN"):
+            self.assertIn(must, t)
+        self.assertIn("no external audit yet", README)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

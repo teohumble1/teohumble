@@ -241,8 +241,33 @@ Don't trust, verify. Everything below is published openly and checkable against 
 | [`METHODOLOGY.md`](METHODOLOGY.md) | How sessions are collected, scored, labelled and redacted, and the limits |
 | [`SCORING.md`](SCORING.md) | What the 0–100 score means, label provenance, false positives, known limits |
 | [`CASE-STUDIES.md`](CASE-STUDIES.md) | Anonymized real cases: campaigns, brute-force OPSEC fails, misdirected traffic |
+| [`TEOSEC.md`](TEOSEC.md) | teosec workstation: 31-check self-scorecard with sanitized evidence and honest limits |
 | [`PRIVACY.md`](PRIVACY.md) | What is collected, what is published, what is never published |
 | [`PROOF.md`](PROOF.md) + `*.manifest.ots` | Evidence manifests timestamped on Bitcoin via OpenTimestamps (blocks 970766–970772, Oct 2026): hashes only, check the merkle roots on mempool.space |
+
+---
+
+## 🛡️ teosec — my hardened workstation
+
+<img src="teosec-stack.svg" width="100%" alt="teosec defense stack: six layers from firmware to app isolation; self-scorecard 22 pass, 8 manual, 1 open of 31"/>
+
+**The other half of my work: the machine I do security work from.** teosec is a Gentoo-based Linux built from verified upstream source, with a custom kernel config and a custom signed UEFI boot stub. I designed it, attacked it myself in 3 red-team rounds (Nov 2026), and fixed the findings (reports kept private).
+*Hệ điều hành tự build, tự siết, tự tấn công rồi tự vá: máy mình dùng để làm bảo mật.*
+
+| Layer | What it enforces |
+|---|---|
+| 🔐 **Boot & disk** | Secure Boot trusting my own keys (no Microsoft KEK/db) · signed UKI from a custom stub · TPM boot secret against evil-maid · disk unlocks **only** with a FIDO2 key + PIN |
+| 👤 **Privilege** | Root needs a **physical hardware-key touch** · daily sudo is a reviewed allow-list · the AI agent runs as its own user with no root and egress only to its API |
+| 🧬 **Kernel** | `lockdown=confidentiality` · KSPP options · signed modules only · no kexec / devmem · unknown USB denied · no mic, webcam or Bluetooth |
+| 🧅 **Network** | Whole machine through Tor with bridges, **fail-closed** · per-user egress rules · MAC rotation · hybrid post-quantum TLS (X25519MLKEM768) and SSH (mlkem768x25519) |
+| 📦 **Isolation** | Browser and risky apps in **single-use KVM VMs** · network-less VMs for malware triage · RAM mode |
+| 🧱 **Firmware** | SPI flash write-locked + periodic integrity check · Intel ME left with no network path and no OS driver |
+
+**Self-scorecard: 22 PASS · 8 MANUAL · 1 OPEN of 31 checks**, from a read-only script on the real machine → [TEOSEC.md](TEOSEC.md) · [threat model](THREAT-MODEL.md)
+
+**Honest limits:** closed OEM firmware, and the OEM still holds the Secure Boot PK · Intel ME still runs (DMA) · only the risky apps are VM-isolated, not every app like Qubes · Tor's own handshake is not post-quantum · CIS/STIG never formally scored · **no external audit yet**.
+
+<sub>Self-assessed. The scoring script and internals (users, services, paths, hardware IDs) are deliberately private: Private Core – Public Evidence.</sub>
 
 ---
 

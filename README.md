@@ -252,6 +252,8 @@ Don't trust, verify. Everything below is published openly and checkable against 
 <img src="teosec-stack.svg" width="100%" alt="teosec defense stack: six layers from firmware to app isolation; self-scorecard 22 pass, 8 manual, 1 open of 31"/>
 
 **The other half of my work: the machine I do security work from.** teosec is a Gentoo-based Linux built from verified upstream source, with a custom kernel config and a custom signed UEFI boot stub. I designed it, attacked it myself in 3 red-team rounds (Nov 2026), and fixed the findings (reports kept private).
+
+🛰️ **It is also my operations hub:** every system on this page, including the honeypot network, the SOC wall, the agent and the threat-intel reporting, is run and administered from teosec. If my own admin machine is weak, everything it manages is weak, so the hardening starts here.
 *Hệ điều hành tự build, tự siết, tự tấn công rồi tự vá: máy mình dùng để làm bảo mật.*
 
 | Layer | What it enforces |
@@ -266,6 +268,26 @@ Don't trust, verify. Everything below is published openly and checkable against 
 **Self-scorecard: 22 PASS · 8 MANUAL · 1 OPEN of 31 checks**, from a read-only script on the real machine → [TEOSEC.md](TEOSEC.md) · [threat model](THREAT-MODEL.md)
 
 **Honest limits:** closed OEM firmware, and the OEM still holds the Secure Boot PK · Intel ME still runs (DMA) · only the risky apps are VM-isolated, not every app like Qubes · Tor's own handshake is not post-quantum · CIS/STIG never formally scored · **no external audit yet**.
+
+### 🔮 Preparing for the quantum era
+
+<img src="teosec-pq.svg" width="100%" alt="Post-quantum readiness timeline: NIST PQ standards 2024, teosec hybrid PQ key exchange done, RSA/ECC deprecated 2030 and disallowed 2035, Q-day unknown, teosec goals before 2030"/>
+
+A large quantum computer would break RSA and elliptic-curve crypto. The real threat is already here: **harvest now, decrypt later**, meaning traffic recorded today can be opened once that computer exists. NIST has published the replacements (ML-KEM, ML-DSA, SLH-DSA, FIPS 203–205) and plans to retire RSA/ECC from 2030. teosec is preparing **before** that day, not after.
+
+| Area | ✅ Done | 🎯 Goal |
+|---|---|---|
+| TLS / SSH key exchange | Hybrid post-quantum (ML-KEM + X25519) | Refuse classical-only fallback |
+| Disk encryption | AES-256 (quantum attacks only halve its strength) | Keep 256-bit keys everywhere |
+| VPN | Old non-PQ VPN removed | PQ pre-shared key if a VPN returns |
+| Backups & files | — | Hybrid ML-KEM + X25519 for everything stored long-term |
+| Tor | Upstream handshake (not PQ) | Switch to PQ circuits as soon as Tor ships them |
+| Boot chain | Classical UEFI signatures | Hash-based second signature on my boot images, then PQ Secure Boot when firmware supports it |
+| Signing what I publish | Classical | Dual signatures: classical + ML-DSA |
+| Crypto inventory | Partial | Every key, algorithm and expiry listed, so any algorithm can be swapped fast |
+
+<sub>🎯 Goal = planned, not shipped yet. Details: [TEOSEC.md](TEOSEC.md#-post-quantum-roadmap).</sub>
+
 
 <sub>Self-assessed. The scoring script and internals (users, services, paths, hardware IDs) are deliberately private: Private Core – Public Evidence.</sub>
 

@@ -8,6 +8,8 @@
   asserted and duplicate checks footnoted, unproven fuzzing claim dropped.
 - Scoring script not published: it maps internal users, services, paths and hardware IDs.
 - `test_repo.py`: teosec tests (scorecard arithmetic, no internal identifiers, no overclaims).
+- Scorecard evidence rewritten in general terms (31 rows kept); post-quantum roadmap added; `teosec-stack.svg` redesigned as concentric defense rings (icons, chips, tick ring).
+- New `teosec-pq.svg` (post-quantum readiness timeline); README PQ section shows Done vs Goal; teosec named as the operations hub for the honeypot and the other systems.
 
 ## 2026-12-08 (later): ThreatFox shows verified IOC count
 - ThreatFox card and README now show **212 malware IOCs** (Mirai, Mozi, Hajime, Bashlite) as listed on the public

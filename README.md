@@ -274,7 +274,7 @@ Don't trust, verify. Everything below is published openly and checkable against 
 
 ### 🔮 Preparing for the quantum era
 
-<img src="teosec-pq.svg" width="100%" alt="Post-quantum readiness timeline: NIST PQ standards 2024, teosec hybrid PQ key exchange done, RSA/ECC deprecated 2030 and disallowed 2035, Q-day unknown, teosec goals before 2030"/>
+<img src="teosec-pq.svg" width="100%" alt="teosec post-quantum plan month by month, Dec 2026 to Dec 2027: done today, then crypto inventory, refuse classical fallback, PQ backups, public infra check, dual signatures, boot/Tor/PQ keys; NIST deprecates RSA/ECC 2030, disallows 2035"/>
 
 A large quantum computer would break RSA and elliptic-curve crypto. The real threat is already here: **harvest now, decrypt later**, meaning traffic recorded today can be opened once that computer exists. NIST has published the replacements (ML-KEM, ML-DSA, SLH-DSA, FIPS 203–205) and plans to retire RSA/ECC from 2030. teosec is preparing **before** that day, not after.
 

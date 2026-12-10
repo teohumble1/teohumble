@@ -264,31 +264,35 @@ Don't trust, verify. Everything below is published openly and checkable against 
 | 🔐 **Boot & disk** | Secure Boot trusting my own keys (no Microsoft KEK/db) · signed UKI from a custom stub · TPM boot secret against evil-maid · disk unlocks **only** with a FIDO2 key + PIN |
 | 👤 **Privilege** | Root needs a **physical hardware-key touch** · daily sudo is a reviewed allow-list · the AI agent runs as its own user with no root and egress only to its API |
 | 🧬 **Kernel** | `lockdown=confidentiality` · KSPP options · signed modules only · no kexec / devmem · unknown USB denied · no mic, webcam or Bluetooth |
-| 🧅 **Network** | Whole machine through Tor with bridges, **fail-closed** · per-user egress rules · MAC rotation · hybrid post-quantum TLS (X25519MLKEM768) and SSH (mlkem768x25519) |
+| 🧅 **Network** | Whole machine through Tor with bridges, **fail-closed** · per-user egress rules · MAC rotation · hybrid post-quantum TLS (X25519MLKEM768) and SSH (mlkem768x25519) · classical SSH fallback refused · Tor bridges limited to hybrid-PQ TLS |
 | 📦 **Isolation** | Browser and risky apps in **single-use KVM VMs** · network-less VMs for malware triage · RAM mode |
 | 🧱 **Firmware** | SPI flash write-locked + periodic integrity check · Intel ME left with no network path and no OS driver |
 
 **Self-scorecard: 22 PASS · 8 MANUAL · 1 OPEN of 31 checks**, from a read-only script on the real machine → [TEOSEC.md](TEOSEC.md) · [threat model](THREAT-MODEL.md)
 
-**Honest limits:** closed OEM firmware, and the OEM still holds the Secure Boot PK · Intel ME still runs (DMA) · only the risky apps are VM-isolated, not every app like Qubes · Tor's own handshake is not post-quantum · CIS/STIG never formally scored · **no external audit yet**.
+**Honest limits:** closed OEM firmware, and the OEM still holds the Secure Boot PK · Intel ME still runs (DMA) · only the risky apps are VM-isolated, not every app like Qubes · Tor's circuit handshake is not post-quantum (only the hop from my ISP is) · CIS/STIG never formally scored · **no external audit yet**.
 
 ### 🔮 Preparing for the quantum era
 
-<img src="teosec-pq.svg" width="100%" alt="teosec post-quantum plan month by month, Dec 2026 to Dec 2027: done today, then crypto inventory, refuse classical fallback, PQ backups, public infra check, dual signatures, boot/Tor/PQ keys; NIST deprecates RSA/ECC 2030, disallows 2035"/>
+<img src="teosec-pq.svg" width="100%" alt="teosec post-quantum plan month by month, Dec 2026 to Dec 2027: crypto inventory done, SSH classical fallback refused, Tor ISP hop post-quantum; in progress: server-side enforcement, ML-KEM backups, public infra; later: dual signatures, PQ keys; NIST deprecates RSA/ECC 2030, disallows 2035"/>
 
 A large quantum computer would break RSA and elliptic-curve crypto. The real threat is already here: **harvest now, decrypt later**, meaning traffic recorded today can be opened once that computer exists. NIST has published the replacements (ML-KEM, ML-DSA, SLH-DSA, FIPS 203–205) and plans to retire RSA/ECC from 2030. teosec is preparing **before** that day, not after.
 
+**Status Dec 2026: ahead of the month-by-month plan.** The inventory is done and the most urgent "harvest now" paths are closed.
+
 | Area | ✅ Done | 🎯 Goal |
 |---|---|---|
-| TLS / SSH key exchange | Hybrid post-quantum (ML-KEM + X25519) | Refuse classical-only fallback |
-| SSH keys (admin login) | Session protected by hybrid post-quantum key exchange | Post-quantum login keys once standard tools support them |
+| SSH key exchange | Hybrid PQ **only** (mlkem768x25519 / sntrup761x25519); classical fallback refused on every admin host, verified per host | Enforce the same on every server's sshd |
+| TLS | Hybrid PQ (X25519MLKEM768) first; scripted downloads warn on classical fallback and can refuse it | Refuse fallback everywhere once mirrors (GitHub, Gentoo) support hybrid |
+| SSH keys (admin login) | All admin keys hardware-bound (YubiKey, two per provider); sessions use hybrid PQ key exchange | Add an ML-DSA hybrid key next to the hardware key once servers support it; hardware keys stay ECC until FIDO2 adds PQ |
 | Disk encryption | AES-256 (quantum attacks only halve its strength) | Keep 256-bit keys everywhere |
 | VPN | Old non-PQ VPN removed | PQ pre-shared key if a VPN returns |
-| Backups & files | — | Hybrid ML-KEM + X25519 for everything stored long-term |
-| Tor | Upstream handshake (not PQ) | Switch to PQ circuits as soon as Tor ships them |
-| Boot chain | Classical UEFI signatures | Hash-based second signature on my boot images, then PQ Secure Boot when firmware supports it |
+| Backups & files | Symmetric PSK layer (HKDF-SHA256 → ChaCha20-Poly1305) over every exported data chunk; offline backups scrypt + ChaCha20, so recorded copies are not exposed to quantum attacks | Hybrid ML-KEM + X25519 recipients for everything stored long-term |
+| Tor | The hop from my ISP is post-quantum: only bridges that negotiate hybrid TLS (X25519MLKEM768) are allowed, verified per bridge | PQ circuit handshakes once upstream Tor ships them |
+| Boot chain | Every boot image is measured with SHA-256 into the TPM; the unlock screen proves the chain is unmodified (hash-based, not broken by quantum attacks) | PQ Secure Boot signatures when firmware supports them |
+| Public dashboards | Visitor → CDN already negotiates X25519MLKEM768 | Check CDN → origin once the servers are back |
 | Signing what I publish | Classical | Dual signatures: classical + ML-DSA |
-| Crypto inventory | Partial | Every key, algorithm and expiry listed, so any algorithm can be swapped fast |
+| Crypto inventory | ✅ Done Dec 2026: disk, boot, SSH per host and per key, TLS, Tor, TPM, browser | Recheck monthly |
 
 <sub>🎯 Goal = planned, not shipped yet. Details: [TEOSEC.md](TEOSEC.md#-post-quantum-roadmap).</sub>
 

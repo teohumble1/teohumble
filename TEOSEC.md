@@ -48,7 +48,7 @@ This page is a **self-assessment**. A read-only script checks the live machine a
 | 26 | Self red-team + fix | MANUAL | 3 rounds in Nov 2026 (reports private) |
 | 27 | BIOS flash write-lock + integrity check | PASS | flash locked in hardware, checked regularly |
 | 28 | Built from verified source | PASS¹ | sources verified before building |
-| 29 | Post-quantum key exchange | PASS | hybrid PQ key exchange on TLS and SSH I manage; Tor handshake is upstream (not PQ) |
+| 29 | Post-quantum key exchange | PASS | hybrid PQ key exchange on TLS and SSH I manage; classical SSH fallback refused; Tor bridges limited to hybrid-PQ TLS (circuit handshake is upstream, not PQ) |
 | 30 | Open firmware + ME disabled + external audit | **OPEN** | closed OEM firmware; no external audit |
 | ME | Intel ME has no network path or OS driver | PASS | no driver, no Intel network card, no remote-management chipset |
 
@@ -75,17 +75,21 @@ This page is a **self-assessment**. A read-only script checks the live machine a
 
 A large enough quantum computer would break RSA and elliptic-curve crypto, which today protects almost every key exchange and signature. The urgent risk is **"harvest now, decrypt later"**: encrypted traffic recorded today can be opened once such a computer exists. NIST has published the replacements (ML-KEM, ML-DSA and SLH-DSA, FIPS 203–205). Its transition draft (IR 8547) deprecates RSA and ECC from 2030 and disallows them from 2035.
 
+**Progress (2026-12-10):** ahead of the month-by-month plan. Step 1 (inventory) done; step 2 done on the client; steps 3, 4 and 6 partly done (see below).
+
 | Area | Today | Plan |
 |---|---|---|
-| TLS / SSH key exchange | ✅ Hybrid PQ (ML-KEM + X25519) on channels I manage | Refuse classical-only fallback |
-| SSH keys (admin login) | Session protected by hybrid post-quantum key exchange | Post-quantum login keys once standard tools support them |
+| SSH key exchange | ✅ Hybrid PQ only; classical fallback refused on the client, verified on every admin host | Same rule in every server's sshd |
+| TLS | ✅ Hybrid PQ (X25519MLKEM768) first; scripted downloads warn on, or refuse, classical fallback | Refuse fallback everywhere once mirrors support hybrid |
+| SSH keys (admin login) | Hardware-bound YubiKey keys (ECC), two per provider; session protected by hybrid PQ key exchange | Require a second ML-DSA hybrid key once servers support it |
 | VPN | ✅ The old non-PQ VPN was removed | If a VPN comes back: PQ pre-shared key from day one |
 | Disk encryption | ✅ Symmetric (AES-256); quantum attacks only halve its strength, so it stays safe | Keep 256-bit keys everywhere |
-| Backups & file encryption | Classical | Hybrid ML-KEM + X25519 encryption for anything stored long-term |
-| Tor | Upstream handshake, not PQ | Adopt PQ circuits as soon as upstream Tor ships them |
-| Boot chain signatures | Classical (UEFI standard) | Add a hash-based (SLH-DSA-style) second signature on my own boot images; move to PQ Secure Boot once firmware supports it |
+| Backups & file encryption | ✅ Symmetric PSK layer (HKDF-SHA256 → ChaCha20-Poly1305) over every exported chunk; offline backups scrypt + ChaCha20 | Hybrid ML-KEM + X25519 recipients for anything stored long-term |
+| Tor | ✅ ISP-side hop is PQ: only bridges with hybrid TLS are used, each verified; circuit handshake still upstream (not PQ) | Adopt PQ circuits as soon as upstream Tor ships them |
+| Boot chain | ✅ SHA-256 measured boot into the TPM; the unlock screen proves the chain is unmodified (hash-based, quantum-safe detection). Firmware signatures are still RSA | Move to PQ Secure Boot once firmware supports it |
+| Public dashboards | ✅ Visitor → CDN negotiates X25519MLKEM768 | Verify CDN → origin |
 | Code & release signing | Classical | Dual signatures (classical + ML-DSA) on artifacts I publish |
-| Crypto inventory | Partial | Full list of every key, algorithm and expiry on the machine, so any algorithm can be swapped quickly (crypto-agility) |
+| Crypto inventory | ✅ Done: every disk, boot key, SSH host and key, TLS path, Tor, TPM and browser listed | Recheck monthly (crypto-agility) |
 
 <sub>"Today" is what runs now; "Plan" is not shipped yet. Signatures are a lower priority than key exchange: a signature only has to resist attacks at the moment it is checked, while recorded encrypted traffic can be attacked years later.</sub>
 

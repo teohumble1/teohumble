@@ -504,74 +504,58 @@ def render_caps(d):
 
 
 def pipeline_svg(d):
-    """Attack river: raw attacks flow left→right through 5 glowing gates; the stream narrows (log scale)
-    and the particles change colour from red (attack) to green (intelligence)."""
+    """Five energy orbs in a row (size ~ log of the count); particles hop orb to orb, red attack → green intel.
+    Labels and numbers sit on fixed baselines so the row reads cleanly."""
     t = d["totals"]
     intel, osint = _agent(d, "threat-intel") or [0], _agent(d, "osint") or [0]
-    st = [("CAPTURE", "attacks hit the bait", t["attack_sessions"], n(t["attack_sessions"]), "", "#ff5f7a"),
-          ("SCORE", "teobrain 0-100", t["high"], n(t["high"]), " high", "#ffcd64"),
-          ("MATCH", "C2 &amp; blocklists", intel[0], n(intel[0]), "", "#4dd8ff"),
-          ("TRACE", "OSINT profile", osint[0], n(osint[0]), "", "#b18cff"),
-          ("REACT", "alert &amp; block", d.get("alerts", 0), n(d.get("alerts", 0)), "", "#5ee7a0")]
-    W, H, CYL = 900, 300, 158
-    GX = [150, 310, 470, 630, 790]
+    st = [("CAPTURE", "attacks hit the bait", t["attack_sessions"], n(t["attack_sessions"]), "sessions", "#ff5f7a"),
+          ("SCORE", "teobrain 0-100", t["high"], n(t["high"]), "scored high", "#ffcd64"),
+          ("MATCH", "C2 &amp; blocklists", intel[0], n(intel[0]), "intel matches", "#4dd8ff"),
+          ("TRACE", "OSINT profile", osint[0], n(osint[0]), "sources traced", "#b18cff"),
+          ("REACT", "alert &amp; block", d.get("alerts", 0), n(d.get("alerts", 0)), "alerts", "#5ee7a0")]
+    W, H, OY = 900, 300, 150
+    XS = [110, 280, 450, 620, 790]
     top = math.log10(max(st[0][2], 10))
-    hw = [6 + 30 * math.log10(max(v, 1) + 1) / top for _, _, v, _, _, _ in st]   # half-width of the stream at each gate
-    # stream polygon: from the storm (x=40, widest) through each gate, out to the shield (x=870)
-    xs = [40] + GX + [870]
-    ws = [hw[0] + 16] + hw + [4]
-    upper = " ".join(f"{x},{CYL - w:.1f}" for x, w in zip(xs, ws))
-    lower = " ".join(f"{x},{CYL + w:.1f}" for x, w in reversed(list(zip(xs, ws))))
+    RS = [20 + 22 * math.log10(max(v, 1) + 1) / top for _, _, v, _, _, _ in st]
     p = []
-    # stars (deterministic)
     p.append('<g fill="#fff">' + "".join(
-        f'<circle cx="{(k * 137) % W}" cy="{(k * 89) % H}" r="{0.5 + (k % 3) * 0.3:.1f}" fill-opacity="{0.15 + (k % 5) * 0.1:.2f}"/>' for k in range(70)) + '</g>')
-    # storm of raw attacks on the left
-    for k in range(26):
-        ang = k * 2.399
-        r = 6 + (k * 7) % 40
-        x, y = 40 + r * math.cos(ang) * 0.7, CYL + r * math.sin(ang)
-        p.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{1.2 + (k % 3) * 0.6:.1f}" fill="#ff5f7a" fill-opacity="0.7">'
-                 f'<animate attributeName="opacity" values="0.2;1;0.2" dur="{1.6 + (k % 5) * 0.4:.1f}s" begin="{(k % 7) * 0.3:.1f}s" repeatCount="indefinite"/></circle>')
-    p.append(f'<text x="40" y="{CYL + 78}" text-anchor="middle" font-size="8" letter-spacing="2" fill="#ff5f7a" fill-opacity="0.8">INTERNET</text>')
-    # the river
-    p.append(f'<polygon points="{upper} {lower}" fill="url(#river)" fill-opacity="0.22"/>')
-    p.append(f'<polyline points="{upper}" fill="none" stroke="url(#river)" stroke-opacity="0.6" stroke-width="1"/>')
-    p.append(f'<polyline points="{lower}" fill="none" stroke="url(#river)" stroke-opacity="0.6" stroke-width="1"/>')
-    # particles: start red, end green, converge as they go
-    for k in range(22):
-        off = ((k * 37) % 61 - 30) / 30          # -1..1
-        y0 = CYL + off * (hw[0] + 10)
-        y1 = CYL + off * 3
-        dur = 5 + (k % 4) * 0.6
-        p.append(f'<circle r="{1.8 + (k % 3) * 0.5:.1f}" filter="url(#gl)">'
-                 f'<animateMotion path="M40 {y0:.1f} C300 {y0:.1f}, 600 {y1:.1f}, 870 {y1:.1f}" dur="{dur:.1f}s" begin="-{k * 0.47:.2f}s" repeatCount="indefinite"/>'
-                 f'<animate attributeName="fill" values="#ff5f7a;#ffcd64;#4dd8ff;#b18cff;#5ee7a0" dur="{dur:.1f}s" begin="-{k * 0.47:.2f}s" repeatCount="indefinite"/></circle>')
-    # gates (portals)
+        f'<circle cx="{(k * 137) % W}" cy="{(k * 89) % H}" r="{0.5 + (k % 3) * 0.3:.1f}" fill-opacity="{0.12 + (k % 5) * 0.08:.2f}"/>' for k in range(80)) + '</g>')
+    # connecting energy links + hopping particles
+    for k in range(4):
+        x1, x2 = XS[k] + RS[k] + 4, XS[k + 1] - RS[k + 1] - 4
+        c1, c2 = st[k][5], st[k + 1][5]
+        d_ = f"M{x1:.1f} {OY} C{x1 + 40:.1f} {OY - 18}, {x2 - 40:.1f} {OY + 18}, {x2:.1f} {OY}"
+        p.append(f'<linearGradient id="lk{k}" gradientUnits="userSpaceOnUse" x1="{x1:.0f}" y1="0" x2="{x2:.0f}" y2="0"><stop offset="0" stop-color="{c1}"/><stop offset="1" stop-color="{c2}"/></linearGradient>')
+        p.append(f'<path d="{d_}" stroke="url(#lk{k})" stroke-opacity="0.18" stroke-width="8" fill="none" stroke-linecap="round"/>')
+        p.append(f'<path d="{d_}" stroke="url(#lk{k})" stroke-opacity="0.8" stroke-width="1.3" fill="none"/>')
+        for j in range(3):
+            p.append(f'<circle r="2.6" filter="url(#gl)"><animateMotion path="{d_}" dur="1.6s" begin="-{j * 0.53 + k * 0.2:.2f}s" repeatCount="indefinite"/>'
+                     f'<animate attributeName="fill" values="{c1};{c2}" dur="1.6s" begin="-{j * 0.53 + k * 0.2:.2f}s" repeatCount="indefinite"/></circle>')
+    # orbs
     for k, (title, sub, _, num, unit, col) in enumerate(st):
-        x, h = GX[k], hw[k] + 16
-        p.append(f'<ellipse cx="{x}" cy="{CYL}" rx="9" ry="{h:.1f}" fill="{col}" fill-opacity="0.08" stroke="{col}" stroke-width="2.2" filter="url(#gl)">'
-                 f'<animate attributeName="stroke-opacity" values="0.5;1;0.5" dur="3s" begin="{0.6 * k:.1f}s" repeatCount="indefinite"/></ellipse>')
-        p.append(f'<ellipse cx="{x}" cy="{CYL}" rx="16" ry="{h + 7:.1f}" fill="none" stroke="{col}" stroke-opacity="0.25" stroke-dasharray="2 5"/>')
-        p.append(f'<text x="{x}" y="{CYL - h - 22:.1f}" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="3" fill="{col}">{title}</text>')
-        p.append(f'<text x="{x}" y="{CYL - h - 9:.1f}" text-anchor="middle" font-size="8.5" fill="#e8fdff" fill-opacity="0.6">{sub}</text>')
-        p.append(f'<text x="{x}" y="{CYL + h + 26:.1f}" text-anchor="middle" font-size="16" font-weight="700" fill="#e8fdff">{num}</text>')  # num is built from ints only
-        if unit:
-            p.append(f'<text x="{x}" y="{CYL + h + 39:.1f}" text-anchor="middle" font-size="8" fill="{col}" fill-opacity="0.8">{unit.strip()}</text>')
-    # shield on the right: intelligence out
-    p.append(f'<circle cx="872" cy="{CYL}" r="12" fill="#5ee7a0" fill-opacity="0.15" stroke="#5ee7a0" stroke-width="1.5" filter="url(#gl)">'
-             f'<animate attributeName="r" values="10;14;10" dur="2.4s" repeatCount="indefinite"/></circle>')
-    p.append(f'<text x="872" y="{CYL + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#5ee7a0">✓</text>')
+        x, r = XS[k], RS[k]
+        p.append(f'<radialGradient id="o{k}" cx="0.36" cy="0.32" r="0.8"><stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>'
+                 f'<stop offset="0.25" stop-color="{col}"/><stop offset="1" stop-color="{col}" stop-opacity="0.12"/></radialGradient>')
+        p.append(f'<circle cx="{x}" cy="{OY}" r="{r + 16:.1f}" fill="{col}" fill-opacity="0.16" filter="url(#bl)">'
+                 f'<animate attributeName="fill-opacity" values="0.08;0.26;0.08" dur="3s" begin="{0.6 * k:.1f}s" repeatCount="indefinite"/></circle>')
+        p.append(f'<circle cx="{x}" cy="{OY}" r="{r:.1f}" fill="url(#o{k})" stroke="{col}" stroke-opacity="0.7"/>')
+        p.append(f'<ellipse cx="{x}" cy="{OY}" rx="{r + 9:.1f}" ry="{r * 0.28 + 3:.1f}" fill="none" stroke="{col}" stroke-opacity="0.45" transform="rotate(-16 {x} {OY})"/>')
+        p.append(f'<circle r="2.2" fill="#fff" filter="url(#gl)"><animateMotion dur="{4 + k * 0.5:.1f}s" repeatCount="indefinite" '
+                 f'path="M{x + r + 9:.1f} {OY} A{r + 9:.1f} {r * 0.28 + 3:.1f} 0 1 1 {x - r - 9:.1f} {OY} A{r + 9:.1f} {r * 0.28 + 3:.1f} 0 1 1 {x + r + 9:.1f} {OY}" '
+                 f'rotate="0"/></circle>') if False else None
+        p.append(f'<text x="{x}" y="72" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="3" fill="{col}">{title}</text>')
+        p.append(f'<text x="{x}" y="87" text-anchor="middle" font-size="8.5" fill="#e8fdff" fill-opacity="0.55">{sub}</text>')
+        p.append(f'<text x="{x}" y="232" text-anchor="middle" font-size="17" font-weight="700" fill="#e8fdff">{num}</text>')  # num is built from ints only
+        p.append(f'<text x="{x}" y="247" text-anchor="middle" font-size="8" fill="{col}" fill-opacity="0.85">{unit}</text>')
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{MONO}" role="img" aria-label="How an attack flows through the honeypot over 7 days: {st[0][3]} attack sessions captured, {st[1][3]} scored high, {st[2][3]} matched to C2 and blocklists, {st[3][3]} traced with OSINT, {st[4][3]} alerts; passive collection, never attacks back">
-<defs><radialGradient id="bg" cx="0.15" cy="0.55" r="1"><stop offset="0" stop-color="#1a0a1e"/><stop offset="0.45" stop-color="#050b1f"/><stop offset="1" stop-color="#02040c"/></radialGradient>
-<linearGradient id="river" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff5f7a"/><stop offset="0.3" stop-color="#ffcd64"/><stop offset="0.55" stop-color="#4dd8ff"/><stop offset="0.75" stop-color="#b18cff"/><stop offset="1" stop-color="#5ee7a0"/></linearGradient>
-<filter id="gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<defs><radialGradient id="bg" cx="0.5" cy="0.5" r="0.9"><stop offset="0" stop-color="#0c1a40"/><stop offset="0.6" stop-color="#040a1c"/><stop offset="1" stop-color="#02040b"/></radialGradient>
+<filter id="gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="bl" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9"/></filter></defs>
 <rect width="{W}" height="{H}" rx="14" fill="url(#bg)"/>
 <rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="13" fill="none" stroke="#4dd8ff" stroke-opacity="0.3"/>
-<text x="30" y="36" font-size="13" letter-spacing="3" fill="#9beeff" font-weight="700">FROM ATTACK TO INTELLIGENCE · 7D</text>
-<text x="30" y="54" font-size="10" fill="#9beeff" fill-opacity="0.6">raw attacks flow in red · each gate filters and enriches · what comes out is green intel</text>
-{"".join(p)}
-<text x="450" y="{H - 14}" text-anchor="middle" font-size="9.5" fill="#5ee7a0" fill-opacity="0.85">● passive collection · never attacks back · stream width = log scale</text>
+<text x="30" y="34" font-size="12" letter-spacing="3" fill="#9beeff" font-weight="700">FROM ATTACK TO INTELLIGENCE · 7D</text>
+{"".join(x for x in p if x)}
+<text x="450" y="{H - 16}" text-anchor="middle" font-size="9.5" fill="#5ee7a0" fill-opacity="0.85">● passive collection · never attacks back · orb size = log scale</text>
 </svg>
 '''
 

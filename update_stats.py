@@ -310,31 +310,51 @@ def exploit_breakdown(ex):
 
 
 def catches_svg(d):
-    """Grid of exploit 'chips' that light up one after another, with a scrolling CVE ticker."""
-    chips = []
-    for k, (label, c) in enumerate(d["exploits"][:12]):
+    """Holographic 'caught in the wild' board: glass exploit tiles (top 3 glow red), CVE + KEV badges,
+    glowing hit bars, and a CVE ticker that glides with soft fades at both ends."""
+    W, H = 900, 300
+    ex = d["exploits"][:12]
+    top = max((int(c) for _, c in ex), default=1) or 1
+    tiles = []
+    for k, (label, c) in enumerate(ex):
         name, cve = exploit_name(label)
-        x, y = 24 + (k % 3) * 288, 66 + (k // 3) * 46
-        hot = "#ff5f7a" if k < 3 else ("#ffcd64" if k < 6 else "#4dd8ff")
-        b = f"{0.35 * k:.2f}s"
-        chips.append(
-            f'<g><rect x="{x}" y="{y}" width="272" height="36" rx="5" fill="{hot}" fill-opacity="0.07" stroke="{hot}" stroke-opacity="0.45">'
-            f'<animate attributeName="fill-opacity" values="0.07;0.32;0.07" dur="4.2s" begin="{b}" repeatCount="indefinite"/></rect>'
-            f'<text x="{x + 12}" y="{y + 15}" font-size="12" font-weight="700" fill="#e8fdff">{esc(name)[:30]}</text>'
-            f'<text x="{x + 12}" y="{y + 29}" font-size="10" fill="{hot}">{esc(cve) or "in-the-wild"}</text>'
-            f'<text x="{x + 262}" y="{y + 23}" font-size="12" text-anchor="end" fill="#9beeff">{n(c)}</text></g>')
+        x, y = 24 + (k % 4) * 214, 66 + (k // 4) * 64
+        col = "#ff6b8a" if k < 3 else ("#ffc857" if k < 6 else H_C2)
+        w = max(4, int(176 * math.log10(int(c) + 1) / math.log10(top + 1)))
+        kev = cve in KEV
+        short = esc(name)
+        tiles.append(
+            f'<rect x="{x}" y="{y}" width="204" height="54" rx="8" fill="url(#glass)" stroke="{col}" stroke-opacity="{0.75 if k < 3 else 0.45}"/>'
+            + (f'<rect x="{x}" y="{y}" width="204" height="54" rx="8" fill="{col}" fill-opacity="0.06" filter="url(#soft)">'
+               f'<animate attributeName="fill-opacity" values="0.03;0.14;0.03" dur="3s" begin="{k * 0.4:.1f}s" repeatCount="indefinite"/></rect>' if k < 3 else "")
+            + f'<path d="M{x} {y + 10} V{y + 8} A8 8 0 0 1 {x + 8} {y} H{x + 22}" fill="none" stroke="#fff" stroke-opacity="0.8" stroke-width="1.2"/>'
+            f'<text x="{x + 10}" y="{y + 18}" font-size="8.5" fill="{col}" fill-opacity="0.7">{k + 1:02d}</text>'
+            f'<text x="{x + 28}" y="{y + 18}" font-family="{H_SANS}" font-size="11" font-weight="800" fill="#f2fbff"{fit(short, 8.4, 0, 124)}>{short}</text>'
+            f'<text x="{x + 194}" y="{y + 18}" text-anchor="end" font-size="10.5" font-weight="700" fill="#cfefff">{n(c)}</text>'
+            f'<text x="{x + 10}" y="{y + 33}" font-size="8.8" fill="{col if cve else "#b9dcf2"}" fill-opacity="{1 if cve else 0.6}">{esc(cve) or "in-the-wild · no CVE"}</text>'
+            + (f'<rect x="{x + 160}" y="{y + 24}" width="34" height="13" rx="6.5" fill="#ff6b8a" fill-opacity="0.16" stroke="#ff6b8a" stroke-opacity="0.7"/>'
+               f'<text x="{x + 177}" y="{y + 33.5}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#ffb3c2">KEV</text>' if kev else "")
+            + f'<rect x="{x + 10}" y="{y + 42}" width="184" height="4" rx="2" fill="{H_C1}" fill-opacity="0.14"/>'
+            f'<rect x="{x + 10}" y="{y + 42}" width="{w}" height="4" rx="2" fill="{col}" filter="url(#glow)"/>')
     cves = [exploit_name(l)[1] for l, _ in d["exploits"] if exploit_name(l)[1]]
     ticker = "   ◆   ".join(esc(c) for c in cves) or "monitoring"
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" font-family="{MONO}" role="img" aria-label="Exploits caught by the Teohumble honeypot">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#030812"/><stop offset="1" stop-color="#06182c"/></linearGradient>
-<clipPath id="tk"><rect x="20" y="262" width="860" height="28"/></clipPath></defs>
-<rect width="900" height="300" rx="14" fill="url(#bg)"/>
-<rect x="1" y="1" width="898" height="298" rx="13" fill="none" stroke="#4dd8ff" stroke-opacity="0.35"/>
-<circle cx="38" cy="34" r="5" fill="#ff5f7a"><animate attributeName="opacity" values="1;0.2;1" dur="1s" repeatCount="indefinite"/></circle>
-<text x="52" y="39" font-size="14" letter-spacing="3" fill="#ff8fa3">CAUGHT IN THE WILD · {len(d["exploits"])} EXPLOIT LABELS</text>
-{"".join(chips)}
-<g clip-path="url(#tk)"><text y="281" font-size="12" letter-spacing="1" fill="#4dd8ff" fill-opacity="0.8">{ticker}   ◆   {ticker}
-<animate attributeName="x" from="880" to="-2400" dur="40s" repeatCount="indefinite"/></text></g>
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{MONO}" role="img" aria-label="Exploits caught by the Teohumble honeypot">
+<defs>{holo_defs(W, H)}
+  <clipPath id="tkc"><rect x="26" y="264" width="848" height="24" rx="12"/></clipPath>
+  <linearGradient id="tkl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#04122c"/><stop offset="1" stop-color="#04122c" stop-opacity="0"/></linearGradient>
+  <linearGradient id="tkr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#04122c" stop-opacity="0"/><stop offset="1" stop-color="#04122c"/></linearGradient>
+</defs>
+<g clip-path="url(#card)"><rect width="{W}" height="{H}" fill="url(#bg)"/>{holo_bokeh(W, H, 20, H)}</g>
+<rect x="0.75" y="0.75" width="{W - 1.5}" height="{H - 1.5}" rx="13.5" fill="none" stroke="{H_C1}" stroke-opacity="0.45"/>
+<circle cx="32" cy="32" r="4.5" fill="#ff6b8a" filter="url(#glow)"><animate attributeName="opacity" values="1;0.3;1" dur="1.1s" repeatCount="indefinite"/></circle>
+<circle cx="32" cy="32" r="4.5" fill="none" stroke="#ff6b8a"><animate attributeName="r" values="4.5;11" dur="1.6s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values="0.8;0" dur="1.6s" repeatCount="indefinite"/></circle>
+<text x="46" y="38" font-family="{H_SANS}" font-size="17" font-weight="800" fill="url(#gtitle)" filter="url(#tglow)">Caught in the wild · {len(d["exploits"])} exploit labels</text>
+<text x="876" y="37" text-anchor="end" font-size="9.5" fill="{H_C2}" fill-opacity="0.75">top 12 · bar = hits (log) · 7 days</text>
+{"".join(tiles)}
+<rect x="24" y="264" width="852" height="24" rx="12" fill="url(#glass)" stroke="{H_C2}" stroke-opacity="0.35"/>
+<g clip-path="url(#tkc)"><g><text x="880" y="280" font-size="10.5" letter-spacing="1" fill="{H_C2}">{ticker}   ◆   {ticker}</text>
+<animateTransform attributeName="transform" type="translate" from="0 0" to="-3280 0" dur="45s" repeatCount="indefinite"/></g>
+<rect x="26" y="264" width="60" height="24" fill="url(#tkl)"/><rect x="814" y="264" width="60" height="24" fill="url(#tkr)"/></g>
 </svg>
 '''
 
@@ -589,7 +609,8 @@ def holo_streak(uid, x1, y1, x2, y2, bend=14, w=1.4, op=0.85):
     grad = (f'<linearGradient id="{uid}" gradientUnits="userSpaceOnUse" x1="{x1}" y1="0" x2="{x2}" y2="0">'
             f'<stop offset="0" stop-color="{H_C2}" stop-opacity="0"/><stop offset="0.2" stop-color="{H_C2}" stop-opacity="{op}"/>'
             f'<stop offset="0.8" stop-color="{H_C2}" stop-opacity="{op}"/><stop offset="1" stop-color="{H_C2}" stop-opacity="0"/></linearGradient>')
-    return dd, grad + f'<path d="{dd}" fill="none" stroke="url(#{uid})" stroke-width="{w}" stroke-linecap="round" filter="url(#glow)"/>'
+    return dd, (grad + f'<path d="{dd}" fill="none" stroke="url(#{uid})" stroke-width="{w * 4:.1f}" stroke-opacity="0.18" stroke-linecap="round"/>'
+                f'<path d="{dd}" fill="none" stroke="url(#{uid})" stroke-width="{w}" stroke-linecap="round"/>')
 
 
 def holo_spark(path, dur, begin):
@@ -1046,8 +1067,42 @@ def stamp(svg):
     return svg.replace("</svg>", mark + "</svg>", 1) if "</svg>" in svg else svg
 
 
+# ── Performance pass: no blur filters on moving elements (they cause FPS drops) ──
+import xml.etree.ElementTree as ET
+
+SVG_NS = "http://www.w3.org/2000/svg"
+ANIM = {f"{{{SVG_NS}}}{t}" for t in ("animate", "animateTransform", "animateMotion", "set")}
+CHEAP_GLOW = ('<filter id="glow" x="-50%" y="-50%" width="200%" height="200%">'
+              '<feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="b"/>'
+              '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>')
+
+
+def lite(svg):
+    ET.register_namespace("", SVG_NS)
+    ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
+    root = ET.fromstring(svg)
+    removed = 0
+
+    def walk(el, animated_parent):
+        nonlocal removed
+        kids = list(el)
+        self_anim = any(k.tag in ANIM for k in kids)
+        moving = animated_parent or self_anim
+        if "filter" in el.attrib and el.tag != f"{{{SVG_NS}}}filter":
+            if moving or any(d.tag in ANIM for d in el.iter()):
+                del el.attrib["filter"]
+                removed += 1
+        for k in kids:
+            walk(k, moving)
+    walk(root, False)
+    out = ET.tostring(root, encoding="unicode")
+    out = re.sub(r'<filter id="glow"[^>]*>.*?</filter>', CHEAP_GLOW, out, count=1, flags=re.S)
+    return out + "\n", removed
+
+
 def save_svg(name, svg):
-    open(name, "w", encoding="utf-8").write(stamp(svg))
+    out, _ = lite(stamp(svg))
+    open(name, "w", encoding="utf-8").write(out)
 
 # ── Guard: the public feed must not expose operational details (P0, 2026-12-14) ──
 # Field names that must never appear anywhere in the public /api/stats response. If one shows up,

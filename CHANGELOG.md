@@ -27,13 +27,6 @@
   sessions with high scores next to reputation labels; being checked in the private engine.
 - Bitcoin section heading and alt text now say **3 of 43 manifests confirmed**.
 
-### Design: flat 2D, no fake 3D
-- Redrawn in one flat 2D style (flat fills, thin borders, line icons, flowing dashed connectors; no spheres,
-  isometric boxes, glass gradients, glow or starfields): `architecture.svg`, `teosec-ops.svg`, `teosec-stack.svg`,
-  `bitcoin-proof.svg`, `header.svg`, `pipeline.svg`, the four intel cards, and `globe.svg`, which is now a flat
-  world map instead of a rotating globe. Same content, numbers and claims; `teosec-pq.svg`, `live.svg` and `catches.svg`
-  were already 2D and are unchanged.
-
 ### New documents
 - `PRECISION.md`: blind-review procedure for the false-positive rate (random 100–300 sessions ≥ 80, Wilson 95% CI).
   Results table is empty on purpose: nothing has been measured yet.

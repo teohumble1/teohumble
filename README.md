@@ -124,7 +124,7 @@ Honeypot evidence manifests are hashed (SHA-256) and anchored to the **Bitcoin b
 
 ## 📡 Honeypot network — live
 
-<img src="globe.svg" width="100%" alt="Rotating Earth: where attacks come from"/>
+<img src="globe.svg" width="100%" alt="World map: where attacks come from"/>
 
 <img src="live.svg" width="100%" alt="Live honeypot telemetry"/>
 

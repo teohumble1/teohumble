@@ -36,8 +36,13 @@ They show the live record format with made-up values. **They are illustrative, n
   Planned: publish `severity` and `confidence` separately.
 - **No per-verdict explanation yet.** Labels show *what* was seen, but not *how much* each label contributed.
 - **False-positive rate: not yet measured.** No precision figure is published, because none has been measured.
-  Planned method: each month, hand-review a random sample of sessions scored ≥ 80 and publish the measured
-  precision together with the sample size. A number will appear here only after it has really been measured.
+  The review procedure and an empty results table are in [`PRECISION.md`](PRECISION.md). A number will appear
+  there only after a sample has really been hand-reviewed.
+- **Reputation vs. behaviour (under review, 2026-12-14).** Some public AbuseIPDB reports show a high score for a
+  session whose only behaviour label is `recon-banner-grab`, next to reputation labels such as `known-attacker`.
+  §2 says reputation is context, not evidence. Whether reputation currently raises the score (and whether the
+  score sent to AbuseIPDB differs from the internal one) is being checked. If it does, this page will describe
+  it in general terms and publish the behaviour-only score and high-threat counts next to the current ones.
 - **New exploits** may first appear under a generic label (`cmd-injection`, `webshell-drop`) until a specific
   signature exists.
 - **Shared infrastructure:** a source IP may be a hijacked device or a shared cloud address, so a high

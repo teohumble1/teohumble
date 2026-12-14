@@ -5,7 +5,7 @@
    "id": "attack_sessions_7d",
    "value": 2781880,
    "window": "7d",
-   "definition": "Sessions classified as attacks (misdirected traffic excluded)",
+   "definition": "All sessions except misdirected traffic. Includes low-score scans and banner grabs, so not every one is a confirmed attack. Shown as 'sessions (misdirected traffic excluded)'",
    "source": "live-api",
    "verification": "AGGREGATE",
    "as_of": "2026-12-07T17:43:44"
@@ -113,7 +113,7 @@
    "id": "exploit_families_7d",
    "value": 35,
    "window": "7d",
-   "definition": "Distinct exploit labels seen",
+   "definition": "Distinct exploit labels seen (labels, not malware families; many are generic behaviour labels without a CVE). Id kept for compatibility",
    "source": "live-api",
    "verification": "AGGREGATE",
    "as_of": "2026-12-07T17:43:44"
@@ -158,11 +158,21 @@
    "id": "abuseipdb_ips_reported",
    "value": 141,
    "window": "all-time",
-   "definition": "IPs reported, as shown on the official AbuseIPDB contributor badge",
+   "definition": "IPs reported by AbuseIPDB account 336362, as shown on its official contributor badge",
    "source": "platform-page",
    "verification": "PUBLIC",
-   "as_of": "live",
-   "link": "https://www.abuseipdb.com/contributor/336362.svg"
+   "as_of": "2026-12-14T05:58:50Z",
+   "link": "https://www.abuseipdb.com/user/336362"
+  },
+  {
+   "id": "abuseipdb_ips_reported_acc2",
+   "value": 10741,
+   "window": "all-time",
+   "definition": "IPs reported by AbuseIPDB account 341252, as shown on its official contributor badge. Not summed with account 1: overlap between the accounts has not been checked",
+   "source": "platform-page",
+   "verification": "PUBLIC",
+   "as_of": "2026-12-14T05:58:50Z",
+   "link": "https://www.abuseipdb.com/user/341252"
   },
   {
    "id": "threatfox_iocs",
@@ -171,7 +181,7 @@
    "definition": "Distinct IOCs listed under ThreatFox tag Teohumble (all reported by account teohumble)",
    "source": "platform-page",
    "verification": "PUBLIC",
-   "as_of": "live",
+   "as_of": "2026-12-14T05:58:50Z",
    "link": "https://threatfox.abuse.ch/browse/tag/Teohumble/"
   },
   {
@@ -181,7 +191,7 @@
    "definition": "Sightings under ThreatFox tag Teohumble",
    "source": "platform-page",
    "verification": "PUBLIC",
-   "as_of": "live",
+   "as_of": "2026-12-14T05:58:50Z",
    "link": "https://threatfox.abuse.ch/browse/tag/Teohumble/"
   },
   {
@@ -195,6 +205,6 @@
    "link": null
   }
  ],
- "about_suggested": "🛡️ Teohumble: honeypot network & threat intel, run from teosec, my hardened Linux workstation (PQ-hybrid crypto). 53M+ sessions captured, 35 exploit families in 7 days. Free link/IP checker. Reporting to AbuseIPDB (141 IPs), ThreatFox (212 malware IOCs), ChongLuaDao.vn (5,198 scam reports). Open data, CC BY-NC.",
+ "about_suggested": "🛡️ Teohumble: honeypot network & threat intel, run from teosec, my hardened Linux workstation (PQ-hybrid crypto). 53M+ sessions captured, 35 exploit labels in 7 days. Free link/IP checker. Reporting to AbuseIPDB (10,741 + 141 IPs, 2 accounts), ThreatFox (212 malware IOCs), ChongLuaDao.vn (5,198 scam reports). Open data, CC BY-NC.",
  "rules": "Public numbers come only from this file. PUBLIC = shown by the platform itself; AGGREGATE = computed from the honeypot's public aggregate feed; SELF-REPORTED = owner's count without a public page."
 }

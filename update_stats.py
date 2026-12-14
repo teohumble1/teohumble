@@ -83,87 +83,87 @@ def esc(s):
 
 
 def live_svg(d):
-    """Animated 'LIVE' card in the intel-card style: stat tiles, 48h sparkline, top ports.
-    Pure SVG/SMIL, no JS. Everything is visible even where SMIL doesn't run."""
+    """Holographic LIVE telemetry: glass stat tiles, holo 48h chart with a scanning light, glowing service bars."""
     t, i = d["totals"], d["iocs"]
     W, H = 900, 330
-    CY, TX, GR, RD, YL = "#4dd8ff", "#e8fdff", "#5ee7a0", "#ff5f7a", "#ffcd64"
-    tiles = [("SESSIONS · 7D", n(t["attack_sessions"]), TX, CY),  # misdirected excluded; not all are attacks
-             ("SOURCE IPS · 7D", n(t["ips"]), TX, CY),
-             ("HIGH THREAT ≥80", n(t["high"]), "#ff8fa3", RD),
-             ("ALL-TIME SESSIONS", n(t["all_time_sessions"]), "#9beeff", "#b18cff"),
-             ("MALWARE SAMPLES", n(i["samples"]), YL, YL),
-             ("CREDS ATTEMPTED", n(i["creds"]), TX, GR)]
-    o = []
+    RD, GR, YL, PU = "#ff6b8a", "#5ee7a0", "#ffc857", "#b18cff"
+    tiles = [("SESSIONS · 7D", t["attack_sessions"], H_C2),  # misdirected excluded; not all are attacks
+             ("SOURCE IPS · 7D", t["ips"], H_C2),
+             ("HIGH THREAT ≥80", t["high"], RD),
+             ("ALL-TIME SESSIONS", t["all_time_sessions"], PU),
+             ("MALWARE SAMPLES", i["samples"], YL),
+             ("CREDS ATTEMPTED", i["creds"], GR)]
+    o = [holo_bokeh(W, H, 22, H)]
     a = o.append
-    for k, (label, val, col, acc) in enumerate(tiles):
-        x, y = 30 + (k % 3) * 140, 66 + (k // 3) * 74
-        b = f"{0.12 * k:.2f}s"
-        a(f'<g><animate attributeName="opacity" values="0;1" dur="0.6s" begin="{b}"/>'
-          f'<rect x="{x}" y="{y}" width="130" height="64" rx="7" fill="{acc}" fill-opacity="0.06" stroke="{acc}" stroke-opacity="0.35"/>'
-          f'<rect x="{x}" y="{y + 10}" width="3" height="44" rx="1.5" fill="{acc}" filter="url(#gl)"/>'
-          f'<text x="{x + 14}" y="{y + 22}" font-size="8.5" letter-spacing="1" fill="{acc}" fill-opacity="0.85"{' textLength="106" lengthAdjust="spacingAndGlyphs"' if len(label) * 8.5 * 0.64 + len(label) > 106 else ''}>{label}</text>'
-          f'<text x="{x + 14}" y="{y + 49}" font-size="{19 if len(val) <= 8 else 16}" font-weight="700" fill="{col}">{val}</text></g>')
-
-    # 48h sparkline (drop the current, partial hour)
+    a(f'<g fill="none" stroke="{H_C1}" stroke-opacity="0.08">' + "".join(
+        f'<path d="M{20 + k * 120} {300 - (k * 31) % 60} h{24 + k % 3 * 10} l10 -10 h{30 + (k * 7) % 25}"/>' for k in range(7)) + '</g>')
+    for k, (label, val, acc) in enumerate(tiles):
+        x, y = 26 + (k % 3) * 142, 62 + (k // 3) * 76
+        v = n(val)
+        a(f'<rect x="{x}" y="{y}" width="132" height="66" rx="8" fill="url(#glass)" stroke="{acc}" stroke-opacity="0.5"/>'
+          f'<path d="M{x} {y + 11} V{y + 8} A8 8 0 0 1 {x + 8} {y} H{x + 26}" fill="none" stroke="#fff" stroke-opacity="0.85" stroke-width="1.3"/>'
+          f'<circle cx="{x + 118}" cy="{y + 14}" r="3" fill="{acc}" filter="url(#glow)"><animate attributeName="opacity" values="1;0.3;1" dur="{1.8 + 0.2 * k:.1f}s" repeatCount="indefinite"/></circle>'
+          f'<text x="{x + 12}" y="{y + 20}" font-size="8.2" font-weight="700" letter-spacing="1.2" fill="{acc}"'
+          f'{" textLength=" + chr(34) + "96" + chr(34) + " lengthAdjust=" + chr(34) + "spacingAndGlyphs" + chr(34) if len(label) > 14 else ""}>{label}</text>'
+          f'<text x="{x + 11}" y="{y + 50}" font-family="{H_SANS}" font-size="{21 if len(v) <= 8 else 17}" font-weight="800" fill="url(#gnum)" filter="url(#tglow)">{v}</text>')
+    # holo chart panel (48h, current partial hour dropped)
     tl = [c for _, c in d.get("timeline", [])][:-1] or [0, 0]
-    x0, x1, y0, y1 = 480, 870, 82, 196
+    x0, x1, y0, y1 = 478, 872, 92, 196
+    a(f'<rect x="462" y="58" width="420" height="160" rx="10" fill="url(#glass)" stroke="{H_C2}" stroke-opacity="0.4"/>'
+      f'<path d="M462 70 V67 A9 9 0 0 1 471 58 H496" fill="none" stroke="#fff" stroke-opacity="0.85" stroke-width="1.3"/>')
     top = max(tl) or 1
     pts = [(x0 + (x1 - x0) * k / max(1, len(tl) - 1), y1 - (y1 - y0) * v / top) for k, v in enumerate(tl)]
     line = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
     pk = max(range(len(tl)), key=lambda k: tl[k])
     px, py = pts[pk]
-    a(f'<text x="{x0}" y="66" font-size="9.5" letter-spacing="2" fill="{CY}" fill-opacity="0.8">SESSIONS / HOUR · LAST 48H</text>')
-    for g in range(4):
-        gy = y0 + (y1 - y0) * g / 3
-        a(f'<line x1="{x0}" y1="{gy:.0f}" x2="{x1}" y2="{gy:.0f}" stroke="{CY}" stroke-opacity="0.08"/>')
+    a(f'<text x="{x0}" y="78" font-size="9.5" font-weight="700" letter-spacing="2" fill="{H_C2}">SESSIONS / HOUR · LAST 48H</text>')
+    a('<g fill="' + H_C1 + '" fill-opacity="0.35">' + "".join(
+        f'<circle cx="{x0 + (x1 - x0) * gx / 24:.1f}" cy="{y0 + (y1 - y0) * gy / 4:.1f}" r="0.9"/>' for gx in range(25) for gy in range(5)) + '</g>')
     a(f'<polygon points="{x0},{y1} {line} {x1},{y1}" fill="url(#area)"/>')
-    a(f'<polyline points="{line}" fill="none" stroke="{CY}" stroke-width="1.8" stroke-linejoin="round" filter="url(#gl)" '
-      f'stroke-dasharray="1400" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="1400;0" dur="2s"/></polyline>')
-    a(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3.5" fill="{RD}" filter="url(#gl)"><animate attributeName="r" values="3.5;6;3.5" dur="1.6s" repeatCount="indefinite"/></circle>'
-      f'<text x="{min(px + 8, x1 - 70):.1f}" y="{max(py - 6, y0 + 8):.1f}" font-size="9.5" fill="#ff8fa3">peak {n(tl[pk])}/h</text>')
-    a(f'<circle r="3" fill="{TX}" filter="url(#gl)"><animateMotion dur="6s" repeatCount="indefinite" path="M{line.replace(" ", " L")}"/></circle>')
-    a(f'<text x="{x0}" y="{y1 + 14}" font-size="8.5" fill="{CY}" fill-opacity="0.5">-48h</text>'
-      f'<text x="{x1}" y="{y1 + 14}" font-size="8.5" text-anchor="end" fill="{CY}" fill-opacity="0.5">now</text>')
-
-    # top ports strip
+    a(f'<polyline points="{line}" fill="none" stroke="{H_C2}" stroke-opacity="0.35" stroke-width="6" stroke-linejoin="round" filter="url(#soft)"/>')
+    a(f'<polyline points="{line}" fill="none" stroke="url(#lineg)" stroke-width="1.9" stroke-linejoin="round" filter="url(#glow)"/>')
+    # scanning light sweeping across the chart
+    a(f'<rect x="{x0}" y="{y0 - 6}" width="2" height="{y1 - y0 + 6}" fill="#fff" fill-opacity="0.55" filter="url(#glow)">'
+      f'<animate attributeName="x" values="{x0};{x1}" dur="5s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines="0.45 0 0.55 1"/>'
+      f'<animate attributeName="fill-opacity" values="0;0.55;0.55;0" keyTimes="0;0.1;0.9;1" dur="5s" repeatCount="indefinite"/></rect>')
+    a(holo_spark("M" + line.replace(" ", " L"), 6, "0s"))
+    a(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="4" fill="{RD}" filter="url(#glow)"/>'
+      f'<circle cx="{px:.1f}" cy="{py:.1f}" r="4" fill="none" stroke="{RD}" stroke-width="1.4"><animate attributeName="r" values="4;14" dur="2s" repeatCount="indefinite"/>'
+      f'<animate attributeName="stroke-opacity" values="0.9;0" dur="2s" repeatCount="indefinite"/></circle>')
+    lx = min(px + 10, x1 - 96)
+    a(f'<rect x="{lx:.1f}" y="{max(py - 18, y0 - 8):.1f}" width="96" height="17" rx="8.5" fill="{RD}" fill-opacity="0.14" stroke="{RD}" stroke-opacity="0.6"/>'
+      f'<text x="{lx + 48:.1f}" y="{max(py - 18, y0 - 8) + 12:.1f}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffb3c2">peak {n(tl[pk])}/h</text>')
+    a(f'<text x="{x0}" y="{y1 + 14}" font-size="8.5" fill="{H_C2}" fill-opacity="0.6">-48h</text>'
+      f'<text x="{x1}" y="{y1 + 14}" font-size="8.5" text-anchor="end" fill="{H_C2}" fill-opacity="0.6">now</text>')
+    # glowing service bars
     ports = d["ports"][:5]
     pt = max((c for _, c in ports), default=1) or 1
-    a(f'<text x="30" y="236" font-size="9.5" letter-spacing="2" fill="{CY}" fill-opacity="0.8">MOST TARGETED SERVICES · 7D</text>')
+    a(f'<text x="26" y="242" font-size="9.5" font-weight="700" letter-spacing="2" fill="{H_C2}">MOST TARGETED SERVICES · 7D</text>')
     for k, (p, c) in enumerate(ports):
-        x, y = 30 + k * 170, 248
-        w = max(4, int(150 * c / pt))
-        name = esc(svc(p))
-        a(f'<rect x="{x}" y="{y}" width="160" height="52" rx="7" fill="{CY}" fill-opacity="0.05" stroke="{CY}" stroke-opacity="0.25"/>'
-          f'<text x="{x + 10}" y="{y + 18}" font-size="11" font-weight="700" fill="{TX}">{name}</text>'
-          f'<text x="{x + 150}" y="{y + 18}" font-size="10" text-anchor="end" fill="#9beeff">{n(c)}</text>'
-          f'<rect x="{x + 5}" y="{y + 32}" width="150" height="6" rx="3" fill="{CY}" fill-opacity="0.12"/>'
-          f'<rect x="{x + 5}" y="{y + 32}" width="{w}" height="6" rx="3" fill="url(#bar)" filter="url(#gl)">'
-          f'<animate attributeName="width" values="0;{w}" dur="1.2s" begin="{0.3 + 0.15 * k:.2f}s"/></rect>')
-
+        x, y = 26 + k * 172, 252
+        w = max(4, int(144 * c / pt))
+        a(f'<rect x="{x}" y="{y}" width="162" height="54" rx="8" fill="url(#glass)" stroke="{H_C2}" stroke-opacity="0.35"/>'
+          f'<text x="{x + 10}" y="{y + 19}" font-family="{H_SANS}" font-size="12" font-weight="700" fill="#f2fbff">{esc(svc(p))}</text>'
+          f'<text x="{x + 152}" y="{y + 19}" font-size="10" text-anchor="end" fill="#cfefff">{n(c)}</text>'
+          f'<rect x="{x + 9}" y="{y + 33}" width="144" height="6" rx="3" fill="{H_C1}" fill-opacity="0.14"/>'
+          f'<rect x="{x + 9}" y="{y + 33}" width="{w}" height="6" rx="3" fill="url(#bar)" filter="url(#glow)"/>'
+          f'<rect x="{x + 9}" y="{y + 33}" width="18" height="6" rx="3" fill="#fff" fill-opacity="0.5">'
+          f'<animate attributeName="x" values="{x + 9};{x + 9 + max(0, w - 18)}" dur="{2.4 + 0.3 * k:.1f}s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines="0.45 0 0.55 1"/>'
+          f'<animate attributeName="fill-opacity" values="0;0.5;0" dur="{2.4 + 0.3 * k:.1f}s" repeatCount="indefinite"/></rect>')
     gen = esc(d.get("generated", ""))[:16].replace("T", " ")
-    scan = "".join(f'<line x1="0" y1="{y}" x2="{W}" y2="{y}"/>' for y in range(0, H, 6))
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{MONO}" role="img" aria-label="Teohumble honeypot live stats">
-<defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#030812"/><stop offset="1" stop-color="#071c33"/></linearGradient>
-  <linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{CY}" stop-opacity="0.35"/><stop offset="1" stop-color="{CY}" stop-opacity="0"/></linearGradient>
-  <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f8fff"/><stop offset="1" stop-color="{CY}"/></linearGradient>
-  <linearGradient id="sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-  <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  <clipPath id="card"><rect width="{W}" height="{H}" rx="14"/></clipPath>
+<defs>{holo_defs(W, H)}
+  <linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{H_C2}" stop-opacity="0.4"/><stop offset="1" stop-color="{H_C1}" stop-opacity="0"/></linearGradient>
+  <linearGradient id="lineg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{H_C1}"/><stop offset="0.6" stop-color="{H_C2}"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+  <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f7fff"/><stop offset="1" stop-color="{H_C2}"/></linearGradient>
 </defs>
-<g clip-path="url(#card)">
-<rect width="{W}" height="{H}" fill="url(#bg)"/>
-<g stroke="{CY}" stroke-opacity="0.05">{scan}</g>
-<rect x="-200" y="0" width="160" height="{H}" fill="url(#sh)" transform="skewX(-20)"><animate attributeName="x" values="-200;1100" dur="6s" repeatCount="indefinite"/></rect>
-</g>
-<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="13" fill="none" stroke="{CY}" stroke-opacity="0.45"/>
-<g stroke="{CY}" stroke-width="3" fill="none" filter="url(#gl)"><path d="M10 30 V10 H30"/><path d="M{W - 30} 10 H{W - 10} V30"/><path d="M{W - 10} {H - 30} V{H - 10} H{W - 30}"/><path d="M30 {H - 10} H10 V{H - 30}"/></g>
-<circle cx="36" cy="36" r="5" fill="{GR}" filter="url(#gl)"><animate attributeName="opacity" values="1;0.25;1" dur="1.4s" repeatCount="indefinite"/></circle>
-<text x="50" y="41" font-size="13" letter-spacing="3" fill="{GR}">LIVE · HONEYPOT TELEMETRY</text>
-<text x="{W - 30}" y="41" font-size="10" text-anchor="end" fill="{CY}" fill-opacity="0.6">updated {gen} UTC</text>
-<line x1="455" y1="62" x2="455" y2="206" stroke="{CY}" stroke-opacity="0.15"/>
-{"".join(o)}
+<g clip-path="url(#card)"><rect width="{W}" height="{H}" fill="url(#bg)"/>{"".join(o[:2])}</g>
+<rect x="0.75" y="0.75" width="{W - 1.5}" height="{H - 1.5}" rx="13.5" fill="none" stroke="{H_C1}" stroke-opacity="0.45"/>
+<circle cx="32" cy="32" r="4.5" fill="{GR}" filter="url(#glow)"><animate attributeName="opacity" values="1;0.3;1" dur="1.6s" repeatCount="indefinite"/></circle>
+<circle cx="32" cy="32" r="4.5" fill="none" stroke="{GR}"><animate attributeName="r" values="4.5;11" dur="1.6s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values="0.8;0" dur="1.6s" repeatCount="indefinite"/></circle>
+<text x="46" y="38" font-family="{H_SANS}" font-size="17" font-weight="800" letter-spacing="0.5" fill="url(#gtitle)" filter="url(#tglow)">LIVE · Honeypot telemetry</text>
+<text x="{W - 24}" y="37" font-size="10" text-anchor="end" fill="{H_C2}" fill-opacity="0.75">updated {gen} UTC</text>
+{"".join(o[2:])}
 </svg>
 '''
 
@@ -362,12 +362,12 @@ CENTROID = {  # country → (lat, lon); unknown codes are simply not drawn
 
 
 def globe_svg(d, frames=72, dur=40, tilt=20):
-    """Tilted orthographic Earth spinning west→east, pure SVG/SMIL.
+    """Holographic Earth spinning west→east (pure SVG/SMIL) on a glowing platform, with a glass HUD country list.
     Each 3° meridian column is one group; its projection is the affine map
     x = sin(A)·u, y = sin(φ)cos(A)·u − cos(φ)·v  (u = cos lat, v = sin lat, A = lon + θ),
     written as scale(sin A, 1)·skewY(atan(sin φ cos A)). Dots are zero-length round-capped
     strokes with vector-effect=non-scaling-stroke, so they stay round while the column squashes."""
-    CX, CY, R = 215, 200, 158
+    CX, CY, R = 215, 188, 140
     ph = math.radians(tilt)
     sp, cp = math.sin(ph), math.cos(ph)
     ks = range(frames + 1)
@@ -409,78 +409,66 @@ def globe_svg(d, frames=72, dur=40, tilt=20):
         xs = ";".join(f"{x:.1f}" for x, _, _ in P)
         ys = ";".join(f"{y:.1f}" for _, y, _ in P)
         op = ";".join(("1" if z > 0.05 else "0") for _, _, z in P)
-        s = 2.5 + 5.5 * math.sqrt(v / top)
+        s = 2.5 + 5 * math.sqrt(v / top)
         b = f"{(k * 0.37) % 2:.2f}s"
         mv = (f'<animate attributeName="cx" values="{xs}" dur="{dur}s" repeatCount="indefinite"/>'
               f'<animate attributeName="cy" values="{ys}" dur="{dur}s" repeatCount="indefinite"/>')
         hits.append(
             f'<g opacity="0"><animate attributeName="opacity" values="{op}" dur="{dur}s" repeatCount="indefinite" calcMode="discrete"/>'
-            f'<circle r="{s:.1f}" fill="#ff5f7a" filter="url(#gl)">{mv}</circle>'
-            f'<circle r="{s:.1f}" fill="none" stroke="#ff8fa3" stroke-width="1.6">{mv}'
-            f'<animate attributeName="r" values="{s:.1f};{s * 3.4:.1f}" dur="2s" begin="{b}" repeatCount="indefinite"/>'
-            f'<animate attributeName="stroke-opacity" values="0.9;0" dur="2s" begin="{b}" repeatCount="indefinite"/></circle></g>')
+            f'<circle r="{s * 2.4:.1f}" fill="#ff6b8a" fill-opacity="0.25" filter="url(#soft)">{mv}</circle>'
+            f'<circle r="{s:.1f}" fill="#ff6b8a" filter="url(#glow)">{mv}</circle>'
+            f'<circle r="{s:.1f}" fill="none" stroke="#ffb3c2" stroke-width="1.4">{mv}'
+            f'<animate attributeName="r" values="{s:.1f};{s * 3.4:.1f}" dur="2.2s" begin="{b}" repeatCount="indefinite"/>'
+            f'<animate attributeName="stroke-opacity" values="0.9;0" dur="2.2s" begin="{b}" repeatCount="indefinite"/></circle></g>')
 
-    # static graticule: latitude circles are fixed ellipses under rotation about the polar axis
     grat = []
     for lat in (-60, -30, 0, 30, 60):
         la = math.radians(lat)
         grat.append(f'<ellipse cx="0" cy="{-R * cp * math.sin(la):.1f}" rx="{R * math.cos(la):.1f}" ry="{R * sp * math.cos(la):.1f}"/>')
-    pole = f'<line x1="0" y1="{-R * cp - 22:.1f}" x2="0" y2="{R * cp + 22:.1f}"/>'
+    pole = f'<line x1="0" y1="{-R * cp - 18:.1f}" x2="0" y2="{R * cp + 18:.1f}"/>'
 
     legend = []
     for k, (c, v) in enumerate(countries[:6]):
-        y = 118 + k * 38
-        w = max(6, int(290 * v / top))
+        y = 112 + k * 38
+        w = max(6, int(258 * v / top))
         legend.append(
-            f'<text x="452" y="{y + 13}" font-size="11" fill="#4dd8ff" fill-opacity="0.5">{k + 1:02d}</text>'
-            f'<text x="480" y="{y + 13}" font-size="14" font-weight="700" fill="#e8fdff">{esc(c)}</text>'
-            f'<rect x="516" y="{y + 1}" width="290" height="14" rx="3" fill="#ff5f7a" fill-opacity="0.08"/>'
-            f'<rect x="516" y="{y + 1}" height="14" rx="3" width="{w}" fill="url(#hb)" fill-opacity="{1 - 0.1 * k:.2f}" filter="url(#gl)">'
-            f'<animate attributeName="width" values="0;{w}" dur="1.2s" begin="{0.2 + 0.15 * k:.2f}s"/></rect>'
-            f'<text x="866" y="{y + 13}" font-size="12" text-anchor="end" fill="#9beeff">{n(v)}</text>')
+            f'<text x="470" y="{y + 12}" font-size="10.5" fill="{H_C2}" fill-opacity="0.6">{k + 1:02d}</text>'
+            f'<text x="496" y="{y + 13}" font-family="{H_SANS}" font-size="15" font-weight="800" fill="#f2fbff" filter="url(#tglow)">{esc(c)}</text>'
+            f'<rect x="534" y="{y + 2}" width="258" height="10" rx="5" fill="#ff6b8a" fill-opacity="0.1"/>'
+            f'<rect x="534" y="{y + 2}" width="{w}" height="10" rx="5" fill="url(#hb)" fill-opacity="{1 - 0.1 * k:.2f}" filter="url(#glow)"/>'
+            f'<rect x="534" y="{y + 2}" width="16" height="10" rx="5" fill="#fff" fill-opacity="0">'
+            f'<animate attributeName="x" values="534;{534 + max(0, w - 16)}" dur="{2.6 + 0.25 * k:.2f}s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines="0.45 0 0.55 1"/>'
+            f'<animate attributeName="fill-opacity" values="0;0.55;0" dur="{2.6 + 0.25 * k:.2f}s" repeatCount="indefinite"/></rect>'
+            f'<text x="872" y="{y + 12}" font-size="11.5" text-anchor="end" fill="#f2fbff">{n(v)}</text>')
 
     W, H = 900, 400
-    stars = "".join(f'<circle cx="{(37 * k * k + 91 * k) % 420 + 10}" cy="{(53 * k + 17 * k * k) % 380 + 10}" r="{0.6 + (k % 3) * 0.35:.2f}">'
-                    f'<animate attributeName="opacity" values="0.2;0.9;0.2" dur="{3 + k % 4}s" begin="{k % 5 * 0.6:.1f}s" repeatCount="indefinite"/></circle>'
-                    for k in range(1, 40))
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{MONO}" role="img" aria-label="Rotating Earth with attack sources">
-<defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#030812"/><stop offset="1" stop-color="#071c33"/></linearGradient>
-  <radialGradient id="sea" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#0f4a7d"/><stop offset="0.55" stop-color="#082a4d"/><stop offset="1" stop-color="#020a16"/></radialGradient>
-  <radialGradient id="atm" cx="0.5" cy="0.5" r="0.5"><stop offset="0.80" stop-color="#4dd8ff" stop-opacity="0.45"/><stop offset="0.88" stop-color="#4dd8ff" stop-opacity="0.15"/><stop offset="1" stop-color="#4dd8ff" stop-opacity="0"/></radialGradient>
-  <radialGradient id="shine" cx="0.32" cy="0.25" r="0.5"><stop offset="0" stop-color="#bff4ff" stop-opacity="0.22"/><stop offset="1" stop-color="#bff4ff" stop-opacity="0"/></radialGradient>
-  <radialGradient id="night" cx="0.78" cy="0.72" r="0.75"><stop offset="0.35" stop-color="#000" stop-opacity="0.6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-  <radialGradient id="rim" cx="0.5" cy="0.5" r="0.5"><stop offset="0.82" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient>
-  <linearGradient id="hb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff2e63"/><stop offset="1" stop-color="#ff8fa3"/></linearGradient>
-  <filter id="gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  <clipPath id="card"><rect width="{W}" height="{H}" rx="14"/></clipPath>
+    orbit = f"M{R + 38} 0 A{R + 38} {(R + 38) * 0.22:.0f} 0 1 1 -{R + 38} 0 A{R + 38} {(R + 38) * 0.22:.0f} 0 1 1 {R + 38} 0"
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{MONO}" role="img" aria-label="Rotating holographic Earth with attack sources">
+<defs>{holo_defs(W, H)}
+  <radialGradient id="sea" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#04163a" stop-opacity="0.92"/><stop offset="0.82" stop-color="#062456" stop-opacity="0.9"/><stop offset="1" stop-color="{H_C1}" stop-opacity="0.55"/></radialGradient>
+  <radialGradient id="atm" cx="0.5" cy="0.5" r="0.5"><stop offset="0.78" stop-color="{H_C1}" stop-opacity="0.4"/><stop offset="0.88" stop-color="{H_C1}" stop-opacity="0.12"/><stop offset="1" stop-color="{H_C1}" stop-opacity="0"/></radialGradient>
+  <linearGradient id="hb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff2e63"/><stop offset="1" stop-color="#ffb3c2"/></linearGradient>
 </defs>
-<g clip-path="url(#card)">
-<rect width="{W}" height="{H}" fill="url(#bg)"/>
-<g stroke="#4dd8ff" stroke-opacity="0.04">{"".join(f'<line x1="0" y1="{y}" x2="{W}" y2="{y}"/>' for y in range(0, H, 6))}</g>
-<g fill="#cfefff">{stars}</g>
-</g>
-<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="13" fill="none" stroke="#4dd8ff" stroke-opacity="0.45"/>
-<g stroke="#4dd8ff" stroke-width="3" fill="none" filter="url(#gl)"><path d="M10 30 V10 H30"/><path d="M{W - 30} 10 H{W - 10} V30"/><path d="M{W - 10} {H - 30} V{H - 10} H{W - 30}"/><path d="M30 {H - 10} H10 V{H - 30}"/></g>
+<g clip-path="url(#card)"><rect width="{W}" height="{H}" fill="url(#bg)"/>{holo_bokeh(W, H, 24, H)}
+{holo_platform(CX, CY + R + 22, R * 0.95, 20)}
 <g transform="translate({CX} {CY})">
   <circle r="{R + 30}" fill="url(#atm)"><animate attributeName="r" values="{R + 26};{R + 34};{R + 26}" dur="6s" repeatCount="indefinite"/></circle>
-  <g transform="rotate(-16)" fill="none" stroke="#4dd8ff" stroke-opacity="0.35">
-    <ellipse rx="{R + 42}" ry="{(R + 42) * 0.22:.0f}" stroke-dasharray="2 6"/>
-    <circle r="3" fill="#9beeff" stroke="none" filter="url(#gl)"><animateMotion dur="9s" repeatCount="indefinite" path="M{R + 42} 0 A{R + 42} {(R + 42) * 0.22:.0f} 0 1 1 -{R + 42} 0 A{R + 42} {(R + 42) * 0.22:.0f} 0 1 1 {R + 42} 0"/></circle>
-  </g>
+  <g transform="rotate(-16)" fill="none"><path d="M-{R + 38} 0 A{R + 38} {(R + 38) * 0.22:.0f} 0 0 1 {R + 38} 0" stroke="{H_C2}" stroke-opacity="0.3"/></g>
   <circle r="{R}" fill="url(#sea)"/>
-  <g fill="none" stroke="#4dd8ff" stroke-opacity="0.13">{"".join(grat)}{pole}</g>
-  <g stroke="#4dd8ff" stroke-width="2.6" stroke-linecap="round" vector-effect="non-scaling-stroke" filter="url(#gl)">{land.replace('<path d=', '<path vector-effect="non-scaling-stroke" d=')}</g>
-  <circle r="{R}" fill="url(#night)"/>
-  <circle r="{R}" fill="url(#rim)"/>
+  <g fill="none" stroke="{H_C2}" stroke-opacity="0.16">{"".join(grat)}{pole}</g>
+  <g stroke="{H_C2}" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke" filter="url(#glow)">{land.replace('<path d=', '<path vector-effect="non-scaling-stroke" d=')}</g>
   {"".join(hits)}
-  <circle r="{R}" fill="url(#shine)"/>
-  <circle r="{R}" fill="none" stroke="#9beeff" stroke-opacity="0.6" stroke-width="1.2"/>
+  <circle r="{R}" fill="none" stroke="{H_C2}" stroke-opacity="0.85" stroke-width="1.4" filter="url(#glow)"/>
+  <g transform="rotate(-16)" fill="none"><path d="M{R + 38} 0 A{R + 38} {(R + 38) * 0.22:.0f} 0 0 1 -{R + 38} 0" stroke="{H_C2}" stroke-opacity="0.85" stroke-width="1.4" filter="url(#glow)"/>
+  {holo_spark(orbit, 9, "0s")}</g>
 </g>
-<circle cx="452" cy="52" r="5" fill="#ff5f7a" filter="url(#gl)"><animate attributeName="opacity" values="1;0.25;1" dur="1s" repeatCount="indefinite"/></circle>
-<text x="466" y="57" font-size="13" letter-spacing="3" fill="#ff8fa3">WHERE ATTACKS COME FROM · 7D</text>
-<text x="452" y="84" font-size="10.5" letter-spacing="2" fill="#4dd8ff" fill-opacity="0.7">{n(d["totals"]["sessions"])} SESSIONS · {nctry(d)} COUNTRIES</text>
-<line x1="452" y1="98" x2="866" y2="98" stroke="#4dd8ff" stroke-opacity="0.15"/>
+<rect x="452" y="88" width="430" height="246" rx="10" fill="url(#glass)" stroke="{H_C2}" stroke-opacity="0.4"/>
+<path d="M452 100 V97 A9 9 0 0 1 461 88 H488" fill="none" stroke="#fff" stroke-opacity="0.85" stroke-width="1.3"/>
+</g>
+<rect x="0.75" y="0.75" width="{W - 1.5}" height="{H - 1.5}" rx="13.5" fill="none" stroke="{H_C1}" stroke-opacity="0.45"/>
+<circle cx="458" cy="38" r="4.5" fill="#ff6b8a" filter="url(#glow)"><animate attributeName="opacity" values="1;0.3;1" dur="1.2s" repeatCount="indefinite"/></circle>
+<text x="472" y="44" font-family="{H_SANS}" font-size="18" font-weight="800" fill="url(#gtitle)" filter="url(#tglow)">Where attacks come from</text>
+<text x="472" y="64" font-size="9.5" letter-spacing="2" fill="{H_C2}" fill-opacity="0.8">LAST 7 DAYS · {n(d["totals"]["sessions"])} SESSIONS · {nctry(d)} COUNTRIES</text>
 {"".join(legend)}
 </svg>
 '''
@@ -526,61 +514,165 @@ def render_caps(d):
     return "\n".join(out)
 
 
+# ── Holographic blue style (teo's reference images, 2026-12-14): soft light, glass HUD, perspective floor ──
+H_C1, H_C2, H_WHITE = "#29b6ff", "#7fe3ff", "#e9f8ff"
+H_ICON = {
+    "radar": '<circle r="11"/><circle r="6"/><path d="M0 0 L8.5 -7"/><circle cx="5" cy="4" r="1.3"/>',
+    "gauge": '<path d="M-11 5 A11 11 0 1 1 11 5"/><path d="M0 3 L6 -6"/><path d="M-7 5 H7"/>',
+    "link": '<path d="M-2.5 3.5 L3.5 -2.5"/><path d="M-1 -6 L2.5 -9.5 A4.2 4.2 0 0 1 9.5 -2.5 L6 1"/><path d="M1 6 L-2.5 9.5 A4.2 4.2 0 0 1 -9.5 2.5 L-6 -1"/>',
+    "search": '<circle cx="-2.5" cy="-2.5" r="7.5"/><path d="M3.5 3.5 L10 10"/>',
+    "bell": '<path d="M-8 6 V-1 A8 8 0 0 1 8 -1 V6 L10 8.5 H-10 Z"/><path d="M-2.5 11.5 H2.5"/>',
+    "shield": '<path d="M0 -12 L10 -8.5 V-1 C10 6.5 5 10.5 0 12 C-5 10.5 -10 6.5 -10 -1 V-8.5 Z"/><path d="M-4.5 0 L-1.2 3.3 L5 -3"/>',
+    "target": '<circle r="11"/><circle r="6.5"/><circle r="2"/>',
+}
+
+
+def holo_defs(W, H):
+    """Shared defs: soft two-stage glow (wide faint halo + tight core), bokeh blur, glass, beams."""
+    return f'''<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#020a1c"/><stop offset="0.6" stop-color="#051a3d"/><stop offset="1" stop-color="#03102a"/></linearGradient>
+  <radialGradient id="floorglow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="{H_C1}" stop-opacity="0.2"/><stop offset="0.6" stop-color="{H_C1}" stop-opacity="0.07"/><stop offset="1" stop-color="{H_C1}" stop-opacity="0"/></radialGradient>
+  <radialGradient id="disc" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#0d3b78" stop-opacity="0.9"/><stop offset="0.75" stop-color="#0b2f63" stop-opacity="0.85"/><stop offset="1" stop-color="{H_C1}" stop-opacity="0.45"/></radialGradient>
+  <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="{H_C1}" stop-opacity="0.32"/><stop offset="0.5" stop-color="{H_C1}" stop-opacity="0.1"/><stop offset="1" stop-color="{H_C1}" stop-opacity="0"/></radialGradient>
+  <radialGradient id="spark" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffffff"/><stop offset="0.35" stop-color="{H_C2}" stop-opacity="0.7"/><stop offset="1" stop-color="{H_C1}" stop-opacity="0"/></radialGradient>
+  <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="{H_C2}" stop-opacity="0.26"/><stop offset="0.55" stop-color="{H_C2}" stop-opacity="0.08"/><stop offset="1" stop-color="{H_C2}" stop-opacity="0"/></linearGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a5ab0" stop-opacity="0.36"/><stop offset="1" stop-color="#0a2a5c" stop-opacity="0.2"/></linearGradient>
+  <linearGradient id="fadeg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.35" stop-color="#fff" stop-opacity="0.18"/><stop offset="1" stop-color="#fff" stop-opacity="0.42"/></linearGradient>
+  <mask id="floorfade"><rect x="0" y="0" width="{W}" height="{H}" fill="url(#fadeg)"/></mask>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="wide"/>
+    <feColorMatrix in="wide" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.55 0" result="wideSoft"/>
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.2" result="core"/>
+    <feMerge><feMergeNode in="wideSoft"/><feMergeNode in="core"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="8"/></filter>
+  <filter id="tglow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="b"/>
+    <feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.45 0" result="bs"/><feMerge><feMergeNode in="bs"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <radialGradient id="pglow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="{H_C2}" stop-opacity="0.55"/><stop offset="0.45" stop-color="{H_C1}" stop-opacity="0.22"/><stop offset="1" stop-color="{H_C1}" stop-opacity="0"/></radialGradient>
+  <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{H_C2}" stop-opacity="0.45"/><stop offset="0.5" stop-color="#ffffff"/><stop offset="1" stop-color="{H_C2}" stop-opacity="0.45"/></linearGradient>
+  <linearGradient id="gtitle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9fe6ff"/></linearGradient>
+  <linearGradient id="gnum" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9fe6ff"/></linearGradient>
+  <clipPath id="card"><rect width="{W}" height="{H}" rx="14"/></clipPath>'''
+
+
+H_SANS = "Inter,'Segoe UI',Helvetica,Arial,sans-serif"
+
+
+def holo_platform(x, y, rx, ry, k=0):
+    """Soft holo platform: glow pool, dim back rim, bright front rim, slow inner ring, expanding ripple."""
+    back = f"M{x - rx} {y} A{rx} {ry} 0 0 1 {x + rx} {y}"
+    front = f"M{x + rx} {y} A{rx} {ry} 0 0 1 {x - rx} {y}"
+    b = f"{k * 0.9:.1f}s"
+    spl = 'calcMode="spline" keyTimes="0;1" keySplines="0.2 0.6 0.4 1"'
+    return (f'<ellipse cx="{x}" cy="{y}" rx="{rx * 1.1:.0f}" ry="{ry * 2.2:.0f}" fill="url(#pglow)"/>'
+            f'<path d="{back}" fill="none" stroke="{H_C2}" stroke-opacity="0.5" stroke-width="1.2"/>'
+            f'<ellipse cx="{x}" cy="{y}" rx="{rx * 0.72:.0f}" ry="{ry * 0.72:.1f}" fill="none" stroke="{H_C2}" stroke-opacity="0.75" stroke-width="1.2" stroke-dasharray="2 6">'
+            f'<animate attributeName="stroke-dashoffset" values="0;-48" dur="5s" repeatCount="indefinite"/></ellipse>'
+            f'<ellipse cx="{x}" cy="{y}" rx="{rx * 0.3:.0f}" ry="{ry * 0.3:.1f}" fill="none" stroke="{H_C2}" stroke-width="1.2" opacity="0">'
+            f'<animate attributeName="rx" values="{rx * 0.3:.0f};{rx * 1.08:.0f}" dur="3.2s" begin="{b}" repeatCount="indefinite" {spl}/>'
+            f'<animate attributeName="ry" values="{ry * 0.3:.1f};{ry * 1.08:.1f}" dur="3.2s" begin="{b}" repeatCount="indefinite" {spl}/>'
+            f'<animate attributeName="opacity" values="0;0.8;0" keyTimes="0;0.15;1" dur="3.2s" begin="{b}" repeatCount="indefinite"/></ellipse>'
+            f'<path d="{front}" fill="none" stroke="{H_C2}" stroke-opacity="0.35" stroke-width="6" filter="url(#soft)"/>'
+            f'<path d="{front}" fill="none" stroke="url(#rim)" stroke-width="2.2" filter="url(#glow)"/>')
+
+
+def holo_bokeh(W, H, count=26, hmax=190):
+    out = []
+    for k in range(count):
+        x, y = (k * 151 + 37) % W, (k * 67 + 23) % hmax
+        r = 4 + (k % 5) * 2.6
+        out.append(f'<circle cx="{x}" cy="{y}" r="{r:.1f}" fill="{H_C1 if k % 3 else H_C2}" fill-opacity="{0.05 + (k % 4) * 0.02:.3f}" filter="url(#soft)"/>')
+    return "".join(out)
+
+
+def holo_streak(uid, x1, y1, x2, y2, bend=14, w=1.4, op=0.85):
+    """A light streak that fades in and out at both ends (no hard line ends)."""
+    dd = f"M{x1} {y1} C{x1 + (x2 - x1) * 0.3:.1f} {y1 - bend}, {x2 - (x2 - x1) * 0.3:.1f} {y2 + bend}, {x2} {y2}"
+    grad = (f'<linearGradient id="{uid}" gradientUnits="userSpaceOnUse" x1="{x1}" y1="0" x2="{x2}" y2="0">'
+            f'<stop offset="0" stop-color="{H_C2}" stop-opacity="0"/><stop offset="0.2" stop-color="{H_C2}" stop-opacity="{op}"/>'
+            f'<stop offset="0.8" stop-color="{H_C2}" stop-opacity="{op}"/><stop offset="1" stop-color="{H_C2}" stop-opacity="0"/></linearGradient>')
+    return dd, grad + f'<path d="{dd}" fill="none" stroke="url(#{uid})" stroke-width="{w}" stroke-linecap="round" filter="url(#glow)"/>'
+
+
+def holo_spark(path, dur, begin):
+    """Soft spark with an eased motion (slow-in, slow-out) so the light glides instead of ticking."""
+    ease = 'calcMode="spline" keyTimes="0;1" keySplines="0.45 0 0.55 1" keyPoints="0;1"'
+    fade = f'<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.85;1" dur="{dur}s" begin="{begin}" repeatCount="indefinite"/>'
+    return (f'<g opacity="0"><circle r="6" fill="url(#spark)"/><circle r="1.6" fill="#fff"/>'
+            f'<animateMotion path="{path}" dur="{dur}s" begin="{begin}" repeatCount="indefinite" {ease}/>{fade}</g>')
+
+
 def pipeline_svg(d):
-    """Five energy orbs in a row (size ~ log of the count); particles hop orb to orb, red attack → green intel.
-    Labels and numbers sit on fixed baselines so the row reads cleanly."""
+    """Holographic pipeline: floating holo icons on glowing floor platforms, soft light streaks, glass HUD numbers.
+    The white arc around each icon is the count on a log scale."""
     t = d["totals"]
     intel, osint = _agent(d, "threat-intel") or [0], _agent(d, "osint") or [0]
-    st = [("CAPTURE", "attacks hit the bait", t["attack_sessions"], n(t["attack_sessions"]), "sessions", "#ff5f7a"),
-          ("SCORE", "teobrain 0-100", t["high"], n(t["high"]), "scored high", "#ffcd64"),
-          ("MATCH", "C2 &amp; blocklists", intel[0], n(intel[0]), "intel matches", "#4dd8ff"),
-          ("TRACE", "OSINT profile", osint[0], n(osint[0]), "sources traced", "#b18cff"),
-          ("REACT", "alert &amp; block", d.get("alerts", 0), n(d.get("alerts", 0)), "alerts", "#5ee7a0")]
-    W, H, OY = 900, 300, 150
-    XS = [110, 280, 450, 620, 790]
+    st = [("CAPTURE", "attacks hit the bait", t["attack_sessions"], "sessions", "radar"),
+          ("SCORE", "teobrain 0-100", t["high"], "scored high", "gauge"),
+          ("MATCH", "C2 &amp; blocklists", intel[0], "intel matches", "link"),
+          ("TRACE", "OSINT profile", osint[0], "sources traced", "search"),
+          ("REACT", "alert &amp; block", d.get("alerts", 0), "alerts", "bell")]
+    W, H = 900, 300
+    XS = [102, 276, 450, 624, 798]
+    IY, FY = 118, 204
     top = math.log10(max(st[0][2], 10))
-    RS = [20 + 22 * math.log10(max(v, 1) + 1) / top for _, _, v, _, _, _ in st]
-    p = []
-    p.append('<g fill="#fff">' + "".join(
-        f'<circle cx="{(k * 137) % W}" cy="{(k * 89) % H}" r="{0.5 + (k % 3) * 0.3:.1f}" fill-opacity="{0.12 + (k % 5) * 0.08:.2f}"/>' for k in range(80)) + '</g>')
-    # connecting energy links + hopping particles
+    p = [holo_bokeh(W, H)]
+    tr = []
+    for k in range(9):
+        x0, y0 = 20 + k * 100, 30 + (k * 37) % 60
+        tr.append(f'<path d="M{x0} {y0} h{30 + k % 3 * 12} l14 14 h{40 + (k * 13) % 30}"/><circle cx="{x0}" cy="{y0}" r="1.8" fill="{H_C1}"/>')
+    p.append(f'<g fill="none" stroke="{H_C1}" stroke-opacity="0.11" stroke-width="1">{"".join(tr)}</g>')
+    VX, VY, HZ = 450, 120, 176
+    g = []
+    for k in range(-14, 15):
+        xb = VX + k * 70
+        xh = VX + (xb - VX) * (HZ - VY) / (H - VY)
+        g.append(f'<line x1="{xh:.1f}" y1="{HZ}" x2="{xb:.1f}" y2="{H}"/>')
+    for k in range(9):
+        y = HZ + (H - HZ) * (k / 8) ** 1.7
+        g.append(f'<line x1="0" y1="{y:.1f}" x2="{W}" y2="{y:.1f}"/>')
+    p.append(f'<g stroke="{H_C1}" stroke-width="0.8" mask="url(#floorfade)">{"".join(g)}</g>')
+    p.append(f'<ellipse cx="450" cy="{FY + 10}" rx="440" ry="54" fill="url(#floorglow)"/>')
     for k in range(4):
-        x1, x2 = XS[k] + RS[k] + 4, XS[k + 1] - RS[k + 1] - 4
-        c1, c2 = st[k][5], st[k + 1][5]
-        d_ = f"M{x1:.1f} {OY} C{x1 + 40:.1f} {OY - 18}, {x2 - 40:.1f} {OY + 18}, {x2:.1f} {OY}"
-        p.append(f'<linearGradient id="lk{k}" gradientUnits="userSpaceOnUse" x1="{x1:.0f}" y1="0" x2="{x2:.0f}" y2="0"><stop offset="0" stop-color="{c1}"/><stop offset="1" stop-color="{c2}"/></linearGradient>')
-        p.append(f'<path d="{d_}" stroke="url(#lk{k})" stroke-opacity="0.18" stroke-width="8" fill="none" stroke-linecap="round"/>')
-        p.append(f'<path d="{d_}" stroke="url(#lk{k})" stroke-opacity="0.8" stroke-width="1.3" fill="none"/>')
-        for j in range(3):
-            p.append(f'<circle r="2.6" filter="url(#gl)"><animateMotion path="{d_}" dur="1.6s" begin="-{j * 0.53 + k * 0.2:.2f}s" repeatCount="indefinite"/>'
-                     f'<animate attributeName="fill" values="{c1};{c2}" dur="1.6s" begin="-{j * 0.53 + k * 0.2:.2f}s" repeatCount="indefinite"/></circle>')
-    # orbs
-    for k, (title, sub, _, num, unit, col) in enumerate(st):
-        x, r = XS[k], RS[k]
-        p.append(f'<radialGradient id="o{k}" cx="0.36" cy="0.32" r="0.8"><stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>'
-                 f'<stop offset="0.25" stop-color="{col}"/><stop offset="1" stop-color="{col}" stop-opacity="0.12"/></radialGradient>')
-        p.append(f'<circle cx="{x}" cy="{OY}" r="{r + 16:.1f}" fill="{col}" fill-opacity="0.16" filter="url(#bl)">'
-                 f'<animate attributeName="fill-opacity" values="0.08;0.26;0.08" dur="3s" begin="{0.6 * k:.1f}s" repeatCount="indefinite"/></circle>')
-        p.append(f'<circle cx="{x}" cy="{OY}" r="{r:.1f}" fill="url(#o{k})" stroke="{col}" stroke-opacity="0.7"/>')
-        p.append(f'<ellipse cx="{x}" cy="{OY}" rx="{r + 9:.1f}" ry="{r * 0.28 + 3:.1f}" fill="none" stroke="{col}" stroke-opacity="0.45" transform="rotate(-16 {x} {OY})"/>')
-        p.append(f'<circle r="2.2" fill="#fff" filter="url(#gl)"><animateMotion dur="{4 + k * 0.5:.1f}s" repeatCount="indefinite" '
-                 f'path="M{x + r + 9:.1f} {OY} A{r + 9:.1f} {r * 0.28 + 3:.1f} 0 1 1 {x - r - 9:.1f} {OY} A{r + 9:.1f} {r * 0.28 + 3:.1f} 0 1 1 {x + r + 9:.1f} {OY}" '
-                 f'rotate="0"/></circle>') if False else None
-        p.append(f'<text x="{x}" y="72" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="3" fill="{col}">{title}</text>')
-        p.append(f'<text x="{x}" y="87" text-anchor="middle" font-size="8.5" fill="#e8fdff" fill-opacity="0.55">{sub}</text>')
-        p.append(f'<text x="{x}" y="232" text-anchor="middle" font-size="17" font-weight="700" fill="#e8fdff">{num}</text>')  # num is built from ints only
-        p.append(f'<text x="{x}" y="247" text-anchor="middle" font-size="8" fill="{col}" fill-opacity="0.85">{unit}</text>')
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{MONO}" role="img" aria-label="How an attack flows through the honeypot over 7 days: {st[0][3]} sessions captured (misdirected traffic excluded), {st[1][3]} scored high, {st[2][3]} matched to C2 and blocklists, {st[3][3]} traced with OSINT, {st[4][3]} alerts; passive collection, never attacks back">
-<defs><radialGradient id="bg" cx="0.5" cy="0.5" r="0.9"><stop offset="0" stop-color="#0c1a40"/><stop offset="0.6" stop-color="#040a1c"/><stop offset="1" stop-color="#02040b"/></radialGradient>
-<filter id="gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-<filter id="bl" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9"/></filter></defs>
-<rect width="{W}" height="{H}" rx="14" fill="url(#bg)"/>
-<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="13" fill="none" stroke="#4dd8ff" stroke-opacity="0.3"/>
-<text x="30" y="34" font-size="12" letter-spacing="3" fill="#9beeff" font-weight="700">FROM ATTACK TO INTELLIGENCE · 7D</text>
-{"".join(x for x in p if x)}
-<text x="450" y="{H - 16}" text-anchor="middle" font-size="9.5" fill="#5ee7a0" fill-opacity="0.85">● passive collection · never attacks back · orb size = log scale</text>
+        x1, x2 = XS[k] + 40, XS[k + 1] - 40
+        for j, (dy, op, w) in enumerate([(-5, 0.28, 0.8), (0, 0.8, 1.3), (5, 0.28, 0.8)]):
+            dd, s = holo_streak(f"st{k}{j}", x1, IY + dy, x2, IY + dy, 14, w, op)
+            p.append(s)
+            if j == 1:
+                for q in range(2):
+                    p.append(holo_spark(dd, 2.2, f"-{q * 1.1 + k * 0.3:.2f}s"))
+    for k, (title, sub, v, unit, ic) in enumerate(st):
+        x = XS[k]
+        frac = math.log10(max(v, 1) + 1) / top
+        p.append(f'<path d="M{x - 32} {FY} L{x - 15} {IY + 22} H{x + 15} L{x + 32} {FY} Z" fill="url(#beam)" filter="url(#soft)"/>')
+        p.append(f'<ellipse cx="{x}" cy="{FY}" rx="54" ry="13" fill="{H_C1}" fill-opacity="0.08" stroke="{H_C2}" stroke-opacity="0.85" stroke-width="1.3" filter="url(#glow)"/>')
+        p.append(f'<ellipse cx="{x}" cy="{FY}" rx="40" ry="9" fill="none" stroke="{H_C2}" stroke-opacity="0.6" stroke-dasharray="3 5">'
+                 f'<animate attributeName="stroke-dashoffset" values="0;-32" dur="3s" repeatCount="indefinite"/></ellipse>')
+        p.append(f'<ellipse cx="{x}" cy="{FY}" rx="66" ry="17" fill="none" stroke="{H_C1}" stroke-opacity="0.25"/>')
+        p.append(f'<circle cx="{x}" cy="{IY}" r="58" fill="url(#halo)"><animate attributeName="r" values="54;60;54" dur="{4 + k * 0.4:.1f}s" repeatCount="indefinite"/></circle>')
+        p.append(f'<circle cx="{x}" cy="{IY}" r="30" fill="url(#disc)" stroke="{H_C2}" stroke-opacity="0.9" stroke-width="1.3" filter="url(#glow)"/>')
+        p.append(f'<g transform="translate({x} {IY})"><circle r="37" fill="none" stroke="{H_C2}" stroke-opacity="0.4" stroke-width="2" stroke-dasharray="1 4.6">'
+                 f'<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="{16 + k * 2}s" repeatCount="indefinite"/></circle></g>')
+        circ = 2 * math.pi * 41
+        p.append(f'<circle cx="{x}" cy="{IY}" r="41" fill="none" stroke="{H_WHITE}" stroke-opacity="0.9" stroke-width="1.8" stroke-linecap="round" filter="url(#glow)" '
+                 f'stroke-dasharray="{circ * frac:.1f} {circ:.1f}" transform="rotate(-90 {x} {IY})"/>')
+        p.append(f'<g transform="translate({x} {IY})" fill="none" stroke="{H_WHITE}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">{H_ICON[ic]}</g>')
+        p.append(f'<text x="{x}" y="50" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="3.5" fill="{H_C2}" filter="url(#glow)">{title}</text>')
+        p.append(f'<text x="{x}" y="65" text-anchor="middle" font-size="8.5" fill="{H_WHITE}" fill-opacity="0.55">{sub}</text>')
+        p.append(f'<rect x="{x - 66}" y="226" width="132" height="46" rx="7" fill="url(#glass)" stroke="{H_C2}" stroke-opacity="0.45"/>')
+        p.append(f'<path d="M{x - 66} 236 V233 A7 7 0 0 1 {x - 59} 226 H{x - 40}" fill="none" stroke="{H_WHITE}" stroke-opacity="0.85" stroke-width="1.4"/>')
+        p.append(f'<text x="{x}" y="252" text-anchor="middle" font-size="18" font-weight="700" fill="{H_WHITE}" filter="url(#glow)">{n(v)}</text>')  # ints only
+        p.append(f'<text x="{x}" y="265" text-anchor="middle" font-size="8" letter-spacing="1.5" fill="{H_C2}">{unit.upper()}</text>')
+    label = (f"How an attack flows through the honeypot over 7 days: {n(st[0][2])} sessions captured (misdirected traffic excluded), "
+             f"{n(st[1][2])} scored high, {n(st[2][2])} matched to C2 and blocklists, {n(st[3][2])} traced with OSINT, "
+             f"{n(st[4][2])} alerts; passive collection, never attacks back")
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{MONO}" role="img" aria-label="{label}">
+<defs>{holo_defs(W, H)}</defs>
+<g clip-path="url(#card)"><rect width="{W}" height="{H}" fill="url(#bg)"/>{"".join(p)}</g>
+<rect x="0.75" y="0.75" width="{W - 1.5}" height="{H - 1.5}" rx="13.5" fill="none" stroke="{H_C1}" stroke-opacity="0.4"/>
+<text x="24" y="24" font-size="10" letter-spacing="3" fill="{H_C2}" fill-opacity="0.85">FROM ATTACK TO INTELLIGENCE · 7D</text>
+<text x="876" y="24" text-anchor="end" font-size="9" letter-spacing="1" fill="{H_C2}" fill-opacity="0.6">ring = log scale · passive, never attacks back</text>
 </svg>
 '''
+
 
 
 # ── Global threat-intel recognition (verified from the platforms themselves) ─
@@ -675,59 +767,54 @@ def fit(text, size, ls, avail):
 
 
 def intel_card(platform, number, unit, sub, color, icon, tag="VERIFIED"):
-    """Intel card in the 'living core' style: a glowing orb with tilted orbits and a satellite on the left,
-    a faint lattice and stars behind, the platform number on the right, status pill at the bottom."""
+    """Holographic intel card: a sphere made of light dots with a soft orbit ring (like teo's 'AI sphere' reference),
+    and a glass HUD panel with the platform number. Status pill: green = PUBLIC, amber = SELF-REPORTED."""
     num = n(number) if isinstance(number, int) else esc(number)
-    W, H, CX, CY = 440, 170, 84, 86
-    stars = "".join(f'<circle cx="{(k * 97 + 13) % W}" cy="{(k * 53 + 7) % H}" r="{0.4 + (k % 3) * 0.35:.2f}" '
-                    f'fill-opacity="{0.15 + (k % 4) * 0.1:.2f}"/>' for k in range(46))
-    hexes = []
-    for row in range(5):
-        for col in range(9):
-            x, y = 180 + col * 30 + (15 if row % 2 else 0), 18 + row * 34
-            hexes.append(f'<path d="M{x} {y - 10} l9 5 v10 l-9 5 l-9 -5 v-10 z"/>')
-    orbit = lambda rx, ry, rot: (f'<ellipse cx="0" cy="0" rx="{rx}" ry="{ry}" fill="none" stroke="{color}" '
-                                 f'stroke-opacity="0.55" stroke-width="1.1" transform="rotate({rot})"/>')
-    sat = lambda rx, ry, rot, dur, r: (
-        f'<g transform="rotate({rot})"><circle r="{r}" fill="#e8fdff" filter="url(#gl)">'
-        f'<animateMotion dur="{dur}s" repeatCount="indefinite" path="M{rx} 0 A{rx} {ry} 0 1 1 {-rx} 0 A{rx} {ry} 0 1 1 {rx} 0"/></circle></g>')
-    pill_txt = f"{tag} · {esc(sub)}"
-    pill_w = min(250, 26 + len(pill_txt) * 6.9)
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{MONO}" role="img" aria-label="{esc(platform)}: {num} {esc(unit)}">
-<defs>
-  <radialGradient id="bg" cx="0.2" cy="0.5" r="1"><stop offset="0" stop-color="#0c1a40"/><stop offset="0.55" stop-color="#050b1e"/><stop offset="1" stop-color="#02040b"/></radialGradient>
-  <radialGradient id="core" cx="0.36" cy="0.32" r="0.8"><stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/><stop offset="0.28" stop-color="{color}"/><stop offset="1" stop-color="{color}" stop-opacity="0.08"/></radialGradient>
-  <linearGradient id="num" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="{color}"/></linearGradient>
-  <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{color}" stop-opacity="0"/><stop offset="0.5" stop-color="{color}" stop-opacity="0.8"/><stop offset="1" stop-color="{color}" stop-opacity="0"/></linearGradient>
-  <filter id="gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  <filter id="bl" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="10"/></filter>
-  <clipPath id="card"><rect width="{W}" height="{H}" rx="16"/></clipPath>
-</defs>
-<g clip-path="url(#card)">
-<rect width="{W}" height="{H}" fill="url(#bg)"/>
-<g fill="#fff">{stars}</g>
-<g fill="none" stroke="{color}" stroke-opacity="0.06">{"".join(hexes)}</g>
-<rect x="0" y="0" width="{W}" height="1.5" fill="url(#fade)"><animate attributeName="y" values="0;{H};0" dur="7s" repeatCount="indefinite"/></rect>
-</g>
-<rect x="0.75" y="0.75" width="{W - 1.5}" height="{H - 1.5}" rx="15.5" fill="none" stroke="{color}" stroke-opacity="0.38"/>
-<g transform="translate({CX} {CY})">
-  <circle r="46" fill="{color}" fill-opacity="0.2" filter="url(#bl)"><animate attributeName="fill-opacity" values="0.12;0.32;0.12" dur="3.2s" repeatCount="indefinite"/></circle>
-  {orbit(56, 15, -22)}{orbit(52, 13, 38)}
-  <circle r="29" fill="url(#core)" stroke="{color}" stroke-opacity="0.8"/>
-  <circle r="29" fill="none" stroke="#fff" stroke-opacity="0.25" stroke-dasharray="1 4"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="18s" repeatCount="indefinite"/></circle>
-  <g transform="scale(0.5)"><path d="{ICONS[icon]}" fill="#02040b" fill-opacity="0.35" fill-rule="evenodd" stroke="#e8fdff" stroke-width="3"/>
-  <path d="M-10 1 L-2 9 L12 -8" fill="none" stroke="#e8fdff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
-  {sat(56, 15, -22, 5.5, 2.6)}{sat(52, 13, 38, 7.5, 1.9)}
-</g>
-<text x="168" y="38" font-size="11" letter-spacing="3" fill="{color}" font-weight="700"{fit(esc(platform).upper(), 11, 3, 256)}>{esc(platform).upper()}</text>
-<line x1="168" y1="47" x2="300" y2="47" stroke="url(#fade)" stroke-width="1"/>
-<text x="166" y="94" font-size="44" font-weight="700" fill="url(#num)" filter="url(#gl)"{fit(num, 44, 0, 256)}>{num}</text>
-<text x="168" y="116" font-size="12" letter-spacing="3.5" fill="#cfe9ff" fill-opacity="0.85"{fit(esc(unit).upper(), 12, 3.5, 256)}>{esc(unit).upper()}</text>
-<rect x="166" y="130" width="{pill_w:.0f}" height="20" rx="10" fill="#5ee7a0" fill-opacity="0.08" stroke="#5ee7a0" stroke-opacity="0.45"/>
-<circle cx="178" cy="140" r="3.5" fill="#5ee7a0"><animate attributeName="opacity" values="1;0.25;1" dur="1.4s" repeatCount="indefinite"/></circle>
-<text x="188" y="144" font-size="10.5" letter-spacing="0.6" fill="#5ee7a0"{fit(pill_txt, 10.5, 0.6, pill_w - 30)}>{pill_txt}</text>
-</svg>
-'''
+    W, H = 440, 170
+    CX, CY, R = 82, 86, 46
+    tilt = math.radians(18)
+    dots = []
+    for lat in range(-75, 76, 15):
+        la = math.radians(lat)
+        step = max(10, int(12 / max(math.cos(la), 0.3)))
+        for lon in range(0, 360, step):
+            lo = math.radians(lon + lat * 0.7)
+            x = R * math.cos(la) * math.sin(lo)
+            y0 = -R * math.sin(la)
+            z0 = R * math.cos(la) * math.cos(lo)
+            y = y0 * math.cos(tilt) - z0 * math.sin(tilt)
+            z = y0 * math.sin(tilt) + z0 * math.cos(tilt)
+            op = 0.18 + 0.82 * (z + R) / (2 * R)
+            dots.append(f'<circle cx="{CX + x:.1f}" cy="{CY + y:.1f}" r="{0.7 + 0.9 * (z + R) / (2 * R):.2f}" fill-opacity="{op:.2f}"/>')
+    ring_back = f'M{CX - 64} {CY} A64 16 0 0 1 {CX + 64} {CY}'
+    ring_front = f'M{CX + 64} {CY} A64 16 0 0 1 {CX - 64} {CY}'
+    full = f'M{CX + 64} {CY} A64 16 0 0 1 {CX - 64} {CY} A64 16 0 0 1 {CX + 64} {CY}'
+    pill_col = "#ffc857" if tag == "SELF-REPORTED" else "#5ee7a0"
+    pill = f"{tag} · {esc(sub)}"
+    pw = min(238, 30 + len(pill) * 6.4)
+    ic = icon if icon in H_ICON else "shield"
+    body = f'''<defs>{holo_defs(W, H)}</defs>
+<g clip-path="url(#card)"><rect width="{W}" height="{H}" fill="url(#bg)"/>{holo_bokeh(W, H, 14, H)}
+<g fill="none" stroke="{H_C1}" stroke-opacity="0.1"><path d="M300 20 h40 l12 12 h70"/><path d="M180 150 h50 l10 -10 h60"/></g></g>
+<rect x="0.75" y="0.75" width="{W - 1.5}" height="{H - 1.5}" rx="13.5" fill="none" stroke="{H_C1}" stroke-opacity="0.45"/>
+<circle cx="{CX}" cy="{CY}" r="70" fill="url(#halo)"><animate attributeName="r" values="64;72;64" dur="4.5s" repeatCount="indefinite"/></circle>
+<g transform="rotate(-14 {CX} {CY})"><path d="{ring_back}" fill="none" stroke="{H_C2}" stroke-opacity="0.35" stroke-width="1.2"/></g>
+<g fill="{H_C2}" filter="url(#glow)">{"".join(dots)}</g>
+<circle cx="{CX}" cy="{CY}" r="22" fill="url(#disc)" stroke="{H_C2}" stroke-opacity="0.8" stroke-width="1.2" filter="url(#glow)"/>
+<g transform="translate({CX} {CY})" fill="none" stroke="{H_WHITE}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">{H_ICON[ic]}</g>
+<g transform="rotate(-14 {CX} {CY})"><path d="{ring_front}" fill="none" stroke="{H_C2}" stroke-opacity="0.85" stroke-width="1.5" filter="url(#glow)"/>
+{holo_spark(full, 4.5, "0s")}</g>
+<rect x="160" y="22" width="262" height="126" rx="10" fill="url(#glass)" stroke="{H_C2}" stroke-opacity="0.45"/>
+<path d="M160 34 V31 A9 9 0 0 1 169 22 H196" fill="none" stroke="{H_WHITE}" stroke-opacity="0.85" stroke-width="1.4"/>
+<path d="M422 136 V139 A9 9 0 0 1 413 148 H386" fill="none" stroke="{H_WHITE}" stroke-opacity="0.85" stroke-width="1.4"/>
+<text x="176" y="46" font-size="11" font-weight="700" letter-spacing="2.5" fill="{H_C2}"{fit(esc(platform).upper(), 11, 2.5, 236)}>{esc(platform).upper()}</text>
+<text x="174" y="92" font-size="40" font-weight="700" fill="{H_WHITE}" filter="url(#glow)"{fit(num, 40, 0, 236)}>{num}</text>
+<text x="176" y="111" font-size="10.5" letter-spacing="2.5" fill="{H_C2}"{fit(esc(unit).upper(), 10.5, 2.5, 236)}>{esc(unit).upper()}</text>
+<rect x="174" y="120" width="{pw:.0f}" height="20" rx="10" fill="{pill_col}" fill-opacity="0.1" stroke="{pill_col}" stroke-opacity="0.55"/>
+<circle cx="186" cy="130" r="3.2" fill="{pill_col}"><animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite"/></circle>
+<text x="195" y="134" font-size="10" fill="{pill_col}"{fit(pill, 10, 0, pw - 30)}>{pill}</text>'''
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{MONO}" '
+            f'role="img" aria-label="{esc(platform)}: {num} {esc(unit)}">{body}</svg>\n')
 
 
 def fetch_intel():

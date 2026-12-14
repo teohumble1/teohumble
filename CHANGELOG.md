@@ -27,6 +27,15 @@
   sessions with high scores next to reputation labels; being checked in the private engine.
 - Bitcoin section heading and alt text now say **3 of 43 manifests confirmed**.
 
+### Design
+- `pipeline.svg` and the four intel cards redrawn in a holographic blue style: floating holo icons on glowing
+  floor platforms, soft light streaks with eased sparks, glass HUD panels; intel cards use a sphere of light dots
+  with an orbit ring. Same numbers and wording.
+- Same holographic style for `architecture.svg` (dotted teobrain sphere, holo data stack, glass outputs),
+  `bitcoin-proof.svg` (gold glass blocks on a light rail, cyan→gold merkle paths, glowing platforms),
+  `globe.svg` (hologram Earth on a platform, glass country panel) and `live.svg` (glass tiles, holo 48h chart).
+  The 48h curve in `live.svg` is redrawn from the previously published `live.svg` (API offline); no new numbers.
+
 ### New documents
 - `PRECISION.md`: blind-review procedure for the false-positive rate (random 100–300 sessions ≥ 80, Wilson 95% CI).
   Results table is empty on purpose: nothing has been measured yet.

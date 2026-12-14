@@ -35,6 +35,14 @@
   `bitcoin-proof.svg` (gold glass blocks on a light rail, cyan→gold merkle paths, glowing platforms),
   `globe.svg` (hologram Earth on a platform, glass country panel) and `live.svg` (glass tiles, holo 48h chart).
   The 48h curve in `live.svg` is redrawn from the previously published `live.svg` (API offline); no new numbers.
+- Holographic style also for `catches.svg` (glass exploit tiles, KEV badges, glowing bars; the CVE ticker now
+  animates with a transform, which fixes it not moving in Chromium), `teosec-stack.svg` and `teosec-ops.svg`
+  (same text and scorecard numbers).
+- Performance pass (FPS): blur filters removed from every moving element (the browser had to re-blur them each
+  frame), one cheap glow filter instead of two blur passes, light streaks drawn without filters, particle spheres
+  lighter (about 160 dots, 2 animations each instead of about 300 dots with 4). Animations in architecture/teosec
+  cut by about 2/3, file sizes halved. `update_stats.py` applies the same pass on every refresh.
+- `teosec-stack.svg`: defense rings drawn as thick glass bands (gradient, inner/outer edges, highlight); layer cards as colour glass with number blocks.
 
 ### New documents
 - `PRECISION.md`: blind-review procedure for the false-positive rate (random 100–300 sessions ≥ 80, Wilson 95% CI).

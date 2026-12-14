@@ -1,5 +1,55 @@
 # Changelog
 
+## 2026-12-14: evidence and accuracy pass
+
+### Numbers re-read from the platforms (2026-12-14 05:55–05:59 UTC, official badges / tag page)
+- AbuseIPDB account 336362: **141** IPs reported (unchanged). AbuseIPDB account **341252: 10,741** IPs reported (new).
+  Both are `PUBLIC` in `metrics.json` (`abuseipdb_ips_reported`, new `abuseipdb_ips_reported_acc2`) with links to the
+  user pages. They are **shown separately, not summed**: overlap between the two accounts has not been checked.
+- ThreatFox tag `Teohumble`: **212** IOCs, **263** sightings (unchanged). `as_of` now records when the platform
+  was read instead of "live".
+- New card `intel-abuseipdb-2.svg`. All four intel cards redesigned ("living core" orb style), 2 × 2 layout.
+
+### Accuracy
+- `README-CV-1208.md` rewritten to match `TEOSEC.md`: no "Exceeds" CIS/STIG, no "ahead of Qubes", no "on par with
+  Whonix/Tails", no fuzzing claim, no "every finding patched"; PK held by the OEM and no external audit stated.
+  The old file also named the firmware vendor (hardware identifier), now removed.
+- "Attack sessions" relabelled **"sessions (misdirected traffic excluded)"** in README, CAPS, `live.svg`, `pipeline.svg`:
+  the count includes low-score scans and banner grabs. Metric id `attack_sessions_7d` kept; definition updated.
+- Stronger numbers first: high-threat IPs (2,683 = 20.0% of source IPs) and high-threat sessions (2.6% of all
+  sessions) now lead the stats table; new **At a glance** block at the top of the README (generated, `GLANCE` markers).
+- "35 exploit families" → **"35 exploit labels"**, with a breakdown line: 23 labels map to a CVE (20 in CISA KEV);
+  generic labels carry 90.5% of exploit attempts; `webshell-drop` alone 63.1% (2026-12-07 snapshot).
+- `METHODOLOGY.md`: session counts are skewed by a few large sources (one Mirai-family source > 110,000 sessions,
+  about 4%, owner review of the 2026-12-07 snapshot); blocklist description corrected (7-day top attackers only);
+  `history.csv` described as one row per *refresh* day (refreshes are manual). Network start date: TODO (owner).
+- `SCORING.md`: new known limit "reputation vs. behaviour (under review)": some AbuseIPDB reports show banner-grab-only
+  sessions with high scores next to reputation labels; being checked in the private engine.
+- Bitcoin section heading and alt text now say **3 of 43 manifests confirmed**.
+
+### New documents
+- `PRECISION.md`: blind-review procedure for the false-positive rate (random 100–300 sessions ≥ 80, Wilson 95% CI).
+  Results table is empty on purpose: nothing has been measured yet.
+- `ATTACK-MAPPING.md`: public labels → MITRE ATT&CK (T1595, T1110, T1190, T1059.004, T1505.003, T1105, T1090,
+  T1610, T1611). Only labels already public are mapped.
+
+### Safety
+- `update_stats.py`: new `check_public_response()`. The refresh **stops before writing anything** if the public API
+  response contains operator / payload / hostname / provider / sensor-IP / command fields, or a node name that is not a
+  generic `S<n>` label. Only field paths are printed, never values. The collector-side fix is still pending (see below).
+
+### Tests (`test_repo.py`, 26 tests, all OK)
+- Changed because the meaning changed: CAPS expects "sessions / 7d (misdirected excluded)" and forbids "attack
+  sessions"; CATCH and About expect "exploit labels"; About expects both AbuseIPDB accounts.
+- Added: `test_glance`; second AbuseIPDB card and link checks; "not been checked" (no silent summing).
+- teosec overclaim test now also scans `README-CV-1208.md` and catches "Exceeds" after the standard's name and
+  "ahead of / on par with" in any order. Negative control: the old CV fails 2 tests (overclaims + hardware id).
+
+### Still open
+- Public `/api/stats`, grid and deck: collector-side removal of operator activity and real-time payloads is **not
+  done yet** (see the 2026-12-08 entry). The API was returning HTTP 503 on 2026-12-14, so it could not be re-checked.
+- Honeypot numbers are still the 2026-12-07 snapshot (API down); they will refresh with the next `update_stats.py` run.
+
 ## 2026-12-09: teosec section (second half of the showcase)
 - New README section "🛡️ teosec — my hardened workstation" (before Projects), `teosec-stack.svg` (static,
   generator kept private), `TEOSEC.md` (31-check self-scorecard, sanitized) and `THREAT-MODEL.md`.

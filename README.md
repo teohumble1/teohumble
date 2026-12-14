@@ -11,6 +11,19 @@
 
 </div>
 
+## 🎯 At a glance
+
+<!--GLANCE:START-->
+<!-- TODO(owner): display name · target role · contact (email / LinkedIn) -->
+| | Number | Check it yourself |
+|---|---|---|
+| 🛡️ **AbuseIPDB** | **10,741 + 141** attacker IPs reported (2 accounts, not summed) | [341252](https://www.abuseipdb.com/user/341252) · [336362](https://www.abuseipdb.com/user/336362) `PUBLIC` |
+| 🦠 **ThreatFox** | **212** malware IOCs · 263 sightings | [tag Teohumble](https://threatfox.abuse.ch/browse/tag/Teohumble/) `PUBLIC` |
+| 🔥 **High-threat IPs / week** | **2,683** IPs scored ≥ 80 (20.0% of 13,421 source IPs) | [metrics.json](metrics.json) `AGGREGATE` |
+<!--GLANCE:END-->
+
+<sub>PUBLIC = shown by the platform itself. AGGREGATE = from the honeypot's public aggregate feed. Every number: [metrics.json](metrics.json).</sub>
+
 ---
 
 ## ⚡ What this honeypot does — in plain words
@@ -22,8 +35,8 @@
 
 | | What it does | In plain words | Live number |
 |---|---|---|---|
-| 🪤 | **Bait** | Pretends to be VPN gateways, screen sharing, remote desktop, file sharing, remote shells, TLS/HTTPS and IoT gear across a multi-region sensor network | **2,781,880** attack sessions / 7d |
-| 🧠 | **Score** | Every connection gets a 0–100 threat score from the `teobrain` scoring engine ([how](SCORING.md)) | **73,756** scored ≥ 80 |
+| 🪤 | **Bait** | Pretends to be VPN gateways, screen sharing, remote desktop, file sharing, remote shells, TLS/HTTPS and IoT gear across a multi-region sensor network | **2,781,880** sessions / 7d <sub>(misdirected excluded)</sub> |
+| 🧠 | **Score** | Every connection gets a 0–100 threat score from the `teobrain` scoring engine ([how](SCORING.md)) | **73,756** sessions · **2,683** IPs scored ≥ 80 |
 | 🔗 | **Match** | Cross-checks attackers against C2 servers & blocklists | **110,355** matches |
 | 🕵️ | **Trace** | OSINT investigator profiles where each attacker comes from | **13,419** sources profiled · **131** countries |
 | 🔎 | **Investigate domains** | Built-in agent looks up suspicious domains: phishing, scam and malware hosting | on demand |
@@ -83,26 +96,27 @@ Paste a **link, domain, IP or file hash** and get a verdict in Vietnamese and En
 <!--INTEL:START-->
 <div align="center">
 
-<a href="https://www.abuseipdb.com/user/336362"><img src="intel-abuseipdb.svg" width="49%" alt="AbuseIPDB: 141 attacker IPs reported (official badge)"></a> <a href="https://threatfox.abuse.ch/browse/tag/Teohumble/"><img src="intel-threatfox.svg" width="49%" alt="ThreatFox: 212 malware IOCs (Mirai, Mozi, Hajime, Bashlite), 263 sightings under tag Teohumble"></a> <a href="https://chongluadao.vn"><img src="intel-chongluadao.svg" width="49%" alt="ChongLuaDao.vn: 5,198 scam reports (self-reported)"></a>
+<a href="https://www.abuseipdb.com/user/341252"><img src="intel-abuseipdb-2.svg" width="49%" alt="AbuseIPDB account 341252: 10,741 attacker IPs reported (official badge)"></a> <a href="https://www.abuseipdb.com/user/336362"><img src="intel-abuseipdb.svg" width="49%" alt="AbuseIPDB account 336362: 141 attacker IPs reported (official badge)"></a> <a href="https://threatfox.abuse.ch/browse/tag/Teohumble/"><img src="intel-threatfox.svg" width="49%" alt="ThreatFox: 212 malware IOCs (Mirai, Mozi, Hajime, Bashlite), 263 sightings under tag Teohumble"></a> <a href="https://chongluadao.vn"><img src="intel-chongluadao.svg" width="49%" alt="ChongLuaDao.vn: 5,198 scam reports (self-reported)"></a>
 
 </div>
 
-Attackers caught by my sensors don't stay in my logs. They are **reported to global platforms** that SOC teams, firewalls and researchers worldwide use to block threats. Checkable on the platforms themselves: **141 attacker IPs** on AbuseIPDB (official contributor badge) and **212 malware IoCs** (Mirai, Mozi, Hajime, Bashlite loaders and C2s caught by my own sensors; 263 sightings) on **abuse.ch ThreatFox** (tag [`Teohumble`](https://threatfox.abuse.ch/browse/tag/Teohumble/)).
-<sub>PUBLIC = the number shown here is the number the platform itself displays; click the card to check. Internal submission logs are not used for public numbers.</sub>
+Attackers caught by my sensors don't stay in my logs. They are **reported to global platforms** that SOC teams, firewalls and researchers worldwide use to block threats. Checkable on the platforms themselves: **10,741 + 141 attacker IPs** on AbuseIPDB from two reporter accounts ([341252](https://www.abuseipdb.com/user/341252) and [336362](https://www.abuseipdb.com/user/336362), official contributor badges; the two counts are shown separately because overlap between the accounts has not been checked) and **212 malware IoCs** (Mirai, Mozi, Hajime, Bashlite loaders and C2s caught by my own sensors; 263 sightings) on **abuse.ch ThreatFox** (tag [`Teohumble`](https://threatfox.abuse.ch/browse/tag/Teohumble/)).
+<!-- TODO(owner): one sentence on why two AbuseIPDB accounts are used. -->
+<sub>PUBLIC = the number shown here is the number the platform itself displays; click the card to check. Internal submission logs are not used for public numbers. Last read from the platforms: 2026-12-14T05:58:50Z.</sub>
 
 🎣 **Anti-phishing for Vietnam:** I hunt scam, phishing and fake-cheat domains and report them to [ChongLuaDao.vn](https://chongluadao.vn), Vietnam's community anti-scam project: **5,198 reports** recorded so far.
 <sub>SELF-REPORTED: counted from ChongLuaDao's per-report confirmation emails; the platform has no public per-contributor page to link.</sub>
 
-<p align="center"><sub>verified on:</sub>&nbsp; <a href="https://threatfox.abuse.ch/browse/tag/Teohumble/" title="ThreatFox by abuse.ch: IOCs tagged Teohumble"><img src="https://threatfox.abuse.ch/images/threatfox_logo.svg" alt="ThreatFox by abuse.ch" height="34"></a>&nbsp;&nbsp; <a href="https://www.abuseipdb.com/user/336362" title="AbuseIPDB is an IP address blacklist for webmasters and sysadmins to report IP addresses engaging in abusive behavior on their networks"><img src="https://www.abuseipdb.com/contributor/336362.svg" alt="AbuseIPDB Contributor Badge" height="34"></a></p>
+<p align="center"><sub>verified on:</sub>&nbsp; <a href="https://threatfox.abuse.ch/browse/tag/Teohumble/" title="ThreatFox by abuse.ch: IOCs tagged Teohumble"><img src="https://threatfox.abuse.ch/images/threatfox_logo.svg" alt="ThreatFox by abuse.ch" height="34"></a>&nbsp;&nbsp; <a href="https://www.abuseipdb.com/user/341252" title="AbuseIPDB is an IP address blacklist for webmasters and sysadmins to report IP addresses engaging in abusive behavior on their networks"><img src="https://www.abuseipdb.com/contributor/341252.svg" alt="AbuseIPDB Contributor Badge, account 341252" height="34"></a>&nbsp;&nbsp; <a href="https://www.abuseipdb.com/user/336362" title="AbuseIPDB contributor, account 336362"><img src="https://www.abuseipdb.com/contributor/336362.svg" alt="AbuseIPDB Contributor Badge, account 336362" height="34"></a></p>
 <!--INTEL:END-->
 
 ---
 
-## ⛓️ Evidence timestamped on Bitcoin
+## ⛓️ Evidence timestamped on Bitcoin (3 of 43 manifests confirmed)
 
-<a href="PROOF.md"><img src="bitcoin-proof.svg" width="100%" alt="3 evidence manifests timestamped on Bitcoin via OpenTimestamps, blocks 970766-970772"></a>
+<a href="PROOF.md"><img src="bitcoin-proof.svg" width="100%" alt="3 of 43 evidence manifests confirmed on Bitcoin via OpenTimestamps, blocks 970766-970772; the other 40 are pending and not claimed"></a>
 
-Honeypot evidence manifests are hashed (SHA-256) and anchored to the **Bitcoin blockchain** with [OpenTimestamps](https://opentimestamps.org): proof that the evidence existed on **2026-10-10** and hasn't been altered since, **without publishing any of it**. Only the hashes are public. Verified with a self-written, stdlib-only verifier.
+Honeypot evidence manifests are hashed (SHA-256) and anchored to the **Bitcoin blockchain** with [OpenTimestamps](https://opentimestamps.org): proof that **3 of the 43** evidence manifests existed on **2026-10-10** and hasn't been altered since, **without publishing any of it**. Only the hashes are public. Verified with a self-written, stdlib-only verifier.
 
 <sub>Check it yourself: <a href="PROOF.md">PROOF.md</a> lists every hash and merkle root, with links to blocks <a href="https://mempool.space/block/000000000000000000002214b528760fb88c0fdf08558cdc7d9970d1404c37d1">970766</a> · <a href="https://mempool.space/block/0000000000000000000189e85080bb3bf7ec54b568cdb877c1a134aac243d8d3">970769</a> · <a href="https://mempool.space/block/000000000000000000018f79555821f756c4ebf78c40a0874ec62170acd4579e">970771</a> · <a href="https://mempool.space/block/000000000000000000006cdc13961de49fbf65cd86d7dda1cf7dafd5b42677d3">970772</a> on mempool.space.</sub>
 
@@ -136,9 +150,10 @@ Honeypot evidence manifests are hashed (SHA-256) and anchored to the **Bitcoin b
 
 | | |
 |---|---|
-| 🎯 **Attack sessions (7d)** | **2,781,880** <sub>(all sessions 2,832,679, incl. misdirected traffic)</sub> |
+| 🔥 **High-threat IPs (score ≥ 80, 7d)** | **2,683** IPs · 20.0% of all source IPs |
+| 🔥 **High-threat sessions (score ≥ 80, 7d)** | **73,756** · 2.6% of all sessions |
+| 🎯 **Sessions, misdirected traffic excluded (7d)** | **2,781,880** <sub>(includes low-score scans and banner grabs; all sessions 2,832,679)</sub> |
 | 🌍 **Unique source IPs (7d)** | **13,421** · top source countries listed: **25+** |
-| 🔥 **High-threat sessions (7d)** | **73,756** from **2,683** IPs |
 | 🗄️ **All-time sessions (all traffic)** | **53,891,841** from **124,813** IPs |
 | 🧬 **Malware samples / URLs** | **134** samples · **178** URLs · **128** hosts |
 | 🔑 **Credentials attempted** | **150,619** |
@@ -157,7 +172,9 @@ Honeypot evidence manifests are hashed (SHA-256) and anchored to the **Bitcoin b
 <img src="catches.svg" width="100%" alt="Exploits caught in the wild"/>
 
 <!--CATCH:START-->
-**35 distinct exploit families** caught in the wild · **19,724** exploit attempts (7d)
+**35 distinct exploit labels** caught in the wild · **19,724** exploit attempts (7d)
+
+<sub>Labels, not malware families: 23 of 35 labels map to a specific CVE (20 of them in CISA KEV); the rest are generic behaviour labels, which carry 90.5% of exploit attempts. The top label, `webshell-drop`, alone is 63.1%.</sub>
 
 | Exploit | CVE | Hits (7d) |
 |---|---|---:|
@@ -236,10 +253,12 @@ Don't trust, verify. Everything below is published openly and checkable against 
 |---|---|
 | [`blocklist.txt`](blocklist.txt) | Attacker IPs (public sample, threat ≥ 50): look any of them up on AbuseIPDB / GreyNoise |
 | [`latest.json`](latest.json) | Machine-readable snapshot of the numbers on this page |
-| [`history.csv`](history.csv) | One row per day (the last refresh of that day); git history shows when each number was published |
+| [`history.csv`](history.csv) | One row per refresh day (refreshes are manual, so days without a refresh have no row); git history shows when each number was published |
 | [`metrics.json`](metrics.json) | **Single source of truth:** every public number with its definition, window, source and verification level |
 | [`METHODOLOGY.md`](METHODOLOGY.md) | How sessions are collected, scored, labelled and redacted, and the limits |
 | [`SCORING.md`](SCORING.md) | What the 0–100 score means, label provenance, false positives, known limits |
+| [`PRECISION.md`](PRECISION.md) | How the false-positive rate of high scores will be measured (blind review, Wilson 95% CI); no result published until measured |
+| [`ATTACK-MAPPING.md`](ATTACK-MAPPING.md) | Public labels mapped to MITRE ATT&CK techniques |
 | [`CASE-STUDIES.md`](CASE-STUDIES.md) | Anonymized real cases: campaigns, brute-force OPSEC fails, misdirected traffic |
 | [`TEOSEC.md`](TEOSEC.md) | teosec workstation: 31-check self-scorecard with sanitized evidence and honest limits |
 | [`PRIVACY.md`](PRIVACY.md) | What is collected, what is published, what is never published |

@@ -21,14 +21,15 @@
 ## 4. What is counted
 | Metric | Meaning |
 |---|---|
-| Attack sessions (7d) | Sessions classified as attacks in the last 7 days (rolling window); misdirected traffic excluded |
+| Sessions, misdirected excluded (7d) | All sessions in the last 7 days (rolling window) except misdirected traffic. This **includes low-score scans and banner grabs**, so not every session is a confirmed attack. The stronger signals are the high-threat counts below |
 | Sessions (7d) | All connections received in the window, including misdirected traffic |
 | Source IPs (7d) | Distinct source IPs in that window |
 | Top countries | The feed lists the top 25 source countries; "25+" means the list is capped |
-| High-threat sessions | Sessions scored ≥ 80 |
-| All-time sessions / IPs | Cumulative since the network started |
+| High-threat sessions / IPs | Sessions scored ≥ 80, and the distinct IPs behind them. In the 2026-12-07 snapshot: 2,683 IPs (20.0% of source IPs) and 73,756 sessions (2.6% of all sessions) |
+| All-time sessions / IPs | Cumulative since the network started <!-- TODO(owner): network start date --> (start date: to be added) |
 | Malware samples / URLs / hosts | Files, download URLs and loader/C2 hosts captured from attacker payloads |
 | Credentials attempted | Login attempts captured (usernames shown publicly, passwords never) |
+| Exploit labels (7d) | Distinct `cve-exploit:*` labels. These are **labels, not malware families**: some name a specific CVE, others are generic behaviour (`webshell-drop`, `cmd-injection`) |
 
 ## 5. What is excluded or redacted publicly
 - Passwords, raw payloads, malware download URLs, sample files and C2 addresses are **redacted** from public views.
@@ -50,11 +51,11 @@
 2. Open the [ThreatFox tag `Teohumble`](https://threatfox.abuse.ch/browse/tag/Teohumble/) to see submitted IOCs on abuse.ch's own site.
 3. Every public number, with its definition and verification level, is in [`metrics.json`](metrics.json).
 4. Check the Bitcoin anchors in [`PROOF.md`](PROOF.md) against any block explorer.
-5. [`history.csv`](history.csv) and [`latest.json`](latest.json) are committed on every refresh (`history.csv` keeps one row per day). Git history shows when each number was published.
+5. [`history.csv`](history.csv) and [`latest.json`](latest.json) are committed on every refresh. Refreshes are run by hand, not on a schedule, so `history.csv` has one row per refresh day and days without a refresh are missing. Git history shows when each number was published.
 
 ## 8. Limitations
-- `blocklist.txt` is a **partial public sample** (top attackers plus recent high-threat sessions), not the full feed.
-- Counts are sessions, not unique attacks. One bot can produce thousands of sessions.
+- `blocklist.txt` is a **partial public sample** (7-day top attackers only, threat ≥ 50), not the full feed.
+- Counts are sessions, not unique attacks. One bot can produce thousands of sessions, so **session totals are skewed by a few very large sources**: in the owner's review of the 2026-12-07 snapshot, a single Mirai-family source accounted for more than 110,000 sessions (about 4% of all sessions). Distinct-IP and high-threat counts are less affected.
 - Labels come from signatures. A novel exploit may first appear as a generic label (`cmd-injection`, `webshell-drop`) until a specific signature exists.
 - The honeypot is **passive**: it never attacks back.
 

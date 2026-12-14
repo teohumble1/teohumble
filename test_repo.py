@@ -52,9 +52,10 @@ class T1_Metrics(unittest.TestCase):
 
     def test_about_matches(self):
         about = json.loads(rd("metrics.json"))["about_suggested"]
-        self.assertIn(f"{V['abuseipdb_ips_reported']} IPs", about)
+        self.assertIn(f"{n(V['abuseipdb_ips_reported_acc2'])} + {V['abuseipdb_ips_reported']} IPs, 2 accounts", about)
         self.assertIn(f"{V['threatfox_iocs']} malware IOCs", about)
-        self.assertIn(f"{V['exploit_families_7d']} exploit families", about)
+        self.assertIn(f"{V['exploit_families_7d']} exploit labels", about)
+        self.assertNotIn("exploit families", about)  # they are labels, not malware families
         self.assertLessEqual(len(about), 350)  # GitHub About limit
         self.assertIn("teosec", about)
         self.assertEqual(about, about.strip())
@@ -66,6 +67,13 @@ class T2_ReadmeMatchesMetrics(unittest.TestCase):
         self.assertIsNotNone(m, tag)
         return m.group(1)
 
+    def test_glance(self):
+        s = self.section("GLANCE")
+        self.assertIn(f"**{n(V['abuseipdb_ips_reported_acc2'])} + {n(V['abuseipdb_ips_reported'])}**", s)
+        self.assertIn(f"**{n(V['threatfox_iocs'])}** malware IOCs", s)
+        self.assertIn(f"**{n(V['high_threat_ips_7d'])}** IPs scored ≥ 80", s)
+        self.assertIn(f"{100 * V['high_threat_ips_7d'] / V['source_ips_7d']:.1f}% of {n(V['source_ips_7d'])}", s)
+
     def test_stats(self):
         s = self.section("STATS")
         for k in ("attack_sessions_7d", "sessions_7d", "source_ips_7d", "high_threat_sessions_7d", "high_threat_ips_7d",
@@ -75,18 +83,24 @@ class T2_ReadmeMatchesMetrics(unittest.TestCase):
 
     def test_caps(self):
         s = self.section("CAPS")
-        self.assertIn(f"**{n(V['attack_sessions_7d'])}** attack sessions", s)
-        self.assertIn(f"**{n(V['high_threat_sessions_7d'])}** scored", s)
+        self.assertIn(f"**{n(V['attack_sessions_7d'])}** sessions / 7d <sub>(misdirected excluded)</sub>", s)
+        self.assertNotIn("attack sessions", s)  # includes banner grabs: not all are attacks
+        self.assertIn(f"**{n(V['high_threat_sessions_7d'])}** sessions · **{n(V['high_threat_ips_7d'])}** IPs scored", s)
         self.assertIn(f"**{n(V['alerts'])}** alerts", s)
 
     def test_catch(self):
         s = self.section("CATCH")
-        self.assertIn(f"**{V['exploit_families_7d']} distinct exploit families**", s)
+        self.assertIn(f"**{V['exploit_families_7d']} distinct exploit labels**", s)
+        self.assertIn("Labels, not malware families:", s)
         self.assertIn(f"**{n(V['exploit_attempts_7d'])}** exploit attempts", s)
 
     def test_intel_public_only(self):
         s = self.section("INTEL")
         self.assertIn(n(V["abuseipdb_ips_reported"]), s)
+        self.assertIn(n(V["abuseipdb_ips_reported_acc2"]), s)
+        for k in ("abuseipdb_ips_reported", "abuseipdb_ips_reported_acc2"):
+            self.assertIn(M[k]["link"], s, k)
+        self.assertIn("not been checked", s)  # two accounts: overlap not deduplicated, so not summed
         self.assertIn(n(V["threatfox_sightings"]), s)
         self.assertIn(n(V["threatfox_iocs"]), s)
         if "chongluadao_reports" in V:
@@ -110,9 +124,10 @@ class T3_SvgMatchesMetrics(unittest.TestCase):
 
     def test_intel_cards(self):
         self.assertIn(f"{n(V['abuseipdb_ips_reported'])} attacker IPs", rd("intel-abuseipdb.svg"))
+        self.assertIn(f"{n(V['abuseipdb_ips_reported_acc2'])} attacker IPs", rd("intel-abuseipdb-2.svg"))
         self.assertIn(f"{n(V['threatfox_iocs'])} malware IOCs", rd("intel-threatfox.svg"))
         self.assertLessEqual(V["threatfox_iocs"], V["threatfox_sightings"])
-        for f in ("intel-abuseipdb.svg", "intel-threatfox.svg"):
+        for f in ("intel-abuseipdb.svg", "intel-abuseipdb-2.svg", "intel-threatfox.svg"):
             self.assertIn(">PUBLIC · ", rd(f), f)
             self.assertNotIn("LOGGED", rd(f), f)
 
@@ -234,7 +249,7 @@ class T6_Claims(unittest.TestCase):
 
 class T7_Teosec(unittest.TestCase):
     """teosec section: scorecard arithmetic, no internals, no overclaims."""
-    DOCS = ("TEOSEC.md", "THREAT-MODEL.md", "teosec-stack.svg", "teosec-ops.svg", "README.md")
+    DOCS = ("TEOSEC.md", "THREAT-MODEL.md", "teosec-stack.svg", "teosec-ops.svg", "README.md", "README-CV-1208.md")
 
     @staticmethod
     def text(f):
@@ -273,6 +288,8 @@ class T7_Teosec(unittest.TestCase):
 
     def test_no_overclaims(self):
         pats = {"exceeds unscored standard": r"(?i)exceeds?\b[^\n|]{0,40}(CIS|STIG|Essential)",
+                "exceeds in a tier table": r"(?i)(CIS|STIG|Essential)[^\n]{0,120}\bexceeds?\b",
+                "ahead/on par (any order)": r"(?i)\b(ahead of|on par with|better than)\b[^\n]{0,40}(qubes|whonix|tails|CIS|STIG)",
                 "ahead of qubes": r"(?i)ahead of qubes",
                 "anonymity parity": r"(?i)on par with (whonix|tails)",
                 "only my keys": r"(?i)only my (own )?keys",

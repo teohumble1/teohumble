@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Pull live numbers from the SOC Wall and rewrite the STATS block of README.md.
 
-Stdlib only. Run manually on demand (no scheduled job). It only reads public aggregate
-totals and never writes node names, sensor IPs or sentinel data into the README.
+Stdlib only. Run manually on demand (no scheduled job; history.csv therefore has one row per
+refresh day, not one per calendar day). It only reads public aggregate totals and never writes node
+names, sensor IPs or sentinel data into the README. Before using the feed it refuses to run if the
+public response contains operational fields (see check_public_response).
 Every published number is also written to metrics.json (single source of truth); test_repo.py
 checks that README / SVG / CSV agree with it.
 """
@@ -34,6 +36,10 @@ def n(x):
     return f"{int(x):,}"
 
 
+def pct(a, b):
+    return f"{100 * a / b:.1f}%" if b else "n/a"
+
+
 def nctry(d):
     """API returns only the top-25 countries; show '25+' when the list is capped."""
     k = len(d["countries"])
@@ -55,9 +61,10 @@ def render(d):
 
 | | |
 |---|---|
-| 🎯 **Attack sessions (7d)** | **{n(t['attack_sessions'])}** <sub>(all sessions {n(t['sessions'])}, incl. misdirected traffic)</sub> |
+| 🔥 **High-threat IPs (score ≥ 80, 7d)** | **{n(t['high_ips'])}** IPs · {pct(t['high_ips'], t['ips'])} of all source IPs |
+| 🔥 **High-threat sessions (score ≥ 80, 7d)** | **{n(t['high'])}** · {pct(t['high'], t['sessions'])} of all sessions |
+| 🎯 **Sessions, misdirected traffic excluded (7d)** | **{n(t['attack_sessions'])}** <sub>(includes low-score scans and banner grabs; all sessions {n(t['sessions'])})</sub> |
 | 🌍 **Unique source IPs (7d)** | **{n(t['ips'])}** · top source countries listed: **{nctry(d)}** |
-| 🔥 **High-threat sessions (7d)** | **{n(t['high'])}** from **{n(t['high_ips'])}** IPs |
 | 🗄️ **All-time sessions (all traffic)** | **{n(t['all_time_sessions'])}** from **{n(t['all_time_ips'])}** IPs |
 | 🧬 **Malware samples / URLs** | **{n(i['samples'])}** samples · **{n(i['urls'])}** URLs · **{n(i['hosts'])}** hosts |
 | 🔑 **Credentials attempted** | **{n(i['creds'])}** |
@@ -81,7 +88,7 @@ def live_svg(d):
     t, i = d["totals"], d["iocs"]
     W, H = 900, 330
     CY, TX, GR, RD, YL = "#4dd8ff", "#e8fdff", "#5ee7a0", "#ff5f7a", "#ffcd64"
-    tiles = [("ATTACK SESSIONS · 7D", n(t["attack_sessions"]), TX, CY),
+    tiles = [("SESSIONS · 7D", n(t["attack_sessions"]), TX, CY),  # misdirected excluded; not all are attacks
              ("SOURCE IPS · 7D", n(t["ips"]), TX, CY),
              ("HIGH THREAT ≥80", n(t["high"]), "#ff8fa3", RD),
              ("ALL-TIME SESSIONS", n(t["all_time_sessions"]), "#9beeff", "#b18cff"),
@@ -269,7 +276,9 @@ def render_catches(d):
     i = d["iocs"]
     out = [
         "<!--CATCH:START-->",
-        f"**{len(ex)} distinct exploit families** caught in the wild · **{n(total_ex)}** exploit attempts (7d)",
+        f"**{len(ex)} distinct exploit labels** caught in the wild · **{n(total_ex)}** exploit attempts (7d)",
+        "",
+        exploit_breakdown(ex),
         "",
         "| Exploit | CVE | Hits (7d) |", "|---|---|---:|", *rows,
         "",
@@ -284,6 +293,20 @@ def render_catches(d):
         out.append(f"- 🕵️ **Attacker OPSEC fails:** brute-force tools leaked their own Windows hostnames ({', '.join(f'`{h}`' for h in hosts[:3])})")
     out.append("<!--CATCH:END-->")
     return "\n".join(out)
+
+
+def exploit_breakdown(ex):
+    """One honest line: how many labels map to a CVE / KEV, and how much the generic labels weigh."""
+    total = sum(int(c) for _, c in ex) or 1
+    cves = [exploit_name(l)[1] for l, _ in ex]
+    with_cve = sum(1 for c in cves if c)
+    in_kev = sum(1 for c in cves if c and c in KEV)
+    generic = sum(int(c) for (l, c), cve in zip(ex, cves) if not cve)
+    top_l, top_c = ex[0] if ex else ("", 0)
+    kev_txt = f"{in_kev} of them in CISA KEV" if KEV else "CISA KEV unavailable at this refresh"
+    return (f"<sub>Labels, not malware families: {with_cve} of {len(ex)} labels map to a specific CVE ({kev_txt}); "
+            f"the rest are generic behaviour labels, which carry {pct(generic, total)} of exploit attempts. "
+            f"The top label, `{clean(top_l.split(':', 1)[-1])}`, alone is {pct(int(top_c), total)}.</sub>")
 
 
 def catches_svg(d):
@@ -308,7 +331,7 @@ def catches_svg(d):
 <rect width="900" height="300" rx="14" fill="url(#bg)"/>
 <rect x="1" y="1" width="898" height="298" rx="13" fill="none" stroke="#4dd8ff" stroke-opacity="0.35"/>
 <circle cx="38" cy="34" r="5" fill="#ff5f7a"><animate attributeName="opacity" values="1;0.2;1" dur="1s" repeatCount="indefinite"/></circle>
-<text x="52" y="39" font-size="14" letter-spacing="3" fill="#ff8fa3">CAUGHT IN THE WILD · {len(d["exploits"])} EXPLOIT FAMILIES</text>
+<text x="52" y="39" font-size="14" letter-spacing="3" fill="#ff8fa3">CAUGHT IN THE WILD · {len(d["exploits"])} EXPLOIT LABELS</text>
 {"".join(chips)}
 <g clip-path="url(#tk)"><text y="281" font-size="12" letter-spacing="1" fill="#4dd8ff" fill-opacity="0.8">{ticker}   ◆   {ticker}
 <animate attributeName="x" from="880" to="-2400" dur="40s" repeatCount="indefinite"/></text></g>
@@ -481,9 +504,9 @@ def render_caps(d):
            "and turns every attack into intelligence that can be blocked, traced and shared.", "",
            "| | What it does | In plain words | Live number |", "|---|---|---|---|",
            f"| 🪤 | **Bait** | Pretends to be {persona or 'vulnerable services'} and IoT gear across a multi-region sensor network | "
-           f"**{n(t['attack_sessions'])}** attack sessions / 7d |",
+           f"**{n(t['attack_sessions'])}** sessions / 7d <sub>(misdirected excluded)</sub> |",
            f"| 🧠 | **Score** | Every connection gets a 0–100 threat score from the `teobrain` scoring engine ([how](SCORING.md)) | "
-           f"**{n(t['high'])}** scored ≥ 80 |"]
+           f"**{n(t['high'])}** sessions · **{n(t['high_ips'])}** IPs scored ≥ 80 |"]
     if intel:
         out.append(f"| 🔗 | **Match** | Cross-checks attackers against C2 servers & blocklists | **{n(intel[0])}** matches |")
     if osint:
@@ -547,7 +570,7 @@ def pipeline_svg(d):
         p.append(f'<text x="{x}" y="87" text-anchor="middle" font-size="8.5" fill="#e8fdff" fill-opacity="0.55">{sub}</text>')
         p.append(f'<text x="{x}" y="232" text-anchor="middle" font-size="17" font-weight="700" fill="#e8fdff">{num}</text>')  # num is built from ints only
         p.append(f'<text x="{x}" y="247" text-anchor="middle" font-size="8" fill="{col}" fill-opacity="0.85">{unit}</text>')
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{MONO}" role="img" aria-label="How an attack flows through the honeypot over 7 days: {st[0][3]} attack sessions captured, {st[1][3]} scored high, {st[2][3]} matched to C2 and blocklists, {st[3][3]} traced with OSINT, {st[4][3]} alerts; passive collection, never attacks back">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{MONO}" role="img" aria-label="How an attack flows through the honeypot over 7 days: {st[0][3]} sessions captured (misdirected traffic excluded), {st[1][3]} scored high, {st[2][3]} matched to C2 and blocklists, {st[3][3]} traced with OSINT, {st[4][3]} alerts; passive collection, never attacks back">
 <defs><radialGradient id="bg" cx="0.5" cy="0.5" r="0.9"><stop offset="0" stop-color="#0c1a40"/><stop offset="0.6" stop-color="#040a1c"/><stop offset="1" stop-color="#02040b"/></radialGradient>
 <filter id="gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <filter id="bl" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9"/></filter></defs>
@@ -561,7 +584,9 @@ def pipeline_svg(d):
 
 
 # ── Global threat-intel recognition (verified from the platforms themselves) ─
-ABUSEIPDB_ID = "336362"
+ABUSEIPDB_ID = "336362"    # first account (older reports)
+ABUSEIPDB_ID2 = "341252"   # second account (current reporting)
+# TODO(owner): why two accounts — write the real reason in README (INTEL section) when available.
 # ChongLuaDao.vn (Vietnam anti-scam community). Fill CLD_REPORTS only with a count you can prove
 # (leaderboard page / account stats). None → card shows "VALID" (proven by CLD confirmation emails).
 CLD_REPORTS = 5198  # Gmail count of ChongLuaDao "report recorded" emails (1 email = 1 report), 2026-12-07
@@ -571,8 +596,9 @@ THREATFOX_TAG = "Teohumble"
 THREATFOX_CREDITS = None
 # Fallbacks if a platform page can't be fetched: last values verified on the platform itself.
 # Only numbers that anyone can check via a public link are published (teo's rule, 2026-12-07).
-VERIFIED_FALLBACK = {"abuseipdb_ips": (141, "2026-12-08"), "threatfox_sightings": (263, "2026-12-08"),
-                     "threatfox_iocs": (212, "2026-12-08"), "threatfox_families": (["Mirai", "Mozi", "Hajime", "Bashlite"], "2026-12-08")}
+VERIFIED_FALLBACK = {"abuseipdb_ips": (141, "2026-12-14T05:55:31Z"), "abuseipdb_ips2": (10741, "2026-12-14T05:55:31Z"),
+                     "threatfox_sightings": (263, "2026-12-14T05:55:31Z"),
+                     "threatfox_iocs": (212, "2026-12-14T05:55:31Z"), "threatfox_families": (["Mirai", "Mozi", "Hajime", "Bashlite"], "2026-12-08")}
 
 
 def threatfox_tag():
@@ -617,10 +643,15 @@ def threatfox_tag_iocs():
             "families": [k for k, _ in sorted(fam.items(), key=lambda kv: -kv[1])][:4]}
 
 
-def abuseipdb_count():
+def now_utc():
+    import datetime
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def abuseipdb_count(uid=ABUSEIPDB_ID):
     """Read the reported-IP count from AbuseIPDB's own public badge (the profile page is behind a JS challenge)."""
     try:
-        req = urllib.request.Request(f"https://www.abuseipdb.com/contributor/{ABUSEIPDB_ID}.svg",
+        req = urllib.request.Request(f"https://www.abuseipdb.com/contributor/{uid}.svg",
                                      headers={"User-Agent": "Mozilla/5.0 teohumble-profile-updater"})
         with urllib.request.urlopen(req, timeout=60) as r:
             t = r.read().decode("utf-8", "replace")
@@ -644,52 +675,70 @@ def fit(text, size, ls, avail):
 
 
 def intel_card(platform, number, unit, sub, color, icon, tag="VERIFIED"):
+    """Intel card in the 'living core' style: a glowing orb with tilted orbits and a satellite on the left,
+    a faint lattice and stars behind, the platform number on the right, status pill at the bottom."""
     num = n(number) if isinstance(number, int) else esc(number)
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="440" height="170" viewBox="0 0 440 170" font-family="{MONO}" role="img" aria-label="{esc(platform)}: {num} {esc(unit)}">
+    W, H, CX, CY = 440, 170, 84, 86
+    stars = "".join(f'<circle cx="{(k * 97 + 13) % W}" cy="{(k * 53 + 7) % H}" r="{0.4 + (k % 3) * 0.35:.2f}" '
+                    f'fill-opacity="{0.15 + (k % 4) * 0.1:.2f}"/>' for k in range(46))
+    hexes = []
+    for row in range(5):
+        for col in range(9):
+            x, y = 180 + col * 30 + (15 if row % 2 else 0), 18 + row * 34
+            hexes.append(f'<path d="M{x} {y - 10} l9 5 v10 l-9 5 l-9 -5 v-10 z"/>')
+    orbit = lambda rx, ry, rot: (f'<ellipse cx="0" cy="0" rx="{rx}" ry="{ry}" fill="none" stroke="{color}" '
+                                 f'stroke-opacity="0.55" stroke-width="1.1" transform="rotate({rot})"/>')
+    sat = lambda rx, ry, rot, dur, r: (
+        f'<g transform="rotate({rot})"><circle r="{r}" fill="#e8fdff" filter="url(#gl)">'
+        f'<animateMotion dur="{dur}s" repeatCount="indefinite" path="M{rx} 0 A{rx} {ry} 0 1 1 {-rx} 0 A{rx} {ry} 0 1 1 {rx} 0"/></circle></g>')
+    pill_txt = f"{tag} · {esc(sub)}"
+    pill_w = min(250, 26 + len(pill_txt) * 6.9)
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{MONO}" role="img" aria-label="{esc(platform)}: {num} {esc(unit)}">
 <defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#030812"/><stop offset="1" stop-color="#071c33"/></linearGradient>
-  <linearGradient id="sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.13"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-  <radialGradient id="core" cx="0.5" cy="0.4" r="0.7"><stop offset="0" stop-color="{color}" stop-opacity="0.55"/><stop offset="1" stop-color="{color}" stop-opacity="0.05"/></radialGradient>
-  <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  <clipPath id="card"><rect width="440" height="170" rx="14"/></clipPath>
+  <radialGradient id="bg" cx="0.2" cy="0.5" r="1"><stop offset="0" stop-color="#0c1a40"/><stop offset="0.55" stop-color="#050b1e"/><stop offset="1" stop-color="#02040b"/></radialGradient>
+  <radialGradient id="core" cx="0.36" cy="0.32" r="0.8"><stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/><stop offset="0.28" stop-color="{color}"/><stop offset="1" stop-color="{color}" stop-opacity="0.08"/></radialGradient>
+  <linearGradient id="num" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="{color}"/></linearGradient>
+  <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{color}" stop-opacity="0"/><stop offset="0.5" stop-color="{color}" stop-opacity="0.8"/><stop offset="1" stop-color="{color}" stop-opacity="0"/></linearGradient>
+  <filter id="gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="bl" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="10"/></filter>
+  <clipPath id="card"><rect width="{W}" height="{H}" rx="16"/></clipPath>
 </defs>
 <g clip-path="url(#card)">
-<rect width="440" height="170" fill="url(#bg)"/>
-<g stroke="{color}" stroke-opacity="0.07">{"".join(f'<line x1="0" y1="{y}" x2="440" y2="{y}"/>' for y in range(0, 170, 6))}</g>
-<rect x="-160" y="0" width="120" height="170" fill="url(#sh)" transform="skewX(-20)">
-  <animate attributeName="x" values="-160;600" dur="4s" repeatCount="indefinite"/></rect>
+<rect width="{W}" height="{H}" fill="url(#bg)"/>
+<g fill="#fff">{stars}</g>
+<g fill="none" stroke="{color}" stroke-opacity="0.06">{"".join(hexes)}</g>
+<rect x="0" y="0" width="{W}" height="1.5" fill="url(#fade)"><animate attributeName="y" values="0;{H};0" dur="7s" repeatCount="indefinite"/></rect>
 </g>
-<rect x="1" y="1" width="438" height="168" rx="13" fill="none" stroke="{color}" stroke-opacity="0.5"/>
-<g stroke="{color}" stroke-width="3" fill="none" filter="url(#gl)">
-  <path d="M10 30 V10 H30"/><path d="M410 10 H430 V30"/><path d="M430 140 V160 H410"/><path d="M30 160 H10 V140"/></g>
-
-<g transform="translate(85 85)">
-  <circle r="54" fill="none" stroke="{color}" stroke-opacity="0.25" stroke-width="1"/>
-  <circle r="47" fill="none" stroke="{color}" stroke-width="2.5" stroke-dasharray="12 8" filter="url(#gl)">
-    <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="10s" repeatCount="indefinite"/></circle>
-  <circle r="39" fill="none" stroke="{color}" stroke-opacity="0.6" stroke-dasharray="2 5">
-    <animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="6s" repeatCount="indefinite"/></circle>
-  <path d="{ICONS[icon]}" fill="url(#core)" fill-rule="evenodd" stroke="{color}" stroke-width="2" filter="url(#gl)">
-    <animate attributeName="stroke-opacity" values="1;0.4;1" dur="2.4s" repeatCount="indefinite"/></path>
-  <path d="M-9 1 L-2 8 L11 -7" fill="none" stroke="#e8fdff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="0.75" y="0.75" width="{W - 1.5}" height="{H - 1.5}" rx="15.5" fill="none" stroke="{color}" stroke-opacity="0.38"/>
+<g transform="translate({CX} {CY})">
+  <circle r="46" fill="{color}" fill-opacity="0.2" filter="url(#bl)"><animate attributeName="fill-opacity" values="0.12;0.32;0.12" dur="3.2s" repeatCount="indefinite"/></circle>
+  {orbit(56, 15, -22)}{orbit(52, 13, 38)}
+  <circle r="29" fill="url(#core)" stroke="{color}" stroke-opacity="0.8"/>
+  <circle r="29" fill="none" stroke="#fff" stroke-opacity="0.25" stroke-dasharray="1 4"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="18s" repeatCount="indefinite"/></circle>
+  <g transform="scale(0.5)"><path d="{ICONS[icon]}" fill="#02040b" fill-opacity="0.35" fill-rule="evenodd" stroke="#e8fdff" stroke-width="3"/>
+  <path d="M-10 1 L-2 9 L12 -8" fill="none" stroke="#e8fdff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+  {sat(56, 15, -22, 5.5, 2.6)}{sat(52, 13, 38, 7.5, 1.9)}
 </g>
-
-<text x="165" y="40" font-size="12" letter-spacing="3" fill="{color}"{fit(esc(platform).upper(), 12, 3, 255)}>{esc(platform).upper()}</text>
-<text x="163" y="94" font-size="46" font-weight="700" fill="#e8fdff" filter="url(#gl)">{num}
-  <animate attributeName="fill-opacity" values="0;1" dur="0.8s"/></text>
-<text x="165" y="117" font-size="13" letter-spacing="4" fill="#9beeff"{fit(esc(unit).upper(), 13, 4, 255)}>{esc(unit).upper()}</text>
-<circle cx="171" cy="142" r="4" fill="#5ee7a0"><animate attributeName="opacity" values="1;0.25;1" dur="1.4s" repeatCount="indefinite"/></circle>
-<text x="182" y="146" font-size="11" letter-spacing="1" fill="#5ee7a0"{fit(tag + " · " + esc(sub), 11, 1, 238)}>{tag} · {esc(sub)}</text>
+<text x="168" y="38" font-size="11" letter-spacing="3" fill="{color}" font-weight="700"{fit(esc(platform).upper(), 11, 3, 256)}>{esc(platform).upper()}</text>
+<line x1="168" y1="47" x2="300" y2="47" stroke="url(#fade)" stroke-width="1"/>
+<text x="166" y="94" font-size="44" font-weight="700" fill="url(#num)" filter="url(#gl)"{fit(num, 44, 0, 256)}>{num}</text>
+<text x="168" y="116" font-size="12" letter-spacing="3.5" fill="#cfe9ff" fill-opacity="0.85"{fit(esc(unit).upper(), 12, 3.5, 256)}>{esc(unit).upper()}</text>
+<rect x="166" y="130" width="{pill_w:.0f}" height="20" rx="10" fill="#5ee7a0" fill-opacity="0.08" stroke="#5ee7a0" stroke-opacity="0.45"/>
+<circle cx="178" cy="140" r="3.5" fill="#5ee7a0"><animate attributeName="opacity" values="1;0.25;1" dur="1.4s" repeatCount="indefinite"/></circle>
+<text x="188" y="144" font-size="10.5" letter-spacing="0.6" fill="#5ee7a0"{fit(pill_txt, 10.5, 0.6, pill_w - 30)}>{pill_txt}</text>
 </svg>
 '''
 
 
 def fetch_intel():
     """Platform-verified numbers only. Falls back to the last verified value (with its date)."""
-    tf, ab = threatfox_tag(), abuseipdb_count()
-    ab_v, ab_d = (ab, "live") if ab else VERIFIED_FALLBACK["abuseipdb_ips"]
-    tf_v, tf_d = (tf["iocs"], "live") if tf else VERIFIED_FALLBACK["threatfox_sightings"]
-    return {"abuseipdb_ips": ab_v, "abuseipdb_asof": ab_d, "threatfox_sightings": tf_v, "threatfox_asof": tf_d,
+    tf, ab, ab2 = threatfox_tag(), abuseipdb_count(ABUSEIPDB_ID), abuseipdb_count(ABUSEIPDB_ID2)
+    ts = now_utc()  # as_of = when the platform was actually read
+    ab_v, ab_d = (ab, ts) if ab else VERIFIED_FALLBACK["abuseipdb_ips"]
+    ab2_v, ab2_d = (ab2, ts) if ab2 else VERIFIED_FALLBACK["abuseipdb_ips2"]
+    tf_v, tf_d = (tf["iocs"], ts) if tf else VERIFIED_FALLBACK["threatfox_sightings"]
+    return {"abuseipdb_ips": ab_v, "abuseipdb_asof": ab_d, "abuseipdb_ips2": ab2_v, "abuseipdb2_asof": ab2_d,
+            "threatfox_sightings": tf_v, "threatfox_asof": tf_d,
             "threatfox_first": (tf or {}).get("first", ""), "threatfox_last": (tf or {}).get("last", ""),
             "threatfox_iocs": (tf or {}).get("ioc_count") or VERIFIED_FALLBACK["threatfox_iocs"][0],
             "threatfox_families": (tf or {}).get("families") or VERIFIED_FALLBACK["threatfox_families"][0],
@@ -697,14 +746,16 @@ def fetch_intel():
 
 
 def render_intel(it):
-    ab, tf, cld = it["abuseipdb_ips"], it["threatfox_sightings"], it["cld_reports"]
-    period = (f"{it['threatfox_first']} to {it['threatfox_last']}" if it["threatfox_first"] else "tag Teohumble")
-    save_svg("intel-abuseipdb.svg", intel_card("AbuseIPDB Contributor", ab, "attacker IPs reported",
-                                               "official contributor badge", "#4dd8ff", "shield", tag="PUBLIC"))
+    ab, ab2, tf, cld = it["abuseipdb_ips"], it["abuseipdb_ips2"], it["threatfox_sightings"], it["cld_reports"]
+    save_svg("intel-abuseipdb.svg", intel_card("AbuseIPDB · account 1", ab, "attacker IPs reported",
+                                               f"badge, user {ABUSEIPDB_ID}", "#4dd8ff", "shield", tag="PUBLIC"))
+    save_svg("intel-abuseipdb-2.svg", intel_card("AbuseIPDB · account 2", ab2, "attacker IPs reported",
+                                                 f"badge, user {ABUSEIPDB_ID2}", "#4dd8ff", "shield", tag="PUBLIC"))
     tfi, fams = it["threatfox_iocs"], it["threatfox_families"]
     save_svg("intel-threatfox.svg", intel_card("ThreatFox · abuse.ch", tfi, "malware IOCs shared",
                                                " + ".join(fams), "#ff5f7a", "target", tag="PUBLIC"))
-    cards = [f'<a href="https://www.abuseipdb.com/user/{ABUSEIPDB_ID}"><img src="intel-abuseipdb.svg" width="49%" alt="AbuseIPDB: {ab} attacker IPs reported (official badge)"></a>',
+    cards = [f'<a href="https://www.abuseipdb.com/user/{ABUSEIPDB_ID2}"><img src="intel-abuseipdb-2.svg" width="49%" alt="AbuseIPDB account {ABUSEIPDB_ID2}: {n(ab2)} attacker IPs reported (official badge)"></a>',
+             f'<a href="https://www.abuseipdb.com/user/{ABUSEIPDB_ID}"><img src="intel-abuseipdb.svg" width="49%" alt="AbuseIPDB account {ABUSEIPDB_ID}: {n(ab)} attacker IPs reported (official badge)"></a>',
              f'<a href="https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/"><img src="intel-threatfox.svg" width="49%" alt="ThreatFox: {tfi} malware IOCs ({", ".join(fams)}), {tf} sightings under tag {THREATFOX_TAG}"></a>']
     if cld:
         save_svg("intel-chongluadao.svg", intel_card("ChongLuaDao.vn · Anti-scam", cld, "scam reports recorded",
@@ -713,11 +764,14 @@ def render_intel(it):
     out = ["<!--INTEL:START-->", '<div align="center">', "", " ".join(cards), "", "</div>", "",
            "Attackers caught by my sensors don't stay in my logs. They are **reported to global platforms** "
            "that SOC teams, firewalls and researchers worldwide use to block threats. "
-           f"Checkable on the platforms themselves: **{n(ab)} attacker IPs** on AbuseIPDB (official contributor badge) and "
+           f"Checkable on the platforms themselves: **{n(ab2)} + {n(ab)} attacker IPs** on AbuseIPDB from two reporter accounts "
+           f"([{ABUSEIPDB_ID2}](https://www.abuseipdb.com/user/{ABUSEIPDB_ID2}) and [{ABUSEIPDB_ID}](https://www.abuseipdb.com/user/{ABUSEIPDB_ID}), "
+           "official contributor badges; the two counts are shown separately because overlap between the accounts has not been checked) and "
            f"**{n(tfi)} malware IoCs** ({', '.join(fams)} loaders and C2s caught by my own sensors; {n(tf)} sightings) on "
            f"**abuse.ch ThreatFox** (tag [`{THREATFOX_TAG}`](https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/)).",
-           "<sub>PUBLIC = the number shown here is the number the platform itself displays; click the card to check. "
-           "Internal submission logs are not used for public numbers.</sub>", ""]
+           "<!-- TODO(owner): one sentence on why two AbuseIPDB accounts are used. -->",
+           f"<sub>PUBLIC = the number shown here is the number the platform itself displays; click the card to check. "
+           f"Internal submission logs are not used for public numbers. Last read from the platforms: {esc(it['abuseipdb2_asof'])}.</sub>", ""]
     if cld:
         out += ["🎣 **Anti-phishing for Vietnam:** I hunt scam, phishing and fake-cheat domains and report them to "
                 f"[ChongLuaDao.vn](https://chongluadao.vn), Vietnam's community anti-scam project: **{n(cld)} reports** "
@@ -726,10 +780,28 @@ def render_intel(it):
     out += ['<p align="center"><sub>verified on:</sub>&nbsp; '
             f'<a href="https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/" title="ThreatFox by abuse.ch: IOCs tagged {THREATFOX_TAG}">'
             f'<img src="https://threatfox.abuse.ch/images/threatfox_logo.svg" alt="ThreatFox by abuse.ch" height="34"></a>&nbsp;&nbsp; '
-            f'<a href="https://www.abuseipdb.com/user/{ABUSEIPDB_ID}" title="AbuseIPDB is an IP address blacklist for webmasters and sysadmins to report IP addresses engaging in abusive behavior on their networks">'
-            f'<img src="https://www.abuseipdb.com/contributor/{ABUSEIPDB_ID}.svg" alt="AbuseIPDB Contributor Badge" height="34"></a></p>',
+            f'<a href="https://www.abuseipdb.com/user/{ABUSEIPDB_ID2}" title="AbuseIPDB is an IP address blacklist for webmasters and sysadmins to report IP addresses engaging in abusive behavior on their networks">'
+            f'<img src="https://www.abuseipdb.com/contributor/{ABUSEIPDB_ID2}.svg" alt="AbuseIPDB Contributor Badge, account {ABUSEIPDB_ID2}" height="34"></a>&nbsp;&nbsp; '
+            f'<a href="https://www.abuseipdb.com/user/{ABUSEIPDB_ID}" title="AbuseIPDB contributor, account {ABUSEIPDB_ID}">'
+            f'<img src="https://www.abuseipdb.com/contributor/{ABUSEIPDB_ID}.svg" alt="AbuseIPDB Contributor Badge, account {ABUSEIPDB_ID}" height="34"></a></p>',
             "<!--INTEL:END-->"]
     return "\n".join(out)
+
+
+def render_glance(d, it):
+    """Recruiter-facing summary: three numbers anyone can check, each with its link and verification level."""
+    t = d["totals"]
+    return "\n".join([
+        "<!--GLANCE:START-->",
+        "<!-- TODO(owner): display name · target role · contact (email / LinkedIn) -->",
+        "| | Number | Check it yourself |", "|---|---|---|",
+        f"| 🛡️ **AbuseIPDB** | **{n(it['abuseipdb_ips2'])} + {n(it['abuseipdb_ips'])}** attacker IPs reported (2 accounts, not summed) | "
+        f"[{ABUSEIPDB_ID2}](https://www.abuseipdb.com/user/{ABUSEIPDB_ID2}) · [{ABUSEIPDB_ID}](https://www.abuseipdb.com/user/{ABUSEIPDB_ID}) `PUBLIC` |",
+        f"| 🦠 **ThreatFox** | **{n(it['threatfox_iocs'])}** malware IOCs · {n(it['threatfox_sightings'])} sightings | "
+        f"[tag {THREATFOX_TAG}](https://threatfox.abuse.ch/browse/tag/{THREATFOX_TAG}/) `PUBLIC` |",
+        f"| 🔥 **High-threat IPs / week** | **{n(t['high_ips'])}** IPs scored ≥ 80 ({pct(t['high_ips'], t['ips'])} of {n(t['ips'])} source IPs) | "
+        "[metrics.json](metrics.json) `AGGREGATE` |",
+        "<!--GLANCE:END-->"])
 
 
 # ── Open data: verifiable snapshots built only from the public /api/stats ────
@@ -814,7 +886,8 @@ def write_metrics(d, it, nblock):
     live = lambda id_, v, w, definition: {"id": id_, "value": v, "window": w, "definition": definition,
                                            "source": "live-api", "verification": "AGGREGATE", "as_of": gen}
     m = [
-        live("attack_sessions_7d", t["attack_sessions"], "7d", "Sessions classified as attacks (misdirected traffic excluded)"),
+        live("attack_sessions_7d", t["attack_sessions"], "7d", "All sessions except misdirected traffic. Includes low-score "
+             "scans and banner grabs, so not every one is a confirmed attack. Shown as 'sessions (misdirected traffic excluded)'"),
         live("sessions_7d", t["sessions"], "7d", "All sessions received, including misdirected traffic"),
         live("misdirected_sessions_7d", t["sessions"] - t["attack_sessions"], "7d", "Sessions that reached a sensor by mistake; not counted as attacks"),
         live("source_ips_7d", t["ips"], "7d", "Distinct source IPs"),
@@ -826,14 +899,21 @@ def write_metrics(d, it, nblock):
         live("malware_urls", i["urls"], "collector", "Malware download URLs captured (not published)"),
         live("malware_hosts", i["hosts"], "collector", "Loader / C2 hosts captured (not published)"),
         live("credentials_attempted", i["creds"], "collector", "Login attempts captured (usernames only are published)"),
-        live("exploit_families_7d", len(d["exploits"]), "7d", "Distinct exploit labels seen"),
+        live("exploit_families_7d", len(d["exploits"]), "7d", "Distinct exploit labels seen (labels, not malware families; "
+             "many are generic behaviour labels without a CVE). Id kept for compatibility"),
         live("exploit_attempts_7d", sum(int(v) for _, v in d["exploits"]), "7d", "Sessions carrying an exploit label"),
         live("alerts", d.get("alerts", 0), "collector", "Campaign / burst alerts raised"),
         live("top_countries_listed", len(d["countries"]), "7d", "Countries in the feed's top list (capped at 25)"),
         live("blocklist_entries", nblock, "7d", "Public blocklist sample size (watermark excluded)"),
         {"id": "abuseipdb_ips_reported", "value": it["abuseipdb_ips"], "window": "all-time",
-         "definition": "IPs reported, as shown on the official AbuseIPDB contributor badge", "source": "platform-page",
-         "verification": "PUBLIC", "as_of": it["abuseipdb_asof"], "link": f"https://www.abuseipdb.com/contributor/{ABUSEIPDB_ID}.svg"},
+         "definition": f"IPs reported by AbuseIPDB account {ABUSEIPDB_ID}, as shown on its official contributor badge",
+         "source": "platform-page", "verification": "PUBLIC", "as_of": it["abuseipdb_asof"],
+         "link": f"https://www.abuseipdb.com/user/{ABUSEIPDB_ID}"},
+        {"id": "abuseipdb_ips_reported_acc2", "value": it["abuseipdb_ips2"], "window": "all-time",
+         "definition": f"IPs reported by AbuseIPDB account {ABUSEIPDB_ID2}, as shown on its official contributor badge. "
+                       "Not summed with account 1: overlap between the accounts has not been checked",
+         "source": "platform-page", "verification": "PUBLIC", "as_of": it["abuseipdb2_asof"],
+         "link": f"https://www.abuseipdb.com/user/{ABUSEIPDB_ID2}"},
         {"id": "threatfox_iocs", "value": it["threatfox_iocs"], "window": "all-time",
          "definition": f"Distinct IOCs listed under ThreatFox tag {THREATFOX_TAG} (all reported by account teohumble)",
          "source": "platform-page", "verification": "PUBLIC", "as_of": it["threatfox_asof"],
@@ -848,9 +928,10 @@ def write_metrics(d, it, nblock):
                   "verification": "SELF-REPORTED", "as_of": "2026-12-07", "link": None})
     v = {x["id"]: x["value"] for x in m}
     about = ("🛡️ Teohumble: honeypot network & threat intel, run from teosec, my hardened Linux workstation (PQ-hybrid crypto). "
-             f"{v['all_time_sessions'] // 1_000_000}M+ sessions captured, {v['exploit_families_7d']} exploit families in 7 days. "
+             f"{v['all_time_sessions'] // 1_000_000}M+ sessions captured, {v['exploit_families_7d']} exploit labels in 7 days. "
              "Free link/IP checker. "
-             f"Reporting to AbuseIPDB ({v['abuseipdb_ips_reported']} IPs), ThreatFox ({v['threatfox_iocs']} malware IOCs)"
+             f"Reporting to AbuseIPDB ({v['abuseipdb_ips_reported_acc2']:,} + {v['abuseipdb_ips_reported']} IPs, 2 accounts), "
+             f"ThreatFox ({v['threatfox_iocs']} malware IOCs)"
              + (f", ChongLuaDao.vn ({v['chongluadao_reports']:,} scam reports)" if "chongluadao_reports" in v else "")
              + ". Open data, CC BY-NC.")
     with open("metrics.json", "w", encoding="utf-8") as f:
@@ -881,10 +962,40 @@ def stamp(svg):
 def save_svg(name, svg):
     open(name, "w", encoding="utf-8").write(stamp(svg))
 
+# ── Guard: the public feed must not expose operational details (P0, 2026-12-14) ──
+# Field names that must never appear anywhere in the public /api/stats response. If one shows up,
+# the collector is leaking again: stop before anything is written, and fix the collector first.
+FORBIDDEN_KEY = re.compile(r"(?i)operator|payload|hostname|provider|sensor_?ip|sensor_?name|cmdline|command|raw_|^raw$|password")
+NODE_NAME_OK = re.compile(r"^S\d{1,3}$")  # nodes may only be shown as generic S1, S2, ...
+
+
+def check_public_response(data):
+    bad = []
+
+    def walk(x, path):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                if FORBIDDEN_KEY.search(str(k)):
+                    bad.append(f"{path}.{k}")
+                walk(v, f"{path}.{k}")
+        elif isinstance(x, list):
+            for k, v in enumerate(x[:50]):
+                walk(v, f"{path}[{k}]")
+    walk(data, "$")
+    for k, node in enumerate(data.get("nodes", []) if isinstance(data, dict) else []):
+        name = str(node.get("name", node.get("id", ""))) if isinstance(node, dict) else ""
+        if name and not NODE_NAME_OK.match(name):
+            bad.append(f"$.nodes[{k}].name is not a generic S<n> label")
+    if bad:
+        # print only paths, never values
+        sys.exit("REFUSING to update: public API exposes forbidden fields:\n  " + "\n  ".join(sorted(set(bad))[:40]))
+
+
 def main():
     req = urllib.request.Request(URL, headers={"User-Agent": "teohumble-profile-updater", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=60) as r:
         data = json.load(r)
+    check_public_response(data)
     load_kev()
     nblock = write_open_data(data)
     print("blocklist entries:", nblock)
@@ -898,6 +1009,7 @@ def main():
     intel = fetch_intel()
     new = re.sub(r"<!--INTEL:START-->.*?<!--INTEL:END-->", lambda _: render_intel(intel), new, flags=re.S)
     new = re.sub(r"<!--CAPS:START-->.*?<!--CAPS:END-->", lambda _: render_caps(data), new, flags=re.S)
+    new = re.sub(r"<!--GLANCE:START-->.*?<!--GLANCE:END-->", lambda _: render_glance(data, intel), new, flags=re.S)
     new = re.sub(r"<!--WATCH:START-->.*?<!--WATCH:END-->", lambda _: render_watch(data), new, flags=re.S)
     about = write_metrics(data, intel, nblock)
     print("About (paste into GitHub ⚙️ About):", about)

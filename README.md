@@ -17,9 +17,9 @@
 <!-- TODO(owner): display name · target role · contact (email / LinkedIn) -->
 | | Number | Check it yourself |
 |---|---|---|
-| 🛡️ **AbuseIPDB** | **10,741 + 141** attacker IPs reported (2 accounts, not summed) | [341252](https://www.abuseipdb.com/user/341252) · [336362](https://www.abuseipdb.com/user/336362) `PUBLIC` |
+| 🛡️ **AbuseIPDB** | **11,174 + 141** attacker IPs reported (2 accounts, not summed) | [341252](https://www.abuseipdb.com/user/341252) · [336362](https://www.abuseipdb.com/user/336362) `PUBLIC` |
 | 🦠 **ThreatFox** | **212** malware IOCs · 263 sightings | [tag Teohumble](https://threatfox.abuse.ch/browse/tag/Teohumble/) `PUBLIC` |
-| 🔥 **High-threat IPs / week** | **2,683** IPs scored ≥ 80 (20.0% of 13,421 source IPs) | [metrics.json](metrics.json) `AGGREGATE` |
+| 🔥 **High-threat IPs / week** | **2,786** IPs scored ≥ 80 (17.4% of 15,981 source IPs) | [metrics.json](metrics.json) `AGGREGATE` |
 <!--GLANCE:END-->
 
 <sub>PUBLIC = shown by the platform itself. AGGREGATE = from the honeypot's public aggregate feed. Every number: [metrics.json](metrics.json).</sub>
@@ -35,13 +35,13 @@
 
 | | What it does | In plain words | Live number |
 |---|---|---|---|
-| 🪤 | **Bait** | Pretends to be VPN gateways, screen sharing, remote desktop, file sharing, remote shells, TLS/HTTPS and IoT gear across a multi-region sensor network | **2,781,880** sessions / 7d <sub>(misdirected excluded)</sub> |
-| 🧠 | **Score** | Every connection gets a 0–100 threat score from the `teobrain` scoring engine ([how](SCORING.md)) | **73,756** sessions · **2,683** IPs scored ≥ 80 |
-| 🔗 | **Match** | Cross-checks attackers against C2 servers & blocklists | **110,355** matches |
-| 🕵️ | **Trace** | OSINT investigator profiles where each attacker comes from | **13,419** sources profiled · **131** countries |
+| 🪤 | **Bait** | Pretends to be screen sharing, remote desktop, file sharing, remote shells, TLS/HTTPS and IoT gear across a multi-region sensor network | **2,628,405** sessions / 7d <sub>(misdirected excluded)</sub> |
+| 🧠 | **Score** | Every connection gets a 0–100 threat score from the `teobrain` scoring engine ([how](SCORING.md)) | **122,537** sessions · **2,786** IPs scored ≥ 80 |
+| 🔗 | **Match** | Cross-checks attackers against C2 servers & blocklists | **272,935** matches |
+| 🕵️ | **Trace** | OSINT investigator profiles where each attacker comes from | **15,964** sources profiled · **131** countries |
 | 🔎 | **Investigate domains** | Built-in agent looks up suspicious domains: phishing, scam and malware hosting | on demand |
-| 🚨 | **React** | Spots coordinated campaigns, not just single bots, and raises alerts | **3,983** alerts |
-| 🛰️ | **Watch** | Sentinel monitors Vietnamese websites (schools & government first) for compromise | **18,572** sites · **141** flagged |
+| 🚨 | **React** | Spots coordinated campaigns, not just single bots, and raises alerts | **4,826** alerts |
+| 🛰️ | **Watch** | Sentinel monitors Vietnamese websites (schools & government first) for compromise | **19,510** sites · **161** flagged |
 
 <sub>Passive collection only: the honeypot never attacks back. Victim data is never published.</sub>
 <!--CAPS:END-->
@@ -96,13 +96,13 @@ Paste a **link, domain, IP or file hash** and get a verdict in Vietnamese and En
 <!--INTEL:START-->
 <div align="center">
 
-<a href="https://www.abuseipdb.com/user/341252"><img src="intel-abuseipdb-2.svg" width="49%" alt="AbuseIPDB account 341252: 10,741 attacker IPs reported (official badge)"></a> <a href="https://www.abuseipdb.com/user/336362"><img src="intel-abuseipdb.svg" width="49%" alt="AbuseIPDB account 336362: 141 attacker IPs reported (official badge)"></a> <a href="https://threatfox.abuse.ch/browse/tag/Teohumble/"><img src="intel-threatfox.svg" width="49%" alt="ThreatFox: 212 malware IOCs (Mirai, Mozi, Hajime, Bashlite), 263 sightings under tag Teohumble"></a> <a href="https://chongluadao.vn"><img src="intel-chongluadao.svg" width="49%" alt="ChongLuaDao.vn: 5,198 scam reports (self-reported)"></a>
+<a href="https://www.abuseipdb.com/user/341252"><img src="intel-abuseipdb-2.svg" width="49%" alt="AbuseIPDB account 341252: 11,174 attacker IPs reported (official badge)"></a> <a href="https://www.abuseipdb.com/user/336362"><img src="intel-abuseipdb.svg" width="49%" alt="AbuseIPDB account 336362: 141 attacker IPs reported (official badge)"></a> <a href="https://threatfox.abuse.ch/browse/tag/Teohumble/"><img src="intel-threatfox.svg" width="49%" alt="ThreatFox: 212 malware IOCs (Mirai, Mozi, Hajime, Bashlite), 263 sightings under tag Teohumble"></a> <a href="https://chongluadao.vn"><img src="intel-chongluadao.svg" width="49%" alt="ChongLuaDao.vn: 5,198 scam reports (self-reported)"></a>
 
 </div>
 
-Attackers caught by my sensors don't stay in my logs. They are **reported to global platforms** that SOC teams, firewalls and researchers worldwide use to block threats. Checkable on the platforms themselves: **10,741 + 141 attacker IPs** on AbuseIPDB from two reporter accounts ([341252](https://www.abuseipdb.com/user/341252) and [336362](https://www.abuseipdb.com/user/336362), official contributor badges; the two counts are shown separately because overlap between the accounts has not been checked) and **212 malware IoCs** (Mirai, Mozi, Hajime, Bashlite loaders and C2s caught by my own sensors; 263 sightings) on **abuse.ch ThreatFox** (tag [`Teohumble`](https://threatfox.abuse.ch/browse/tag/Teohumble/)).
+Attackers caught by my sensors don't stay in my logs. They are **reported to global platforms** that SOC teams, firewalls and researchers worldwide use to block threats. Checkable on the platforms themselves: **11,174 + 141 attacker IPs** on AbuseIPDB from two reporter accounts ([341252](https://www.abuseipdb.com/user/341252) and [336362](https://www.abuseipdb.com/user/336362), official contributor badges; the two counts are shown separately because overlap between the accounts has not been checked) and **212 malware IoCs** (Mirai, Mozi, Hajime, Bashlite loaders and C2s caught by my own sensors; 263 sightings) on **abuse.ch ThreatFox** (tag [`Teohumble`](https://threatfox.abuse.ch/browse/tag/Teohumble/)).
 <!-- TODO(owner): one sentence on why two AbuseIPDB accounts are used. -->
-<sub>PUBLIC = the number shown here is the number the platform itself displays; click the card to check. Internal submission logs are not used for public numbers. Last read from the platforms: 2026-12-14T05:58:50Z.</sub>
+<sub>PUBLIC = the number shown here is the number the platform itself displays; click the card to check. Internal submission logs are not used for public numbers. Last read from the platforms: 2026-12-21T07:50:20Z.</sub>
 
 🎣 **Anti-phishing for Vietnam:** I hunt scam, phishing and fake-cheat domains and report them to [ChongLuaDao.vn](https://chongluadao.vn), Vietnam's community anti-scam project: **5,198 reports** recorded so far.
 <sub>SELF-REPORTED: counted from ChongLuaDao's per-report confirmation emails; the platform has no public per-contributor page to link.</sub>
@@ -146,21 +146,21 @@ Honeypot evidence manifests are hashed (SHA-256) and anchored to the **Bitcoin b
 <summary>📋 Numbers as text</summary>
 
 <!--STATS:START-->
-> Updated automatically from the live SOC Wall · last 7 days unless noted · 2026-12-07T17:43 UTC
+> Updated automatically from the live SOC Wall · last 7 days unless noted · 2026-12-21T07:42 UTC
 
 | | |
 |---|---|
-| 🔥 **High-threat IPs (score ≥ 80, 7d)** | **2,683** IPs · 20.0% of all source IPs |
-| 🔥 **High-threat sessions (score ≥ 80, 7d)** | **73,756** · 2.6% of all sessions |
-| 🎯 **Sessions, misdirected traffic excluded (7d)** | **2,781,880** <sub>(includes low-score scans and banner grabs; all sessions 2,832,679)</sub> |
-| 🌍 **Unique source IPs (7d)** | **13,421** · top source countries listed: **25+** |
-| 🗄️ **All-time sessions (all traffic)** | **53,891,841** from **124,813** IPs |
-| 🧬 **Malware samples / URLs** | **134** samples · **178** URLs · **128** hosts |
-| 🔑 **Credentials attempted** | **150,619** |
+| 🔥 **High-threat IPs (score ≥ 80, 7d)** | **2,786** IPs · 17.4% of all source IPs |
+| 🔥 **High-threat sessions (score ≥ 80, 7d)** | **122,537** · 4.6% of all sessions |
+| 🎯 **Sessions, misdirected traffic excluded (7d)** | **2,628,405** <sub>(includes low-score scans and banner grabs; all sessions 2,657,009)</sub> |
+| 🌍 **Unique source IPs (7d)** | **15,981** · top source countries listed: **25+** |
+| 🗄️ **All-time sessions (all traffic)** | **59,252,973** from **134,646** IPs |
+| 🧬 **Malware samples / URLs** | **154** samples · **586** URLs · **178** hosts |
+| 🔑 **Credentials attempted** | **185,824** |
 
 **Most targeted services:** VNC :5900 · RDP :3389 · HTTPS-alt · Telnet :23 · SMB :445
-**Top exploit attempts:** webshell-drop · cmd-injection · pipe-to-shell · path-traversal · citrixbleed2
-**Top source countries:** 🇺🇸 US · 🇩🇪 DE · 🇻🇳 VN · 🇸🇪 SE · 🇷🇺 RU
+**Top exploit attempts:** cmd-injection · webshell-drop · gpon-rce · huawei-hg532-rce · jaws-dvr-shell
+**Top source countries:** 🇺🇸 US · 🇩🇪 DE · 🇻🇳 VN · 🇸🇪 SE · 🏳️ AE
 <!--STATS:END-->
 
 </details>
@@ -172,33 +172,33 @@ Honeypot evidence manifests are hashed (SHA-256) and anchored to the **Bitcoin b
 <img src="catches.svg" width="100%" alt="Exploits caught in the wild"/>
 
 <!--CATCH:START-->
-**35 distinct exploit labels** caught in the wild · **19,724** exploit attempts (7d)
+**36 distinct exploit labels** caught in the wild · **33,166** exploit attempts (7d)
 
-<sub>Labels, not malware families: 23 of 35 labels map to a specific CVE (20 of them in CISA KEV); the rest are generic behaviour labels, which carry 90.5% of exploit attempts. The top label, `webshell-drop`, alone is 63.1%.</sub>
+<sub>Labels, not malware families: 22 of 36 labels map to a specific CVE (21 of them in CISA KEV); the rest are generic behaviour labels, which carry 80.6% of exploit attempts. The top label, `cmd-injection`, alone is 44.0%.</sub>
 
 | Exploit | CVE | Hits (7d) |
 |---|---|---:|
-| Webshell drop | — | 12,453 |
-| Command injection | — | 2,739 |
-| curl-pipe-sh dropper | — | 1,153 |
-| Path traversal | — | 542 |
-| CitrixBleed 2 | `CVE-2025-5777` 🔥KEV | 538 |
-| PHP RCE | — | 508 |
-| React2Shell | `CVE-2025-55182` 🔥KEV | 399 |
-| Open-proxy abuse | — | 338 |
-| Next.js middleware bypass | `CVE-2025-29927` | 214 |
-| Realtek SDK miniigd RCE | `CVE-2014-8361` 🔥KEV | 198 |
-| Shellshock | `CVE-2014-6271` 🔥KEV | 174 |
-| PAN-OS GlobalProtect RCE | `CVE-2024-3400` 🔥KEV | 63 |
-| TBK DVR cmd injection | `CVE-2024-3721` | 62 |
-| Exposed Docker API abuse | — | 62 |
-| Huawei HG532 RCE | `CVE-2017-17215` | 53 |
+| Command injection | — | 14,595 |
+| Webshell drop | — | 8,997 |
+| GPON router RCE | `CVE-2018-10561` 🔥KEV | 2,493 |
+| Huawei HG532 RCE | `CVE-2017-17215` | 1,233 |
+| JAWS DVR shell | — | 1,104 |
+| Path traversal | — | 882 |
+| Shellshock | `CVE-2014-6271` 🔥KEV | 740 |
+| curl-pipe-sh dropper | — | 715 |
+| Hikvision cmd injection | `CVE-2021-36260` 🔥KEV | 675 |
+| Realtek SDK miniigd RCE | `CVE-2014-8361` 🔥KEV | 426 |
+| Open-proxy abuse | — | 337 |
+| Confluence template RCE | `CVE-2023-22527` 🔥KEV | 305 |
+| React2Shell | `CVE-2025-55182` 🔥KEV | 108 |
+| Apache HTTP Server Path Traversal Vulner | `CVE-2021-41773` 🔥KEV | 66 |
+| Jenkins CLI file read | `CVE-2024-23897` 🔥KEV | 64 |
 
-- 🦠 **Malware collected:** 134 samples · 178 download URLs · 128 C2/loader hosts
+- 🦠 **Malware collected:** 154 samples · 586 download URLs · 178 C2/loader hosts
 - 🤖 **Botnet / tooling seen:** `mirai-loader`, `telnet-bruteforce` · webshell droppers
-- 🎭 **Decoys attackers fell for:** VPN gateways · screen sharing · remote desktop · file sharing · remote shells · TLS/HTTPS
-- 🔑 **150,619 login attempts.** Favourite usernames: `administrator`, `Administrator`, `admin`, `vm_user`, `Admin`, `root`
-- 🕵️ **Attacker OPSEC fails:** brute-force tools leaked their own Windows hostnames (`WIN-77EGMHVZM9I`, `WIN-GH06AHTDEWS`)
+- 🎭 **Decoys attackers fell for:** screen sharing · remote desktop · file sharing · remote shells · TLS/HTTPS
+- 🔑 **185,824 login attempts.** Favourite usernames: `Administrator`, `administrator`, `admin`, `root`, `default`, `Admin`
+- 🕵️ **Attacker OPSEC fails:** brute-force tools leaked their own Windows hostnames (`WIN-77EGMHVZM9I`)
 <!--CATCH:END-->
 
 ---
@@ -210,23 +210,23 @@ Actively exploited **2026** CVEs (CISA KEV) against the kind of gear my decoys i
 
 | Added | CVE | Product | |
 |---|---|---|---|
+| 2026-12-17 | `CVE-2026-154269` | Drupal Core |  |
+| 2026-12-16 | `CVE-2025-29927` | Vercel Next.js | 🎯  |
+| 2026-12-16 | `CVE-2026-41225` | F5 BIG-IP |  |
+| 2026-12-16 | `CVE-2022-0342` | Zyxel Multiple Firewalls |  |
+| 2026-12-16 | `CVE-2026-142383` | Fortinet FortiWeb |  |
+| 2026-12-10 | `CVE-2026-147577` | Fortinet FortiAnalyzer and FortiManager |  |
+| 2026-12-10 | `CVE-2026-0342` | Palo Alto Networks PAN-OS |  |
+| 2026-12-09 | `CVE-2026-145717` | F5 BIG-IP APM |  |
+| 2026-12-09 | `CVE-2026-144435` | F5 AI Guardrails and Red Team |  |
+| 2026-12-07 | `CVE-2026-145693` | Microsoft Exchange Server |  |
 | 2026-11-27 | `CVE-2026-136716` | Drupal Core |  |
 | 2026-11-24 | `CVE-2026-132165` | Drupal Core |  |
 | 2026-11-09 | `CVE-2026-123158` | OpenBSD OpenSSH |  |
 | 2026-11-06 | `CVE-2026-19868` | SonicWall SonicOS SSLVPN |  |
 | 2026-11-03 | `CVE-2026-119977` | WordPress Core |  |
-| 2026-10-30 | `CVE-2026-118527` | Ivanti Connect Secure |  |
-| 2026-10-30 | `CVE-2026-111357` | Ivanti Connect Secure |  |
-| 2026-10-26 | `CVE-2026-109618` | PHP Group PHP |  |
-| 2026-10-26 | `CVE-2026-109619` | PHP Group PHP |  |
-| 2026-10-16 | `CVE-2025-61624` | Fortinet Multiple Products |  |
-| 2026-10-14 | `CVE-2026-0322` | Palo Alto Networks PAN-OS |  |
-| 2026-10-13 | `CVE-2026-104935` | Ivanti Connect Secure |  |
-| 2026-10-04 | `CVE-2026-88779` | Citrix NetScaler |  |
-| 2026-10-01 | `CVE-2026-104286` | Fortinet FortiMail |  |
-| 2026-09-27 | `CVE-2026-88772` | Citrix NetScaler |  |
 
-<sub>62 matching 2026 KEV entries · source: CISA KEV</sub>
+<sub>72 matching 2026 KEV entries · source: CISA KEV</sub>
 <!--WATCH:END-->
 
 ---

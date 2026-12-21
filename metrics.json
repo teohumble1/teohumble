@@ -1,140 +1,140 @@
 {
- "generated_utc": "2026-12-07T17:43:44",
+ "generated_utc": "2026-12-21T07:42:33",
  "metrics": [
   {
    "id": "attack_sessions_7d",
-   "value": 2781880,
+   "value": 2628405,
    "window": "7d",
    "definition": "All sessions except misdirected traffic. Includes low-score scans and banner grabs, so not every one is a confirmed attack. Shown as 'sessions (misdirected traffic excluded)'",
    "source": "live-api",
    "verification": "AGGREGATE",
-   "as_of": "2026-12-07T17:43:44"
+   "as_of": "2026-12-21T07:42:33"
   },
   {
    "id": "sessions_7d",
-   "value": 2832679,
+   "value": 2657009,
    "window": "7d",
    "definition": "All sessions received, including misdirected traffic",
    "source": "live-api",
    "verification": "AGGREGATE",
-   "as_of": "2026-12-07T17:43:44"
+   "as_of": "2026-12-21T07:42:33"
   },
   {
    "id": "misdirected_sessions_7d",
-   "value": 50799,
+   "value": 28604,
    "window": "7d",
    "definition": "Sessions that reached a sensor by mistake; not counted as attacks",
    "source": "live-api",
    "verification": "AGGREGATE",
-   "as_of": "2026-12-07T17:43:44"
+   "as_of": "2026-12-21T07:42:33"
   },
   {
    "id": "source_ips_7d",
-   "value": 13421,
+   "value": 15981,
    "window": "7d",
    "definition": "Distinct source IPs",
    "source": "live-api",
    "verification": "AGGREGATE",
-   "as_of": "2026-12-07T17:43:44"
+   "as_of": "2026-12-21T07:42:33"
   },
   {
    "id": "high_threat_sessions_7d",
-   "value": 73756,
+   "value": 122537,
    "window": "7d",
    "definition": "Sessions with threat score >= 80",
    "source": "live-api",
    "verification": "AGGREGATE",
-   "as_of": "2026-12-07T17:43:44"
+   "as_of": "2026-12-21T07:42:33"
   },
   {
    "id": "high_threat_ips_7d",
-   "value": 2683,
+   "value": 2786,
    "window": "7d",
    "definition": "Distinct IPs with at least one session scored >= 80",
    "source": "live-api",
    "verification": "AGGREGATE",
-   "as_of": "2026-12-07T17:43:44"
+   "as_of": "2026-12-21T07:42:33"
   },
   {
    "id": "all_time_sessions",
-   "value": 53891841,
+   "value": 59252973,
    "window": "all-time",
    "definition": "All sessions since the network started (all traffic)",
    "source": "live-api",
    "verification": "AGGREGATE",
-   "as_of": "2026-12-07T17:43:44"
+   "as_of": "2026-12-21T07:42:33"
   },
   {
    "id": "all_time_ips",
-   "value": 124813,
+   "value": 134646,
    "window": "all-time",
    "definition": "Distinct source IPs since the network started",
    "source": "live-api",
    "verification": "AGGREGATE",
-   "as_of": "2026-12-07T17:43:44"
+   "as_of": "2026-12-21T07:42:33"
   },
   {
    "id": "malware_samples",
-   "value": 134,
+   "value": 154,
    "window": "collector",
    "definition": "Malware files captured",
    "source": "live-api",
    "verification": "AGGREGATE",
-   "as_of": "2026-12-07T17:43:44"
+   "as_of": "2026-12-21T07:42:33"
   },
   {
    "id": "malware_urls",
-   "value": 178,
+   "value": 586,
    "window": "collector",
    "definition": "Malware download URLs captured (not published)",
    "source": "live-api",
    "verification": "AGGREGATE",
-   "as_of": "2026-12-07T17:43:44"
+   "as_of": "2026-12-21T07:42:33"
   },
   {
    "id": "malware_hosts",
-   "value": 128,
+   "value": 178,
    "window": "collector",
    "definition": "Loader / C2 hosts captured (not published)",
    "source": "live-api",
    "verification": "AGGREGATE",
-   "as_of": "2026-12-07T17:43:44"
+   "as_of": "2026-12-21T07:42:33"
   },
   {
    "id": "credentials_attempted",
-   "value": 150619,
+   "value": 185824,
    "window": "collector",
    "definition": "Login attempts captured (usernames only are published)",
    "source": "live-api",
    "verification": "AGGREGATE",
-   "as_of": "2026-12-07T17:43:44"
+   "as_of": "2026-12-21T07:42:33"
   },
   {
    "id": "exploit_families_7d",
-   "value": 35,
+   "value": 36,
    "window": "7d",
    "definition": "Distinct exploit labels seen (labels, not malware families; many are generic behaviour labels without a CVE). Id kept for compatibility",
    "source": "live-api",
    "verification": "AGGREGATE",
-   "as_of": "2026-12-07T17:43:44"
+   "as_of": "2026-12-21T07:42:33"
   },
   {
    "id": "exploit_attempts_7d",
-   "value": 19724,
+   "value": 33166,
    "window": "7d",
    "definition": "Sessions carrying an exploit label",
    "source": "live-api",
    "verification": "AGGREGATE",
-   "as_of": "2026-12-07T17:43:44"
+   "as_of": "2026-12-21T07:42:33"
   },
   {
    "id": "alerts",
-   "value": 3983,
+   "value": 4826,
    "window": "collector",
    "definition": "Campaign / burst alerts raised",
    "source": "live-api",
    "verification": "AGGREGATE",
-   "as_of": "2026-12-07T17:43:44"
+   "as_of": "2026-12-21T07:42:33"
   },
   {
    "id": "top_countries_listed",
@@ -143,16 +143,16 @@
    "definition": "Countries in the feed's top list (capped at 25)",
    "source": "live-api",
    "verification": "AGGREGATE",
-   "as_of": "2026-12-07T17:43:44"
+   "as_of": "2026-12-21T07:42:33"
   },
   {
    "id": "blocklist_entries",
-   "value": 51,
+   "value": 69,
    "window": "7d",
    "definition": "Public blocklist sample size (watermark excluded)",
    "source": "live-api",
    "verification": "AGGREGATE",
-   "as_of": "2026-12-07T17:43:44"
+   "as_of": "2026-12-21T07:42:33"
   },
   {
    "id": "abuseipdb_ips_reported",
@@ -161,17 +161,17 @@
    "definition": "IPs reported by AbuseIPDB account 336362, as shown on its official contributor badge",
    "source": "platform-page",
    "verification": "PUBLIC",
-   "as_of": "2026-12-14T05:58:50Z",
+   "as_of": "2026-12-21T07:50:20Z",
    "link": "https://www.abuseipdb.com/user/336362"
   },
   {
    "id": "abuseipdb_ips_reported_acc2",
-   "value": 10741,
+   "value": 11174,
    "window": "all-time",
    "definition": "IPs reported by AbuseIPDB account 341252, as shown on its official contributor badge. Not summed with account 1: overlap between the accounts has not been checked",
    "source": "platform-page",
    "verification": "PUBLIC",
-   "as_of": "2026-12-14T05:58:50Z",
+   "as_of": "2026-12-21T07:50:20Z",
    "link": "https://www.abuseipdb.com/user/341252"
   },
   {
@@ -181,7 +181,7 @@
    "definition": "Distinct IOCs listed under ThreatFox tag Teohumble (all reported by account teohumble)",
    "source": "platform-page",
    "verification": "PUBLIC",
-   "as_of": "2026-12-14T05:58:50Z",
+   "as_of": "2026-12-21T07:50:20Z",
    "link": "https://threatfox.abuse.ch/browse/tag/Teohumble/"
   },
   {
@@ -191,7 +191,7 @@
    "definition": "Sightings under ThreatFox tag Teohumble",
    "source": "platform-page",
    "verification": "PUBLIC",
-   "as_of": "2026-12-14T05:58:50Z",
+   "as_of": "2026-12-21T07:50:20Z",
    "link": "https://threatfox.abuse.ch/browse/tag/Teohumble/"
   },
   {
@@ -205,6 +205,6 @@
    "link": null
   }
  ],
- "about_suggested": "🛡️ Teohumble: honeypot network & threat intel, run from teosec, my hardened Linux workstation (PQ-hybrid crypto). 53M+ sessions captured, 35 exploit labels in 7 days. Free link/IP checker. Reporting to AbuseIPDB (10,741 + 141 IPs, 2 accounts), ThreatFox (212 malware IOCs), ChongLuaDao.vn (5,198 scam reports). Open data, CC BY-NC.",
+ "about_suggested": "🛡️ Teohumble: honeypot network & threat intel, run from teosec, my hardened Linux workstation (PQ-hybrid crypto). 59M+ sessions captured, 36 exploit labels in 7 days. Free link/IP checker. Reporting to AbuseIPDB (11,174 + 141 IPs, 2 accounts), ThreatFox (212 malware IOCs), ChongLuaDao.vn (5,198 scam reports). Open data, CC BY-NC.",
  "rules": "Public numbers come only from this file. PUBLIC = shown by the platform itself; AGGREGATE = computed from the honeypot's public aggregate feed; SELF-REPORTED = owner's count without a public page."
 }

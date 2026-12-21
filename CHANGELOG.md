@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-20: numbers refreshed, outage note, new push path
+
+### Numbers
+- Stats regenerated from the public feed with `update_stats.py` (the README, SVG cards, `metrics.json`, `latest.json`,
+  `history.csv` and `blocklist.txt` all come from the same run; `test_repo.py` passes).
+
+### Outage, 2026-12-08 → 2026-12-19 (honest note)
+- Network access for part of the honeypot network was suspended by the hosting provider (an account issue, now
+  resolved), and several sensors ran out of disk space during that time.
+- **Data gap:** three of the five sensors lost between 6 and 9 days of sessions between 9 and 18 December. The
+  totals for those days are lower than real traffic; they are **not** back-filled or estimated.
+- Fixed 18–19 December: evidence pulled to teosec and verified by hash before anything was deleted on the servers,
+  security updates applied on every node, all nodes rebooted and re-checked.
+
+### Tooling
+- `update_stats.py`: a forbidden field in the public feed is now flagged only when it **carries data**. The feed keeps
+  a `payload` key that is always empty (masked); the old check refused to run on the key name alone.
+- From this date, commits are pushed from teosec over Tor with a hardware-key deploy key that can write to this
+  repository only. Commits use the GitHub no-reply address and UTC time.
+
 ## 2026-12-14: evidence and accuracy pass
 
 ### Numbers re-read from the platforms (2026-12-14 05:55–05:59 UTC, official badges / tag page)

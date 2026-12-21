@@ -60,6 +60,16 @@ This page is a **self-assessment**. A read-only script checks the live machine a
 - The daily user had unrestricted admin rights. **Fixed:** limited to reviewed commands (3 bypasses closed); the AI agent lost admin rights.
 - An old VPN config was not post-quantum. **Fixed:** keys destroyed, config deleted (the VPN had been unused since late November).
 
+## Changes since the last run (2026-12-08 → 2026-12-20)
+
+The 30-level script has **not** been re-run; the table above is still the 2026-12-08 result. Added since then, in general terms:
+
+- **Evidence vault.** Honeypot evidence now lives on a separate encrypted partition. A fragment is copied in only after offline analysis and a byte-for-byte hash match with the copy on the server; only then is the server copy deleted.
+- **Certificate Transparency watch.** The project's domains are checked against CT logs over Tor every 6 hours; a certificate from an unexpected CA raises an alert.
+- **Firmware check.** The BIOS region read from the flash chip matches the OEM's published firmware image, and the TPM event log for the firmware measurement matches the update capsule. The flash write-lock is confirmed in hardware.
+- **Memory.** Full RAM test and a Rowhammer test: 0 errors. Anonymous executable memory and execution from `/tmp` and shared memory are now blocked.
+- **Tor bridges.** The bridge client no longer does its own DNS lookups (addresses are pinned and fetched through Tor), and encrypted ClientHello (ECH) is required for CDN-fronted bridges.
+
 ## How it compares (honestly)
 
 | Reference | Where teosec stands |

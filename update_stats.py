@@ -1117,7 +1117,8 @@ def check_public_response(data):
     def walk(x, path):
         if isinstance(x, dict):
             for k, v in x.items():
-                if FORBIDDEN_KEY.search(str(k)):
+                # a forbidden key is only a leak if it carries data (the public feed keeps e.g. "payload": "" masked)
+                if FORBIDDEN_KEY.search(str(k)) and v not in ("", None, [], {}, "[]", "{}"):
                     bad.append(f"{path}.{k}")
                 walk(v, f"{path}.{k}")
         elif isinstance(x, list):
